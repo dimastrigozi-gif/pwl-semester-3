@@ -2,59 +2,81 @@
 
 @section('title', 'Cari Turnamen - ArenaHub')
 
-@section('content')
-    <div class="mx-auto max-w-6xl px-4 py-10">
-        <h1 class="text-2xl font-bold mb-1">Cari Turnamen</h1>
-        <p class="text-gray-400 mb-6">Cari turnamen berdasarkan nama atau pilih game yang mau dimainkan.</p>
+@php
+    $activeTanggal = request('tanggal', 'all');
+@endphp
 
-        <form method="GET" action="{{ route('cari-turnamen') }}" class="bg-gray-800 border border-gray-700 rounded-lg p-4 mb-6">
+@section('content')
+    <div class="mx-auto max-w-6xl px-4 py-8">
+        <div class="mb-6">
+            <h1 class="font-sora text-2xl font-extrabold md:text-3xl">Cari Turnamen</h1>
+            <p class="mt-1 text-sm text-charcoal-500">Temukan turnamen Mobile Legends, Valorant, dan eFootball yang cocok buat timmu.</p>
+        </div>
+
+        {{-- Pencarian --}}
+        <form method="GET" action="{{ route('cari-turnamen') }}" class="rounded-xl border border-black/5 bg-white p-4 shadow-sm">
             <div class="flex flex-col gap-3 md:flex-row">
-                <input type="text" name="q" value="{{ $q }}" placeholder="Ketik nama turnamen..."
-                    class="flex-1 bg-gray-900 border border-gray-700 rounded-md px-3 py-2 text-sm outline-none focus:border-cyan-500">
+                <div class="relative flex-1">
+                    <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-charcoal-400">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                        </svg>
+                    </span>
+                    <input type="text" name="q" value="{{ $q }}" placeholder="Ketik nama turnamen..."
+                        class="w-full rounded-lg border border-black/10 bg-cream py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-terracotta">
+                </div>
 
                 @if($game)
                     <input type="hidden" name="game" value="{{ $game }}">
                 @endif
 
-                <button type="submit" class="bg-cyan-600 text-white px-4 py-2 rounded-md hover:bg-cyan-700">
+                <button type="submit" class="rounded-lg bg-terracotta px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-terracotta-700">
                     Cari
                 </button>
             </div>
         </form>
 
-        <div class="flex gap-3 overflow-x-auto pb-2 mb-6">
+        {{-- Filter game --}}
+        <div class="mt-5 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
             <a href="{{ route('cari-turnamen', ['q' => $q]) }}"
-                class="shrink-0 bg-gray-800 border border-gray-700 text-gray-200 px-4 py-2 rounded-lg text-sm">
+                class="shrink-0 rounded-lg border px-4 py-2 text-sm font-medium transition {{ $game === '' ? 'border-terracotta bg-terracotta text-white' : 'border-black/10 bg-white text-charcoal hover:border-terracotta/40' }}">
                 Semua
             </a>
-
             @foreach($games as $g)
                 <a href="{{ route('cari-turnamen', ['q' => $q, 'game' => $g['id']]) }}"
-                    class="shrink-0 bg-gray-800 border {{ $game === $g['id'] ? 'border-cyan-500 text-cyan-400' : 'border-gray-700 text-gray-200' }} px-4 py-2 rounded-lg text-sm">
+                    class="shrink-0 rounded-lg border px-4 py-2 text-sm font-medium transition {{ $game === $g['id'] ? 'border-terracotta bg-terracotta text-white' : 'border-black/10 bg-white text-charcoal hover:border-terracotta/40' }}">
                     {{ $g['name'] }}
                 </a>
             @endforeach
         </div>
 
-        @if($q)
-            <p class="text-sm text-gray-400 mb-4">Hasil pencarian untuk: <span class="text-white">{{ $q }}</span></p>
-        @endif
+        {{-- Filter tanggal --}}
+        <div class="mt-2 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+            @foreach($dateStrip as $chip)
+                <a href="{{ route('cari-turnamen', ['q' => $q, 'game' => $game, 'tanggal' => $chip['value']]) }}"
+                    class="shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium transition {{ $activeTanggal === $chip['value'] ? 'border-charcoal bg-charcoal text-white' : 'border-black/10 bg-white text-charcoal-500 hover:border-charcoal/30' }}">
+                    {{ $chip['label'] }}
+                </a>
+            @endforeach
+        </div>
+
+        <p class="mt-5 text-sm text-charcoal-500">
+            Menampilkan <span class="font-semibold text-charcoal">{{ count($turnamen) }}</span> turnamen
+            @if($q) untuk "<span class="font-semibold text-charcoal">{{ $q }}</span>" @endif
+        </p>
 
         @if(count($turnamen) === 0)
-            <div class="border border-dashed border-gray-700 rounded-lg p-8 text-center text-gray-500">
-                [ Turnamen tidak ditemukan ]
+            <div class="mt-4 rounded-xl border border-dashed border-black/15 bg-white p-12 text-center">
+                <p class="font-sora text-lg font-bold">Turnamen tidak ditemukan</p>
+                <p class="mt-1 text-sm text-charcoal-500">Coba kata kunci atau filter game lain.</p>
+                <a href="{{ route('cari-turnamen') }}" class="mt-4 inline-block rounded-lg bg-terracotta px-4 py-2 text-sm font-semibold text-white hover:bg-terracotta-700">
+                    Reset Pencarian
+                </a>
             </div>
         @else
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach($turnamen as $t)
-                    <div class="bg-gray-800 border border-gray-700 rounded-lg p-4">
-                        <h2 class="text-lg font-bold">{{ $t->title }}</h2>
-                        <p class="mt-2 text-sm text-gray-400">{{ $t->game }}</p>
-                        <p class="text-sm text-gray-400">Kuota: {{ $t->quota }}</p>
-                        <a href="{{ route('detail-turnamen', $t->id) }}" class="mt-3 inline-block text-sm font-semibold text-cyan-400 hover:underline">
-                            Lihat Detail
-                        </a>
-                    </div>
+                    <x-tournament-card :t="$t" />
                 @endforeach
             </div>
         @endif

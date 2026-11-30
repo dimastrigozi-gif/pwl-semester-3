@@ -1,59 +1,101 @@
 <?php $__env->startSection('title', 'Cari Turnamen - ArenaHub'); ?>
 
-<?php $__env->startSection('content'); ?>
-    <div class="mx-auto max-w-6xl px-4 py-10">
-        <h1 class="text-2xl font-bold mb-1">Cari Turnamen</h1>
-        <p class="text-gray-400 mb-6">Cari turnamen berdasarkan nama atau pilih game yang mau dimainkan.</p>
+<?php
+    $activeTanggal = request('tanggal', 'all');
+?>
 
-        <form method="GET" action="<?php echo e(route('cari-turnamen')); ?>" class="bg-gray-800 border border-gray-700 rounded-lg p-4 mb-6">
+<?php $__env->startSection('content'); ?>
+    <div class="mx-auto max-w-6xl px-4 py-8">
+        <div class="mb-6">
+            <h1 class="font-sora text-2xl font-extrabold md:text-3xl">Cari Turnamen</h1>
+            <p class="mt-1 text-sm text-charcoal-500">Temukan turnamen Mobile Legends, Valorant, dan eFootball yang cocok buat timmu.</p>
+        </div>
+
+        
+        <form method="GET" action="<?php echo e(route('cari-turnamen')); ?>" class="rounded-xl border border-black/5 bg-white p-4 shadow-sm">
             <div class="flex flex-col gap-3 md:flex-row">
-                <input type="text" name="q" value="<?php echo e($q); ?>" placeholder="Ketik nama turnamen..."
-                    class="flex-1 bg-gray-900 border border-gray-700 rounded-md px-3 py-2 text-sm outline-none focus:border-cyan-500">
+                <div class="relative flex-1">
+                    <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-charcoal-400">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                        </svg>
+                    </span>
+                    <input type="text" name="q" value="<?php echo e($q); ?>" placeholder="Ketik nama turnamen..."
+                        class="w-full rounded-lg border border-black/10 bg-cream py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-terracotta">
+                </div>
 
                 <?php if($game): ?>
                     <input type="hidden" name="game" value="<?php echo e($game); ?>">
                 <?php endif; ?>
 
-                <button type="submit" class="bg-cyan-600 text-white px-4 py-2 rounded-md hover:bg-cyan-700">
+                <button type="submit" class="rounded-lg bg-terracotta px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-terracotta-700">
                     Cari
                 </button>
             </div>
         </form>
 
-        <div class="flex gap-3 overflow-x-auto pb-2 mb-6">
+        
+        <div class="mt-5 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
             <a href="<?php echo e(route('cari-turnamen', ['q' => $q])); ?>"
-                class="shrink-0 bg-gray-800 border border-gray-700 text-gray-200 px-4 py-2 rounded-lg text-sm">
+                class="shrink-0 rounded-lg border px-4 py-2 text-sm font-medium transition <?php echo e($game === '' ? 'border-terracotta bg-terracotta text-white' : 'border-black/10 bg-white text-charcoal hover:border-terracotta/40'); ?>">
                 Semua
             </a>
-
             <?php $__currentLoopData = $games; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $g): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                 <a href="<?php echo e(route('cari-turnamen', ['q' => $q, 'game' => $g['id']])); ?>"
-                    class="shrink-0 bg-gray-800 border <?php echo e($game === $g['id'] ? 'border-cyan-500 text-cyan-400' : 'border-gray-700 text-gray-200'); ?> px-4 py-2 rounded-lg text-sm">
+                    class="shrink-0 rounded-lg border px-4 py-2 text-sm font-medium transition <?php echo e($game === $g['id'] ? 'border-terracotta bg-terracotta text-white' : 'border-black/10 bg-white text-charcoal hover:border-terracotta/40'); ?>">
                     <?php echo e($g['name']); ?>
 
                 </a>
             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
         </div>
 
-        <?php if($q): ?>
-            <p class="text-sm text-gray-400 mb-4">Hasil pencarian untuk: <span class="text-white"><?php echo e($q); ?></span></p>
-        <?php endif; ?>
+        
+        <div class="mt-2 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+            <?php $__currentLoopData = $dateStrip; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $chip): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                <a href="<?php echo e(route('cari-turnamen', ['q' => $q, 'game' => $game, 'tanggal' => $chip['value']])); ?>"
+                    class="shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium transition <?php echo e($activeTanggal === $chip['value'] ? 'border-charcoal bg-charcoal text-white' : 'border-black/10 bg-white text-charcoal-500 hover:border-charcoal/30'); ?>">
+                    <?php echo e($chip['label']); ?>
+
+                </a>
+            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+        </div>
+
+        <p class="mt-5 text-sm text-charcoal-500">
+            Menampilkan <span class="font-semibold text-charcoal"><?php echo e(count($turnamen)); ?></span> turnamen
+            <?php if($q): ?> untuk "<span class="font-semibold text-charcoal"><?php echo e($q); ?></span>" <?php endif; ?>
+        </p>
 
         <?php if(count($turnamen) === 0): ?>
-            <div class="border border-dashed border-gray-700 rounded-lg p-8 text-center text-gray-500">
-                [ Turnamen tidak ditemukan ]
+            <div class="mt-4 rounded-xl border border-dashed border-black/15 bg-white p-12 text-center">
+                <p class="font-sora text-lg font-bold">Turnamen tidak ditemukan</p>
+                <p class="mt-1 text-sm text-charcoal-500">Coba kata kunci atau filter game lain.</p>
+                <a href="<?php echo e(route('cari-turnamen')); ?>" class="mt-4 inline-block rounded-lg bg-terracotta px-4 py-2 text-sm font-semibold text-white hover:bg-terracotta-700">
+                    Reset Pencarian
+                </a>
             </div>
         <?php else: ?>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 <?php $__currentLoopData = $turnamen; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $t): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                    <div class="bg-gray-800 border border-gray-700 rounded-lg p-4">
-                        <h2 class="text-lg font-bold"><?php echo e($t->title); ?></h2>
-                        <p class="mt-2 text-sm text-gray-400"><?php echo e($t->game); ?></p>
-                        <p class="text-sm text-gray-400">Kuota: <?php echo e($t->quota); ?></p>
-                        <a href="<?php echo e(route('detail-turnamen', $t->id)); ?>" class="mt-3 inline-block text-sm font-semibold text-cyan-400 hover:underline">
-                            Lihat Detail
-                        </a>
-                    </div>
+                    <?php if (isset($component)) { $__componentOriginal20d94988dc468191eaa1a4b2623be762 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal20d94988dc468191eaa1a4b2623be762 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.tournament-card','data' => ['t' => $t]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('tournament-card'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['t' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($t)]); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal20d94988dc468191eaa1a4b2623be762)): ?>
+<?php $attributes = $__attributesOriginal20d94988dc468191eaa1a4b2623be762; ?>
+<?php unset($__attributesOriginal20d94988dc468191eaa1a4b2623be762); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal20d94988dc468191eaa1a4b2623be762)): ?>
+<?php $component = $__componentOriginal20d94988dc468191eaa1a4b2623be762; ?>
+<?php unset($__componentOriginal20d94988dc468191eaa1a4b2623be762); ?>
+<?php endif; ?>
                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
             </div>
         <?php endif; ?>

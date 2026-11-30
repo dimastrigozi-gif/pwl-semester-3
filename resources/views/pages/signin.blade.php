@@ -1,44 +1,89 @@
 @extends('layouts.app')
 
-@section('title', 'Sign In - ArenaHub')
+@section('title', 'Masuk - ArenaHub')
 
 @section('content')
     <div class="mx-auto max-w-md px-4 py-12">
-        <div class="mb-6 text-center">
-            <h1 class="text-2xl font-bold">Sign In</h1>
-            <p class="mt-1 text-sm text-gray-400">Masuk untuk mengikuti dan mengelola turnamen.</p>
+        <div class="text-center">
+            <h1 class="font-sora text-2xl font-extrabold">Masuk ke ArenaHub</h1>
+            <p class="mt-1 text-sm text-charcoal-500">Ikuti turnamen atau kelola event kamu.</p>
         </div>
 
-        <form method="POST" action="{{ route('signin') }}" class="bg-gray-800 border border-gray-700 rounded-lg p-4 space-y-4">
+        <form method="POST" action="{{ route('signin') }}" id="signin-form" class="mt-6 space-y-4 rounded-xl border border-black/5 bg-white p-5 shadow-sm">
             @csrf
 
             @if($errors->any())
-                <div class="text-sm text-red-400">{{ $errors->first() }}</div>
+                <div class="rounded-lg bg-terracotta-50 px-3 py-2 text-sm text-terracotta">{{ $errors->first() }}</div>
             @endif
 
             <div>
-                <label class="block text-sm font-semibold text-gray-300 mb-1">Email / Username</label>
-                <input type="text" name="email" value="{{ old('email') }}" required placeholder="email@arenahub.id"
-                    class="w-full bg-gray-900 border border-gray-700 rounded-md px-3 py-2 text-sm outline-none focus:border-cyan-500">
+                <label class="mb-1 block text-sm font-semibold">Email</label>
+                <input type="text" name="email" id="email" value="{{ old('email') }}" required placeholder="email@arenahub.id"
+                    class="w-full rounded-lg border border-black/10 bg-cream px-3 py-2.5 text-sm outline-none transition focus:border-terracotta">
             </div>
 
             <div>
-                <label class="block text-sm font-semibold text-gray-300 mb-1">Password</label>
-                <input type="password" name="password" required placeholder="password"
-                    class="w-full bg-gray-900 border border-gray-700 rounded-md px-3 py-2 text-sm outline-none focus:border-cyan-500">
+                <label class="mb-1 block text-sm font-semibold">Password</label>
+                <input type="password" name="password" id="password" required placeholder="password"
+                    class="w-full rounded-lg border border-black/10 bg-cream px-3 py-2.5 text-sm outline-none transition focus:border-terracotta">
             </div>
 
-            <button type="submit" class="w-full bg-cyan-600 text-white px-4 py-2 rounded-md hover:bg-cyan-700">
-                Sign In
+            <button type="submit" class="w-full rounded-lg bg-terracotta px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-terracotta-700">
+                Masuk
             </button>
 
-            <p class="text-center text-sm text-gray-400">
-                Belum punya akun? <a href="{{ route('signup') }}" class="text-cyan-400 hover:underline">Sign Up</a>
+            <p class="text-center text-sm text-charcoal-500">
+                Belum punya akun? <a href="{{ route('signup') }}" class="font-semibold text-terracotta hover:underline">Daftar</a>
             </p>
         </form>
 
-        <p class="mt-4 bg-gray-800 border border-gray-700 rounded-lg p-3 text-center text-sm text-gray-500">
-            Prototype: gunakan email apa saja. Email yang mengandung kata "organizer" akan masuk sebagai organizer.
-        </p>
+        {{-- Akun demo --}}
+        <div class="mt-6 rounded-xl border border-black/5 bg-white p-5 shadow-sm">
+            <p class="font-sora text-sm font-bold">Login Demo</p>
+            <p class="mt-1 text-xs text-charcoal-400">Klik salah satu akun untuk langsung masuk.</p>
+
+            <div class="mt-3 space-y-2">
+                <button type="button" data-demo-email="admin@arenahub.id" data-demo-password="admin123"
+                    class="flex w-full items-center gap-3 rounded-lg border border-black/10 bg-cream px-3 py-2.5 text-left transition hover:border-terracotta/40">
+                    <span class="grid h-9 w-9 place-items-center rounded-lg bg-terracotta text-xs font-bold text-white">SA</span>
+                    <span class="flex-1">
+                        <span class="block text-sm font-semibold">Super Admin</span>
+                        <span class="block text-xs text-charcoal-400">admin@arenahub.id &middot; wadah dana</span>
+                    </span>
+                    <svg class="h-4 w-4 text-charcoal-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                    </svg>
+                </button>
+
+                <button type="button" data-demo-email="user@arenahub.id" data-demo-password="user123"
+                    class="flex w-full items-center gap-3 rounded-lg border border-black/10 bg-cream px-3 py-2.5 text-left transition hover:border-terracotta/40">
+                    <span class="grid h-9 w-9 place-items-center rounded-lg bg-sage text-xs font-bold text-white">BS</span>
+                    <span class="flex-1">
+                        <span class="block text-sm font-semibold">User Biasa</span>
+                        <span class="block text-xs text-charcoal-400">user@arenahub.id &middot; peserta &amp; penyelenggara</span>
+                    </span>
+                    <svg class="h-4 w-4 text-charcoal-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                    </svg>
+                </button>
+            </div>
+        </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        (function () {
+            var form = document.getElementById('signin-form');
+            if (!form) return;
+
+            document.querySelectorAll('[data-demo-email]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.getElementById('email').value = btn.dataset.demoEmail;
+                    document.getElementById('password').value = btn.dataset.demoPassword;
+                    form.submit();
+                });
+            });
+        })();
+    </script>
+@endpush

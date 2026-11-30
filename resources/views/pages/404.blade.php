@@ -3,10 +3,11 @@
 @section('title', '404 - ArenaHub')
 
 @section('content')
-    <div class="max-w-3xl mx-auto px-4 py-24 text-center">
-        <p class="text-4xl font-bold">404</p>
-        <p class="text-gray-400 mt-2">Halaman tidak ditemukan.</p>
-        <a href="{{ route('home') }}" class="inline-block mt-6 bg-gray-700 text-white px-4 py-2 rounded-lg">
+    <div class="mx-auto max-w-3xl px-4 py-24 text-center">
+        <p class="font-sora text-6xl font-extrabold text-terracotta">404</p>
+        <p class="mt-3 font-sora text-xl font-bold">Halaman tidak ditemukan</p>
+        <p class="mt-1 text-sm text-charcoal-500">Sepertinya halaman yang kamu cari sudah tidak ada.</p>
+        <a href="{{ route('home') }}" class="mt-6 inline-block rounded-lg bg-terracotta px-5 py-2.5 text-sm font-semibold text-white hover:bg-terracotta-700">
             Kembali ke Home
         </a>
     </div>

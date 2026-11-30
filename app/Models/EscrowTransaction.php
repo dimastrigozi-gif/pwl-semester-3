@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class EscrowTransaction extends Model
+{
+    protected $fillable = [
+        'tournament_id',
+        'registration_id',
+        'user_id',
+        'type',
+        'amount',
+        'status',
+        'description',
+        'created_by',
+        'processed_at',
+    ];
+
+    protected $casts = [
+        'amount' => 'integer',
+        'processed_at' => 'datetime',
+    ];
+
+    public function tournament()
+    {
+        return $this->belongsTo(Tournament::class);
+    }
+
+    public function registration()
+    {
+        return $this->belongsTo(Registration::class);
+    }
+}

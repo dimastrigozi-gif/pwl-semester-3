@@ -3,33 +3,58 @@
 @section('title', 'Tentang - ArenaHub')
 
 @section('content')
-    <div class="mx-auto max-w-4xl px-4 py-10">
-        <h1 class="text-2xl font-bold mb-2">Tentang ArenaHub</h1>
-        <p class="text-gray-400 mb-6">
-            ArenaHub adalah platform untuk mencari, mendaftar, dan memantau turnamen esport.
+    <div class="mx-auto max-w-4xl px-4 py-12">
+        <span class="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wide text-terracotta">
+            <span class="h-1.5 w-1.5 rounded-full bg-terracotta"></span> Tentang Kami
+        </span>
+
+        <h1 class="mt-4 font-sora text-3xl font-extrabold md:text-4xl">ArenaHub</h1>
+        <p class="mt-3 max-w-2xl text-sm leading-relaxed text-charcoal-500">
+            ArenaHub adalah platform untuk mencari, mendaftar, dan memantau turnamen esport online. Dana hadiah dikunci di sistem escrow supaya peserta dan penyelenggara sama-sama aman.
         </p>
 
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div class="bg-gray-800 border border-gray-700 rounded-lg p-4">
-                <h2 class="font-semibold mb-2">Tujuan</h2>
-                <p class="text-sm text-gray-400">
-                    Mempermudah peserta dan organizer turnamen esport dalam satu tempat.
+        <div class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div class="rounded-xl border border-black/5 bg-white p-5 shadow-sm">
+                <h2 class="font-sora text-base font-bold">Tujuan</h2>
+                <p class="mt-2 text-sm leading-relaxed text-charcoal-500">
+                    Mempermudah peserta dan penyelenggara turnamen esport dalam satu tempat, dengan transaksi hadiah yang transparan.
                 </p>
             </div>
 
-            <div class="bg-gray-800 border border-gray-700 rounded-lg p-4">
-                <h2 class="font-semibold mb-2">Game yang Didukung</h2>
-                <p class="text-sm text-gray-400">
-                    eFootball, Mobile Legends, Free Fire, dan Point Blank.
+            <div class="rounded-xl border border-black/5 bg-white p-5 shadow-sm">
+                <h2 class="font-sora text-base font-bold">Game yang Didukung</h2>
+                <div class="mt-3 flex flex-wrap gap-2">
+                    @foreach($games as $g)
+                        <span class="rounded-lg bg-cream px-3 py-1.5 text-xs font-semibold text-charcoal">{{ $g['name'] }}</span>
+                    @endforeach
+                </div>
+                <p class="mt-2 text-xs text-charcoal-400">Hanya tiga game ini yang tersedia di platform.</p>
+            </div>
+
+            <div class="rounded-xl border border-black/5 bg-white p-5 shadow-sm md:col-span-2">
+                <h2 class="font-sora text-base font-bold">Sistem Escrow</h2>
+                <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <div class="rounded-lg bg-cream p-3">
+                        <p class="font-sora text-sm font-bold text-terracotta">1. Dana Dikunci</p>
+                        <p class="mt-1 text-xs leading-relaxed text-charcoal-500">Hadiah dan biaya pendaftaran masuk ke wadah dana escrow.</p>
+                    </div>
+                    <div class="rounded-lg bg-cream p-3">
+                        <p class="font-sora text-sm font-bold text-terracotta">2. Turnamen Berjalan</p>
+                        <p class="mt-1 text-xs leading-relaxed text-charcoal-500">Semua pertandingan online dengan pengawasan panitia.</p>
+                    </div>
+                    <div class="rounded-lg bg-cream p-3">
+                        <p class="font-sora text-sm font-bold text-terracotta">3. Pencairan</p>
+                        <p class="mt-1 text-xs leading-relaxed text-charcoal-500">Hadiah dibagikan otomatis setelah turnamen selesai.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rounded-xl border border-black/5 bg-white p-5 shadow-sm md:col-span-2">
+                <h2 class="font-sora text-base font-bold">Tentang Project</h2>
+                <p class="mt-2 text-sm leading-relaxed text-charcoal-500">
+                    Website ini dibuat untuk tugas mata kuliah Pemrograman Web Lanjut menggunakan Laravel, Blade, dan Tailwind CSS.
                 </p>
             </div>
-        </div>
-
-        <div class="mt-6 bg-gray-800 border border-gray-700 rounded-lg p-4">
-            <h2 class="font-semibold mb-2">Tentang Project</h2>
-            <p class="text-sm text-gray-400">
-                Website ini dibuat untuk tugas mata kuliah Pemrograman Web Lanjut menggunakan Laravel dan Blade.
-            </p>
         </div>
     </div>
 @endsection

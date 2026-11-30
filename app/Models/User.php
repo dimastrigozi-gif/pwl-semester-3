@@ -13,7 +13,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     // field yang boleh diisi waktu register
-    protected $fillable = ['name', 'username', 'email', 'password', 'role'];
+    protected $fillable = ['name', 'username', 'email', 'password', 'role', 'roles'];
 
     // password jangan ditampilkan
     protected $hidden = ['password'];
@@ -23,6 +23,7 @@ class User extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'roles' => 'array',
         ];
     }
 }
