@@ -184,7 +184,7 @@ class PageController extends Controller
         return $turnamen;
     }
 
-    private function daftarTurnamen(): array
+    private function daftarTurnamenData(): array
     {
         $games = [
             'mlbb' => 'Mobile Legends',
@@ -251,6 +251,65 @@ class PageController extends Controller
             ->all();
     }
 
+    private function formatTurnamen(Tournament $t): array
+    {
+        $games = [
+            'mlbb' => 'Mobile Legends',
+            'valorant' => 'Valorant',
+            'efootball' => 'eFootball',
+        ];
+
+        $statusLabels = [
+            'mencari_peserta' => 'Mencari Peserta',
+            'berjalan' => 'Berjalan',
+            'selesai' => 'Selesai',
+            'upcoming' => 'Akan Datang',
+        ];
+
+        $pemenang = [
+            'juara_1' => 'Garuda Esport',
+            'juara_2' => 'Nexus Five',
+            'juara_3' => 'Radiant Squad',
+            'mvp' => 'Reza "Viper"',
+        ];
+
+        $status = $t->status ?? 'upcoming';
+        $finished = $status === 'selesai';
+        $date = $t->start_date ? $t->start_date->copy() : Carbon::today();
+
+        return [
+            'id' => $t->id,
+            'title' => $t->title,
+            'game' => $games[$t->game] ?? strtoupper($t->game),
+            'game_id' => $t->game,
+            'banner_image' => $t->custom_banner_reference ? asset('storage/'.$t->custom_banner_reference) : null,
+            'mode' => 'Online',
+            'online' => true,
+            'date' => $date,
+            'date_key' => $date->format('Y-m-d'),
+            'date_label' => $this->formatTanggal($date),
+            'sort_date' => $date->timestamp,
+            'time' => '19:00',
+            'location' => 'Online - Server ArenaHub',
+            'participants' => $t->paid_registrations_count,
+            'quota' => $t->quota,
+            'price' => (int) ($t->price ?? 0),
+            'prize_pool' => (int) ($t->pool_prize ?? 0),
+            'status' => $status,
+            'status_label' => $statusLabels[$status] ?? 'Akan Datang',
+            'description' => $t->description ?: 'Turnamen '.($games[$t->game] ?? $t->game).' online yang dikelola ArenaHub dengan escrow dan verifikasi admin.',
+            'rules' => [
+                'Turnamen diselenggarakan sepenuhnya secara online.',
+                'Peserta wajib hadir di room pertandingan 30 menit sebelum jadwal.',
+                'Format bracket double elimination dengan upper dan lower bracket.',
+                'Dana hadiah dikunci di escrow ArenaHub sampai turnamen selesai.',
+                'Keputusan panitia bersifat final.',
+            ],
+            'prizes' => $this->rincianHadiah((int) ($t->pool_prize ?? 0), $finished ? $pemenang : []),
+            'package' => $t->package ?? 'reguler',
+        ];
+    }
+
     private function formatTanggal(Carbon $tanggal): string
     {
         $hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -306,7 +365,7 @@ class PageController extends Controller
 
     public function home()
     {
-        $turnamen = $this->daftarTurnamen();
+        $turnamen = $this->daftarTurnamenData();
         $koleksi = collect($turnamen);
 
         $aktif = $koleksi->where('status', '!=', 'selesai');
@@ -335,13 +394,52 @@ class PageController extends Controller
         ]);
     }
 
+    public function daftarTurnamen(Request $request)
+    {
+        $game = $request->query('game', 'all');
+
+        $spotlightQuery = Tournament::query()
+            ->whereIn('package', ['promosi', 'premium'])
+            ->whereIn('game', ['mlbb', 'valorant', 'efootball'])
+            ->withCount(['registrations as paid_registrations_count' => fn ($q) => $q->where('status', 'paid')])
+            ->orderBy('start_date');
+
+        $regularQuery = Tournament::query()
+            ->where('package', 'reguler')
+            ->whereIn('game', ['mlbb', 'valorant', 'efootball'])
+            ->withCount(['registrations as paid_registrations_count' => fn ($q) => $q->where('status', 'paid')])
+            ->orderBy('start_date');
+
+        if ($game !== 'all') {
+            $spotlightQuery->where('game', $game);
+            $regularQuery->where('game', $game);
+        }
+
+        $spotlightTournaments = $spotlightQuery
+            ->get()
+            ->map(fn (Tournament $t) => $this->formatTurnamen($t))
+            ->values();
+
+        $regularTournaments = $regularQuery
+            ->get()
+            ->map(fn (Tournament $t) => $this->formatTurnamen($t))
+            ->values();
+
+        return view('pages.tournaments.index', [
+            'games' => $this->daftarGame(),
+            'spotlightTournaments' => $spotlightTournaments,
+            'regularTournaments' => $regularTournaments,
+            'game' => $game,
+        ]);
+    }
+
     public function cariTurnamen(Request $request)
     {
         $q = $request->query('q', '');
         $game = $request->query('game', '');
         $tanggal = $request->query('tanggal', '');
 
-        $turnamen = collect($this->daftarTurnamen());
+        $turnamen = collect($this->daftarTurnamenData());
 
         if ($q !== '') {
             $turnamen = $turnamen->filter(fn ($t) => stripos($t['title'], $q) !== false);
@@ -364,7 +462,7 @@ class PageController extends Controller
 
     public function detailTurnamen($id)
     {
-        $t = collect($this->daftarTurnamen())->firstWhere('id', (int) $id);
+        $t = collect($this->daftarTurnamenData())->firstWhere('id', (int) $id);
 
         if (! $t) {
             abort(404);
@@ -377,7 +475,7 @@ class PageController extends Controller
 
     public function pendaftaran($id)
     {
-        $t = collect($this->daftarTurnamen())->firstWhere('id', (int) $id);
+        $t = collect($this->daftarTurnamenData())->firstWhere('id', (int) $id);
 
         if (! $t) {
             abort(404);
@@ -390,7 +488,7 @@ class PageController extends Controller
 
     public function pembayaran(Request $request, $id)
     {
-        $t = collect($this->daftarTurnamen())->firstWhere('id', (int) $id);
+        $t = collect($this->daftarTurnamenData())->firstWhere('id', (int) $id);
 
         if (! $t) {
             abort(404);
@@ -524,7 +622,7 @@ class PageController extends Controller
 
     public function jadwal()
     {
-        $jadwal = collect($this->daftarTurnamen())
+        $jadwal = collect($this->daftarTurnamenData())
             ->where('status', '!=', 'selesai')
             ->map(function ($t) {
                 return [

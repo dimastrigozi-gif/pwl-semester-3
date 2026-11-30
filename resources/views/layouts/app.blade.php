@@ -72,8 +72,7 @@
 
             {{-- Menu tengah --}}
             <nav class="hidden items-center gap-7 text-sm font-medium md:flex">
-                <a href="{{ route('home') }}#semua-turnamen" class="text-charcoal-500 hover:text-charcoal">Turnamen</a>
-                <a href="{{ route('cari-turnamen') }}" class="{{ request()->routeIs('cari-turnamen', 'detail-turnamen') ? 'text-terracotta' : 'text-charcoal-500 hover:text-charcoal' }}">Daftar Turnamen</a>
+                <a href="{{ route('daftar-turnamen') }}" class="{{ request()->routeIs('daftar-turnamen') ? 'text-terracotta' : 'text-charcoal-500 hover:text-charcoal' }}">Daftar Turnamen</a>
                 <a href="{{ route('tentang') }}" class="{{ request()->routeIs('tentang') ? 'text-terracotta' : 'text-charcoal-500 hover:text-charcoal' }}">Tentang</a>
                 <a href="{{ route('paket-penyelenggara') }}" class="{{ request()->routeIs('paket-penyelenggara') ? 'text-terracotta' : 'text-charcoal-500 hover:text-charcoal' }}">Paket Penyelenggara</a>
             </nav>
@@ -169,8 +168,7 @@
         {{-- Menu mobile --}}
         <div data-mobile-menu class="hidden border-t border-black/5 bg-cream-100 px-4 py-3 md:hidden">
             <nav class="flex flex-col gap-1 text-sm font-medium">
-                <a href="{{ route('home') }}#semua-turnamen" class="rounded-lg px-3 py-2 hover:bg-black/5">Turnamen</a>
-                <a href="{{ route('cari-turnamen') }}" class="rounded-lg px-3 py-2 hover:bg-black/5">Daftar Turnamen</a>
+                <a href="{{ route('daftar-turnamen') }}" class="rounded-lg px-3 py-2 hover:bg-black/5">Daftar Turnamen</a>
                 <a href="{{ route('tentang') }}" class="rounded-lg px-3 py-2 hover:bg-black/5">Tentang</a>
                 <a href="{{ route('paket-penyelenggara') }}" class="rounded-lg px-3 py-2 hover:bg-black/5">Paket Penyelenggara</a>
                 @if($user)
@@ -204,7 +202,7 @@
             <div>
                 <p class="font-sora text-sm font-semibold">Navigasi</p>
                 <div class="mt-3 flex flex-col gap-2 text-sm text-charcoal-500">
-                    <a href="{{ route('home') }}#semua-turnamen" class="hover:text-terracotta">Turnamen</a>
+                    <a href="{{ route('daftar-turnamen') }}" class="hover:text-terracotta">Daftar Turnamen</a>
                     <a href="{{ route('tentang') }}" class="hover:text-terracotta">Tentang</a>
                     <a href="{{ route('paket-penyelenggara') }}" class="hover:text-terracotta">Paket Penyelenggara</a>
                     <a href="{{ route('organizer.buat-turnamen') }}" class="hover:text-terracotta">Gelar Turnamen</a>

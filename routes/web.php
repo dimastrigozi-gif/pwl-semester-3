@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 // halaman publik
 Route::get('/', [PageController::class, 'home'])->name('home');
+Route::get('/daftar-turnamen', [PageController::class, 'daftarTurnamen'])->name('daftar-turnamen');
 Route::get('/cari-turnamen', [PageController::class, 'cariTurnamen'])->name('cari-turnamen');
 Route::get('/turnamen/{id}', [PageController::class, 'detailTurnamen'])->name('detail-turnamen');
 Route::get('/turnamen/{id}/daftar', [PageController::class, 'pendaftaran'])->name('pendaftaran');
