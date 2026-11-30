@@ -12,7 +12,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 
 class PageController extends Controller
 {
@@ -399,12 +398,14 @@ class PageController extends Controller
         $game = $request->query('game', 'all');
 
         $spotlightQuery = Tournament::query()
+            ->with(['teams', 'registrations', 'paidRegistrations', 'matches', 'escrowTransactions'])
             ->whereIn('package', ['promosi', 'premium'])
             ->whereIn('game', ['mlbb', 'valorant', 'efootball'])
             ->withCount(['registrations as paid_registrations_count' => fn ($q) => $q->where('status', 'paid')])
             ->orderBy('start_date');
 
         $regularQuery = Tournament::query()
+            ->with(['teams', 'registrations', 'paidRegistrations', 'matches', 'escrowTransactions'])
             ->where('package', 'reguler')
             ->whereIn('game', ['mlbb', 'valorant', 'efootball'])
             ->withCount(['registrations as paid_registrations_count' => fn ($q) => $q->where('status', 'paid')])
