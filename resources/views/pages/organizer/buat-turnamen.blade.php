@@ -3,30 +3,37 @@
 @section('title', 'Buat Turnamen - ArenaHub')
 
 @section('content')
-    <div class="mx-auto max-w-2xl px-4 py-10">
-        <a href="{{ route('organizer.dashboard') }}" class="inline-flex items-center gap-1.5 text-sm text-charcoal-500 hover:text-terracotta">
-            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+    <div class="mx-auto max-w-5xl px-5 py-10 md:px-8">
+        <a href="{{ route('organizer.dashboard') }}" class="inline-flex items-center gap-1.5 text-[12px] text-arena-mute transition-colors hover:text-arena-ink">
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m7 7-7-7 7-7" />
             </svg>
             Kembali ke dashboard
         </a>
 
-        <div class="mt-4">
-            <h1 class="font-sora text-2xl font-extrabold">Buat Turnamen</h1>
-            <p class="mt-1 text-sm text-charcoal-500">Semua turnamen ArenaHub diselenggarakan secara online.</p>
-
-            <div id="paket-badge" class="mt-3 inline-flex hidden items-center gap-1 rounded-full border border-terracotta/20 bg-terracotta-50 px-3 py-1 text-xs font-semibold text-terracotta">
-                Anda mendaftar dengan Paket:
-                <span id="paket-name" class="font-bold">Reguler</span>
+        <div class="mt-5 flex flex-col gap-4 border-b border-arena-line pb-8 md:flex-row md:items-end md:justify-between">
+            <div>
+                <p class="eyebrow">Gelar Turnamen</p>
+                <h1 class="mt-2 text-[1.9rem] font-semibold tracking-[-0.03em] md:text-[2.2rem]">Detail turnamen</h1>
+            </div>
+            <div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em]">
+                <span class="text-arena-terra">01 Detail</span>
+                <span class="h-px w-8 bg-arena-line"></span>
+                <span class="text-arena-mute">02 Bayar</span>
             </div>
         </div>
 
-        <form method="POST" action="{{ route('organizer.status-pembayaran') }}" id="tournament-form" enctype="multipart/form-data" novalidate class="mt-5 space-y-4 rounded-xl border border-black/5 bg-white p-5 shadow-sm">
+        <div id="paket-badge" class="mt-5 inline-flex hidden items-center gap-1 rounded-full border border-arena-terra/30 bg-arena-terra/5 px-3 py-1 text-xs font-semibold text-arena-terra">
+            Anda mendaftar dengan Paket:
+            <span id="paket-name" class="font-bold">Reguler</span>
+        </div>
+
+        <form method="POST" action="{{ route('organizer.status-pembayaran') }}" id="tournament-form" enctype="multipart/form-data" novalidate class="mt-6 space-y-4 rounded-xl border border-arena-line bg-white p-6 md:p-7">
             @csrf
             <input type="hidden" name="paket" value="{{ request('paket', 'reguler') }}">
 
             @if($errors->any())
-                <div class="rounded-lg bg-terracotta-50 px-3 py-2 text-sm text-terracotta">{{ $errors->first() }}</div>
+                <div class="rounded-lg bg-arena-terra/5 px-3 py-2 text-sm text-arena-terra">{{ $errors->first() }}</div>
             @endif
 
             {{-- STEP 1: DETAIL TURNAMEN --}}
@@ -34,24 +41,24 @@
                 <div>
                     <label class="mb-1 block text-sm font-semibold">Judul Turnamen</label>
                     <input type="text" name="title" id="title" value="{{ old('title') }}" required placeholder="Contoh: MLBB Campus Cup"
-                        class="w-full rounded-lg border border-black/10 bg-cream px-3 py-2.5 text-sm outline-none transition focus:border-terracotta">
+                        class="w-full rounded-lg border border-arena-line bg-arena-cream px-3 py-2.5 text-sm outline-none transition focus:border-arena-ink/30">
                 </div>
 
                 <div>
                     <label class="mb-1 block text-sm font-semibold">Deskripsi Turnamen</label>
                     <textarea name="description" rows="3" placeholder="Ceritakan aturan, jadwal, dan target peserta..."
-                        class="w-full rounded-lg border border-black/10 bg-cream px-3 py-2.5 text-sm outline-none transition focus:border-terracotta">{{ old('description') }}</textarea>
+                        class="w-full rounded-lg border border-arena-line bg-arena-cream px-3 py-2.5 text-sm outline-none transition focus:border-arena-ink/30">{{ old('description') }}</textarea>
                 </div>
 
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
                         <label class="mb-1 block text-sm font-semibold">Game</label>
-                        <select name="game" id="game" required class="w-full rounded-lg border border-black/10 bg-cream px-3 py-2.5 text-sm outline-none transition focus:border-terracotta">
+                        <select name="game" id="game" required class="w-full rounded-lg border border-arena-line bg-arena-cream px-3 py-2.5 text-sm outline-none transition focus:border-arena-ink/30">
                             @foreach($games as $g)
                                 <option value="{{ $g['id'] }}" {{ old('game') === $g['id'] ? 'selected' : '' }}>{{ $g['name'] }}</option>
                             @endforeach
                         </select>
-                        <p class="mt-1 text-xs text-charcoal-400">Pilihan game dibatasi: Mobile Legends, Valorant, eFootball.</p>
+                        <p class="mt-1 text-xs text-arena-mute">Pilihan game dibatasi: Mobile Legends, Valorant, eFootball.</p>
 
                         <div class="mt-3">
                             <label class="mb-1 block text-sm font-semibold">Mode Game</label>
@@ -64,7 +71,7 @@
                                 $selectedGame = old('game', 'mlbb');
                                 $selectedMode = old('game_mode');
                             @endphp
-                            <select name="game_mode" id="game_mode" required data-old="{{ old('game_mode') }}" class="w-full rounded-lg border border-black/10 bg-cream px-3 py-2.5 text-sm outline-none transition focus:border-terracotta">
+                            <select name="game_mode" id="game_mode" required data-old="{{ old('game_mode') }}" class="w-full rounded-lg border border-arena-line bg-arena-cream px-3 py-2.5 text-sm outline-none transition focus:border-arena-ink/30">
                                 @foreach(($modeOptions[$selectedGame] ?? []) as $mode)
                                     <option value="{{ $mode }}" {{ $selectedMode === $mode ? 'selected' : '' }}>{{ $mode }}</option>
                                 @endforeach
@@ -74,12 +81,12 @@
 
                     <div>
                         <label class="mb-1 block text-sm font-semibold">Pilihan Slot Tim</label>
-                        <select name="quota" id="slot" required class="w-full rounded-lg border border-black/10 bg-cream px-3 py-2.5 text-sm outline-none transition focus:border-terracotta">
+                        <select name="quota" id="slot" required class="w-full rounded-lg border border-arena-line bg-arena-cream px-3 py-2.5 text-sm outline-none transition focus:border-arena-ink/30">
                             @foreach([8, 16] as $slot)
                                 <option value="{{ $slot }}" {{ (string) old('quota', 8) === (string) $slot ? 'selected' : '' }}>{{ $slot }} Tim</option>
                             @endforeach
                         </select>
-                        <p class="mt-1 text-xs text-charcoal-400">Kuota peserta mengikuti pilihan slot tim.</p>
+                        <p class="mt-1 text-xs text-arena-mute">Kuota peserta mengikuti pilihan slot tim.</p>
                     </div>
                 </div>
 
@@ -87,76 +94,76 @@
                     <div>
                         <label class="mb-1 block text-sm font-semibold">Tanggal Mulai</label>
                         <input type="date" name="start_date" value="{{ old('start_date') }}" required
-                            class="w-full rounded-lg border border-black/10 bg-cream px-3 py-2.5 text-sm outline-none transition focus:border-terracotta">
+                            class="w-full rounded-lg border border-arena-line bg-arena-cream px-3 py-2.5 text-sm outline-none transition focus:border-arena-ink/30">
                     </div>
                     <div>
                         <label class="mb-1 block text-sm font-semibold">Biaya Pendaftaran</label>
                         <input type="number" name="price" value="{{ old('price', 0) }}" min="0" step="1000" required
-                            class="w-full rounded-lg border border-black/10 bg-cream px-3 py-2.5 text-sm outline-none transition focus:border-terracotta">
+                            class="w-full rounded-lg border border-arena-line bg-arena-cream px-3 py-2.5 text-sm outline-none transition focus:border-arena-ink/30">
                     </div>
                 </div>
 
                 <div>
                     <label class="mb-1 block text-sm font-semibold">Format Bracket</label>
-                    <select name="bracket_format" required class="w-full rounded-lg border border-black/10 bg-cream px-3 py-2.5 text-sm outline-none transition focus:border-terracotta">
+                    <select name="bracket_format" required class="w-full rounded-lg border border-arena-line bg-arena-cream px-3 py-2.5 text-sm outline-none transition focus:border-arena-ink/30">
                         <option value="double_elimination" selected>Sistem Gugur (Upper / Lower Bracket)</option>
                     </select>
-                    <p class="mt-1 text-xs text-charcoal-400">Format pertandingan yang akan digunakan pada turnamen.</p>
+                    <p class="mt-1 text-xs text-arena-mute">Format pertandingan yang akan digunakan pada turnamen.</p>
                 </div>
 
                 <div id="custom-banner-field" style="display: none;" class="space-y-1">
-                    <p class="text-xs text-charcoal-400">Anda dapat fitur Custom Banner di paket ini. Silakan isi detail desain yang Anda inginkan.</p>
+                    <p class="text-xs text-arena-mute">Anda dapat fitur Custom Banner di paket ini. Silakan isi detail desain yang Anda inginkan.</p>
                     <label class="mb-1 block text-sm font-semibold">Deskripsi Custom Brosur / Pamflet (Opsional)</label>
                     <textarea name="custom_banner_description" rows="4"
                         placeholder="Contoh: Tolong buatkan poster bernuansa merah hitam, ada logo kampus kami, dan tulisan 'Battle of Champions'."
-                        class="w-full rounded-md border border-[#E8E0D6] bg-white px-3 py-2.5 text-sm text-charcoal outline-none transition focus:border-terracotta">{{ old('custom_banner_description') }}</textarea>
-                    <p class="text-xs text-charcoal-400">Kosongkan kolom ini jika Anda ingin tim desain ArenaHub yang membuatkan desain promosinya secara bebas.</p>
+                        class="w-full rounded-md border border-arena-line bg-white px-3 py-2.5 text-sm text-arena-ink outline-none transition focus:border-arena-ink/30">{{ old('custom_banner_description') }}</textarea>
+                    <p class="text-xs text-arena-mute">Kosongkan kolom ini jika Anda ingin tim desain ArenaHub yang membuatkan desain promosinya secara bebas.</p>
 
                     <div class="mt-2">
                         <label for="custom_banner_reference" class="mb-1 block text-sm font-semibold">Upload Referensi Desain (Opsional)</label>
                         <input type="file" name="custom_banner_reference" id="custom_banner_reference" accept="image/png, image/jpeg, image/jpg"
-                            class="block w-full cursor-pointer rounded-md border border-[#E8E0D6] text-sm text-gray-500 file:mr-4 file:rounded-md file:border-0 file:bg-[#F7F3EE] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#C4453C] hover:file:bg-[#E8E0D6]">
-                        <p class="mt-1 text-xs text-charcoal-400">Format: JPG, PNG (Maks. 2MB). Kosongkan jika tidak ada referensi khusus.</p>
+                            class="block w-full cursor-pointer rounded-md border border-arena-line text-sm text-gray-500 file:mr-4 file:rounded-md file:border-0 file:bg-[#F7F3EE] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#C4453C] hover:file:bg-[#E8E0D6]">
+                        <p class="mt-1 text-xs text-arena-mute">Format: JPG, PNG (Maks. 2MB). Kosongkan jika tidak ada referensi khusus.</p>
                     </div>
                 </div>
 
-                <div class="rounded-lg border border-terracotta/20 bg-terracotta-50 px-4 py-3">
+                <div class="rounded-lg border border-arena-terra/30 bg-arena-terra/5 px-4 py-3">
                     <div class="flex items-center justify-between gap-3">
                         <div>
-                            <p class="text-xs font-semibold uppercase tracking-wide text-terracotta">Total Pool Prize</p>
-                            <p class="mt-0.5 text-[11px] text-charcoal-400">Otomatis mengikuti pilihan slot tim.</p>
+                            <p class="text-xs font-semibold uppercase tracking-wide text-arena-terra">Total Pool Prize</p>
+                            <p class="mt-0.5 text-[11px] text-arena-mute">Otomatis mengikuti pilihan slot tim.</p>
                         </div>
-                        <p id="pool-prize" class="shrink-0 font-mono text-xl font-extrabold text-terracotta">Rp 300.000</p>
+                        <p id="pool-prize" class="shrink-0 font-mono text-xl font-extrabold text-arena-terra">Rp 300.000</p>
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between rounded-lg bg-sage-50 px-3 py-2.5">
-                    <span class="text-xs font-semibold text-sage-700">Mode Turnamen</span>
-                    <span class="inline-flex items-center gap-1.5 rounded-md bg-white px-2 py-1 text-[11px] font-semibold text-sage-700">
-                        <span class="h-1.5 w-1.5 rounded-full bg-sage"></span> Online Only
+                <div class="flex items-center justify-between rounded-lg bg-arena-sage/10 px-3 py-2.5">
+                    <span class="text-xs font-semibold text-[#42664A]">Mode Turnamen</span>
+                    <span class="inline-flex items-center gap-1.5 rounded-md bg-white px-2 py-1 text-[11px] font-semibold text-[#42664A]">
+                        <span class="h-1.5 w-1.5 rounded-full bg-arena-sage"></span> Online Only
                     </span>
                 </div>
 
-                <p id="step-1-error" class="hidden rounded-lg bg-terracotta-50 px-3 py-2 text-sm text-terracotta">
+                <p id="step-1-error" class="hidden rounded-lg bg-arena-terra/5 px-3 py-2 text-sm text-arena-terra">
                     Lengkapi semua data turnamen terlebih dahulu.
                 </p>
 
-                <button type="button" id="to-step-2" class="w-full rounded-lg bg-terracotta px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-terracotta-700">
+                <button type="button" id="to-step-2" class="w-full rounded-lg bg-arena-terra px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#AF3A32]">
                     Lanjut ke Pembayaran &rarr;
                 </button>
             </div>
 
             {{-- STEP 2: PEMBAYARAN & PUBLIKASI --}}
             <div id="step-2" style="display: none;" class="space-y-4">
-                <div class="rounded-lg border border-terracotta/20 bg-terracotta-50 p-4">
-                    <p class="text-sm font-bold text-charcoal">Pembayaran &amp; Publikasi</p>
-                    <p class="mt-2 text-sm leading-relaxed text-charcoal-500">
+                <div class="rounded-lg border border-arena-terra/30 bg-arena-terra/5 p-4">
+                    <p class="text-sm font-bold text-arena-ink">Pembayaran &amp; Publikasi</p>
+                    <p class="mt-2 text-sm leading-relaxed text-arena-mute">
                         Pastikan data sudah benar. Anda akan dikenakan biaya platform sebesar
-                        <span id="platform-summary-amount" class="font-semibold text-charcoal">Rp 50.000</span>.
+                        <span id="platform-summary-amount" class="font-semibold text-arena-ink">Rp 50.000</span>.
                     </p>
                 </div>
 
-                <div class="space-y-3 rounded-lg border border-black/5 bg-cream p-4">
+                <div class="space-y-3 rounded-lg border border-arena-line bg-arena-cream p-4">
                     <p class="text-sm font-bold">Pilih Metode Pembayaran Biaya Platform (<span id="platform-fee-label">Rp 50.000</span>)</p>
 
                     @php $platformMethod = old('platform_payment_method', 'qris'); @endphp
@@ -164,45 +171,45 @@
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <label class="cursor-pointer">
                             <input type="radio" name="platform_payment_method" value="qris" class="peer sr-only" {{ $platformMethod === 'qris' ? 'checked' : '' }}>
-                            <div class="rounded-lg border border-[#E8E0D6] bg-white p-3 transition peer-checked:border-terracotta peer-checked:bg-terracotta-50">
-                                <p class="text-sm font-semibold text-charcoal">QRIS</p>
-                                <p class="mt-0.5 text-xs text-charcoal-400">DANA, OVO, GoPay, M-Banking</p>
+                            <div class="rounded-lg border border-arena-line bg-white p-3 transition peer-checked:border-arena-terra peer-checked:bg-arena-terra/5">
+                                <p class="text-sm font-semibold text-arena-ink">QRIS</p>
+                                <p class="mt-0.5 text-xs text-arena-mute">DANA, OVO, GoPay, M-Banking</p>
                             </div>
                         </label>
 
                         <label class="cursor-pointer">
                             <input type="radio" name="platform_payment_method" value="bank_transfer" class="peer sr-only" {{ $platformMethod === 'bank_transfer' ? 'checked' : '' }}>
-                            <div class="rounded-lg border border-[#E8E0D6] bg-white p-3 transition peer-checked:border-terracotta peer-checked:bg-terracotta-50">
-                                <p class="text-sm font-semibold text-charcoal">Transfer Bank</p>
-                                <p class="mt-0.5 text-xs text-charcoal-400">BCA dan bank lainnya</p>
+                            <div class="rounded-lg border border-arena-line bg-white p-3 transition peer-checked:border-arena-terra peer-checked:bg-arena-terra/5">
+                                <p class="text-sm font-semibold text-arena-ink">Transfer Bank</p>
+                                <p class="mt-0.5 text-xs text-arena-mute">BCA dan bank lainnya</p>
                             </div>
                         </label>
                     </div>
 
-                    <div id="qris-box" style="display: {{ $platformMethod === 'qris' ? 'block' : 'none' }};" class="rounded-lg border border-[#E8E0D6] bg-white p-4 text-center">
+                    <div id="qris-box" style="display: {{ $platformMethod === 'qris' ? 'block' : 'none' }};" class="rounded-lg border border-arena-line bg-white p-4 text-center">
                         <img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg"
                             alt="QR Code pembayaran biaya platform" class="mx-auto h-48 w-48">
-                        <p class="mt-3 text-xs leading-relaxed text-charcoal-400">
+                        <p class="mt-3 text-xs leading-relaxed text-arena-mute">
                             Silakan scan QR ini menggunakan aplikasi DANA, OVO, GoPay, atau M-Banking Anda.
                         </p>
                     </div>
 
-                    <div id="bank-box" style="display: {{ $platformMethod === 'bank_transfer' ? 'block' : 'none' }};" class="rounded-lg border border-[#E8E0D6] bg-white p-4">
-                        <p class="font-sora text-lg font-extrabold text-charcoal">Bank BCA - 1234567890 - a/n ArenaHub</p>
-                        <p class="mt-1 text-xs leading-relaxed text-charcoal-400">
-                            Silakan transfer tepat sebesar <span id="platform-bank-amount" class="font-semibold text-terracotta">Rp 50.000</span> ke rekening di atas.
+                    <div id="bank-box" style="display: {{ $platformMethod === 'bank_transfer' ? 'block' : 'none' }};" class="rounded-lg border border-arena-line bg-white p-4">
+                        <p class="font-heading text-lg font-extrabold text-arena-ink">Bank BCA - 1234567890 - a/n ArenaHub</p>
+                        <p class="mt-1 text-xs leading-relaxed text-arena-mute">
+                            Silakan transfer tepat sebesar <span id="platform-bank-amount" class="font-semibold text-arena-terra">Rp 50.000</span> ke rekening di atas.
                         </p>
                     </div>
                 </div>
 
-                <div class="space-y-3 rounded-lg border border-black/5 bg-cream p-4">
+                <div class="space-y-3 rounded-lg border border-arena-line bg-arena-cream p-4">
                     <p class="text-sm font-bold">Rekening Penerima Komisi Anda</p>
-                    <p class="text-xs text-charcoal-400">Dana komisi dari pool prize akan dicairkan ke rekening/e-wallet ini.</p>
+                    <p class="text-xs text-arena-mute">Dana komisi dari pool prize akan dicairkan ke rekening/e-wallet ini.</p>
 
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div>
                             <label class="mb-1 block text-sm font-semibold">Jenis Rekening / E-Wallet</label>
-                            <select name="payment_method" id="payment_method" required class="w-full rounded-lg border border-black/10 bg-white px-3 py-2.5 text-sm text-charcoal outline-none transition focus:border-terracotta">
+                            <select name="payment_method" id="payment_method" required class="w-full rounded-lg border border-arena-line bg-white px-3 py-2.5 text-sm text-arena-ink outline-none transition focus:border-arena-ink/30">
                                 <optgroup label="E-Wallet">
                                     @foreach(['dana' => 'DANA', 'ovo' => 'OVO', 'gopay' => 'GoPay', 'shopeepay' => 'ShopeePay', 'linkaja' => 'LinkAja'] as $value => $label)
                                         <option value="{{ $value }}" {{ old('payment_method') === $value ? 'selected' : '' }}>{{ $label }}</option>
@@ -220,16 +227,16 @@
                             <label class="mb-1 block text-sm font-semibold">Nomor Rekening / E-Wallet</label>
                             <input type="text" name="payment_account" id="payment_account" value="{{ old('payment_account') }}" required
                                 placeholder="Contoh: 0812xxx (DANA) atau 123xxx (BCA)"
-                                class="w-full rounded-lg border border-black/10 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-terracotta">
+                                class="w-full rounded-lg border border-arena-line bg-white px-3 py-2.5 text-sm outline-none transition focus:border-arena-ink/30">
                         </div>
                     </div>
                 </div>
 
                 <div class="flex flex-col gap-3 sm:flex-row">
-                    <button type="button" id="back-to-step-1" class="w-full rounded-lg border border-black/10 bg-white px-4 py-2.5 text-sm font-semibold text-charcoal transition hover:border-terracotta/40 sm:w-auto">
+                    <button type="button" id="back-to-step-1" class="w-full rounded-lg border border-arena-line bg-white px-4 py-2.5 text-sm font-semibold text-arena-ink transition hover:border-arena-ink/30 sm:w-auto">
                         &larr; Kembali
                     </button>
-                    <button type="submit" class="w-full rounded-lg bg-terracotta px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-terracotta-700">
+                    <button type="submit" class="w-full rounded-lg bg-arena-terra px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#AF3A32]">
                         Selesaikan &amp; Publikasikan Turnamen
                     </button>
                 </div>

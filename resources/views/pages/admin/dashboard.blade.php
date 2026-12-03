@@ -1,262 +1,138 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard Admin - ArenaHub')
-
-@php
-    $statusStyle = [
-        'Menunggu Review' => 'bg-terracotta-50 text-terracotta',
-        'Diproses' => 'bg-charcoal/10 text-charcoal',
-        'Dibayar' => 'bg-sage-50 text-sage-700',
-    ];
-
-    $tournamentStatusStyle = [
-        'menunggu_verifikasi' => 'bg-amber-50 text-amber-700',
-        'mencari_peserta' => 'bg-sage-50 text-sage-700',
-        'berjalan' => 'bg-blue-50 text-blue-700',
-        'selesai' => 'bg-charcoal/10 text-charcoal-500',
-    ];
-@endphp
+@section('title', 'Dashboard Admin — ArenaHub')
+@section('description', 'Verifikasi turnamen dan pantau kantong escrow.')
 
 @section('content')
-    <div class="mx-auto max-w-6xl px-4 py-10">
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    @php
+        $games = [
+            'Mobile Legends' => ['short' => 'ML', 'accent' => '#C4453C'],
+            'Valorant' => ['short' => 'VAL', 'accent' => '#6B8F71'],
+            'eFootball' => ['short' => 'EFB', 'accent' => '#C99A3C'],
+        ];
+        $tournaments = $data['turnamen'] ?? [];
+        $pending = count(array_filter($tournaments, fn ($t) => $t['status'] === 'menunggu_verifikasi'));
+        $teams = array_sum(array_column($tournaments, 'participants'));
+        $escrow = $data['saldo_escrow'] ?? 0;
+        $filters = [
+            'semua' => 'Semua',
+            'menunggu_verifikasi' => 'Menunggu Verifikasi',
+            'mencari_peserta' => 'Mencari Peserta',
+            'berjalan' => 'Berjalan',
+            'selesai' => 'Selesai',
+        ];
+    @endphp
+
+    <div class="mx-auto max-w-6xl px-5 py-10 md:px-8 md:py-14">
+        <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
-                <p class="text-sm font-medium text-terracotta">Super Admin</p>
-                <h1 class="mt-1 font-sora text-2xl font-extrabold md:text-3xl">Wadah Dana ArenaHub</h1>
-                <p class="mt-1 text-sm text-charcoal-500">Pantau saldo escrow, pencairan hadiah, dan komisi platform.</p>
-            </div>
-            <span class="inline-flex w-fit items-center gap-1.5 rounded-lg border border-sage-100 bg-sage-50 px-3 py-2 text-xs font-semibold text-sage-700">
-                <span class="h-1.5 w-1.5 rounded-full bg-sage"></span> Escrow aktif
-            </span>
-        </div>
-
-        @if(session('success'))
-            <div class="mt-5 rounded-lg bg-sage-50 px-4 py-3 text-sm font-medium text-sage-700">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        {{-- Kartu ringkasan --}}
-        <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div class="rounded-xl bg-charcoal p-5 text-cream shadow-sm sm:col-span-2 lg:col-span-1">
-                <p class="text-xs uppercase tracking-wide text-cream/60">Total Saldo Escrow</p>
-                <p class="mt-2 font-sora text-2xl font-extrabold text-white">Rp {{ number_format($data['saldo_escrow'], 0, ',', '.') }}</p>
-                <p class="mt-2 text-[11px] text-sage-100">Dana terkunci &amp; aman</p>
-            </div>
-            <div class="rounded-xl border border-black/5 bg-white p-5 shadow-sm">
-                <p class="text-xs text-charcoal-400">Antrean Pencairan</p>
-                <p class="mt-2 font-sora text-2xl font-extrabold text-terracotta">{{ $data['antrean_pencairan'] }}</p>
-                <p class="mt-2 text-[11px] text-charcoal-400">Menunggu review</p>
-            </div>
-            <div class="rounded-xl border border-black/5 bg-white p-5 shadow-sm">
-                <p class="text-xs text-charcoal-400">Pencairan Bulan Ini</p>
-                <p class="mt-2 font-sora text-2xl font-extrabold">Rp {{ number_format($data['pencairan_bulan_ini'], 0, ',', '.') }}</p>
-                <p class="mt-2 text-[11px] text-charcoal-400">Total dibayarkan</p>
-            </div>
-            <div class="rounded-xl border border-black/5 bg-white p-5 shadow-sm">
-                <p class="text-xs text-charcoal-400">Komisi Platform</p>
-                <p class="mt-2 font-sora text-2xl font-extrabold text-sage-700">Rp {{ number_format($data['komisi_platform'], 0, ',', '.') }}</p>
-                <p class="mt-2 text-[11px] text-charcoal-400">Bulan berjalan</p>
+                <p class="eyebrow">Dashboard Admin</p>
+                <h1 class="mt-2 text-[1.9rem] font-semibold tracking-[-0.03em] md:text-[2.2rem]">Verifikasi & escrow</h1>
+                <p class="mt-2 text-[13px] text-arena-mute">{{ $pending }} menunggu verifikasi · {{ count($tournaments) }} turnamen terdaftar</p>
             </div>
         </div>
 
-        <div class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-2">
-            <div class="rounded-xl border border-black/5 bg-white p-4 shadow-sm">
-                <p class="text-xs text-charcoal-400">Turnamen Aktif</p>
-                <p class="mt-1 font-sora text-xl font-extrabold">{{ $data['turnamen_aktif'] }}</p>
+        <div class="mt-8"><x-dashboard-nav /></div>
+
+        <div class="mt-6 grid gap-3.5 sm:grid-cols-3">
+            <div class="rounded-xl border border-arena-line bg-white p-5">
+                <p class="font-mono text-[9.5px] uppercase tracking-[0.16em] text-arena-mute">Total turnamen dikelola</p>
+                <p class="money mt-2 text-[1.35rem] font-medium">{{ count($tournaments) }} turnamen</p>
             </div>
-            <div class="rounded-xl border border-black/5 bg-white p-4 shadow-sm">
-                <p class="text-xs text-charcoal-400">Total Pengguna</p>
-                <p class="mt-1 font-sora text-xl font-extrabold">{{ number_format($data['total_pengguna'], 0, ',', '.') }}</p>
+            <div class="rounded-xl border border-arena-line bg-white p-5">
+                <p class="font-mono text-[9.5px] uppercase tracking-[0.16em] text-arena-mute">Total tim pendaftar</p>
+                <p class="money mt-2 text-[1.35rem] font-medium">{{ $teams }} tim</p>
+            </div>
+            <div class="rounded-xl border border-arena-sage/30 bg-arena-sage/10 p-5">
+                <p class="font-mono text-[9.5px] uppercase tracking-[0.16em] text-arena-mute">Total dana escrow disimpan</p>
+                <p class="money mt-2 text-[1.35rem] font-medium">Rp {{ number_format($escrow, 0, ',', '.') }}</p>
             </div>
         </div>
 
-        {{-- Turnamen & verifikasi pembayaran --}}
-        <div class="mt-8">
-            <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-                <div>
-                    <h2 class="font-sora text-xl font-bold">Turnamen &amp; Status</h2>
-                    <p class="mt-1 text-sm text-charcoal-500">Verifikasi pembayaran biaya platform sebelum turnamen terbit.</p>
-                </div>
+        <div class="mt-8 flex flex-wrap gap-2">
+            @foreach($filters as $key => $label)
+                <button type="button" data-admin-filter="{{ $key }}"
+                    class="{{ $key === 'semua' ? 'rounded-full bg-arena-ink px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-arena-cream' : 'rounded-full border border-arena-line bg-white px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-arena-ink/60 transition-colors hover:border-arena-ink/25' }}">
+                    {{ $label }}
+                </button>
+            @endforeach
+        </div>
 
-                <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar" id="admin-status-filter">
-                    <button type="button" data-admin-status="menunggu_verifikasi"
-                        class="shrink-0 rounded-lg border border-black/10 bg-white px-3 py-1.5 text-xs font-semibold text-charcoal transition">
-                        Menunggu Verifikasi
-                    </button>
-                    <button type="button" data-admin-status="mencari_peserta"
-                        class="shrink-0 rounded-lg border border-black/10 bg-white px-3 py-1.5 text-xs font-semibold text-charcoal transition hover:border-sage/40">
-                        Mencari Peserta
-                    </button>
-                    <button type="button" data-admin-status="berjalan"
-                        class="shrink-0 rounded-lg border border-black/10 bg-white px-3 py-1.5 text-xs font-semibold text-charcoal transition hover:border-blue-300">
-                        Berjalan
-                    </button>
-                    <button type="button" data-admin-status="selesai"
-                        class="shrink-0 rounded-lg border border-black/10 bg-white px-3 py-1.5 text-xs font-semibold text-charcoal transition hover:border-charcoal/30">
-                        Selesai
-                    </button>
-                </div>
-            </div>
-
-            @if(count($data['turnamen']) === 0)
-                <div class="rounded-xl border border-dashed border-black/15 bg-white p-10 text-center text-sm text-charcoal-500">
-                    Belum ada turnamen yang diajukan.
-                </div>
-            @else
-                <div id="admin-turnamen-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    @foreach($data['turnamen'] as $t)
-                        <div data-tournament-status="{{ $t['status'] }}"
-                            class="rounded-xl border border-black/5 bg-white p-4 shadow-sm">
-                            <div class="flex items-start justify-between gap-3">
-                                <div>
-                                    <span class="rounded-md bg-cream px-2 py-0.5 text-[11px] font-semibold text-charcoal-500">{{ $t['game'] }}</span>
-                                    <p class="mt-2 font-sora text-sm font-bold">{{ $t['title'] }}</p>
-                                    <p class="mt-0.5 text-xs text-charcoal-400">Diajukan {{ $t['created_at'] }}</p>
+        <div class="mt-5 space-y-3">
+            @forelse($tournaments as $t)
+                @php
+                    $game = $games[$t['game']] ?? ['short' => 'AH', 'accent' => '#7A7068'];
+                @endphp
+                <div data-admin-row data-status="{{ $t['status'] }}" class="rounded-xl border border-arena-line bg-white p-5">
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div class="flex min-w-0 items-start gap-3.5">
+                            <div class="grid h-12 w-12 shrink-0 place-items-center rounded-lg font-mono text-[11px] font-semibold"
+                                style="background-color: {{ $game['accent'] }}14; color: {{ $game['accent'] }};">{{ $game['short'] }}</div>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h2 class="text-[14.5px] font-medium">{{ $t['title'] }}</h2>
+                                    <x-status-badge :status="$t['status']" />
                                 </div>
-                                <span class="shrink-0 rounded-md px-2 py-1 text-[11px] font-semibold {{ $tournamentStatusStyle[$t['status']] ?? 'bg-cream text-charcoal-500' }}">
-                                    {{ $t['status_label'] }}
-                                </span>
-                            </div>
-
-                            <p class="mt-3 text-xs text-charcoal-400">
-                                Kuota {{ $t['quota'] }} tim · Paket {{ ucfirst($t['package']) }}
-                                · Rp {{ number_format($t['platform_fee'], 0, ',', '.') }}
-                            </p>
-
-                            @if($t['verified_by'])
-                                <p class="mt-1 text-[11px] text-sage-700">
-                                    Diverifikasi {{ $t['verified_by'] }} · {{ $t['verified_at'] }}
+                                <p class="mt-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-arena-mute">
+                                    ArenaHub · {{ ucfirst($t['package']) }} · {{ $t['participants'] }}/{{ $t['quota'] }} tim · {{ $t['created_at'] }}
                                 </p>
-                            @endif
-
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="text-right">
+                                <p class="font-mono text-[9.5px] uppercase tracking-[0.14em] text-arena-mute">Biaya platform</p>
+                                <p class="money text-[13px] font-medium">Rp {{ number_format($t['platform_fee'], 0, ',', '.') }}</p>
+                            </div>
                             @if($t['status'] === 'menunggu_verifikasi')
-                                <button type="button" data-verify-action="{{ route('admin.verifikasi-turnamen', $t['id']) }}"
-                                    data-verify-title="{{ $t['title'] }}"
-                                    class="verify-btn mt-3 w-full rounded-lg bg-terracotta px-3 py-2 text-xs font-semibold text-white transition hover:bg-terracotta-700">
-                                    Verifikasi &amp; Terbitkan
-                                </button>
+                                <form method="POST" action="{{ route('admin.verifikasi-turnamen', $t['id']) }}">
+                                    @csrf
+                                    <button type="submit" class="inline-flex items-center gap-1.5 rounded-lg bg-arena-terra px-3.5 py-2 text-[12px] font-medium text-white transition-colors hover:bg-[#AF3A32]">
+                                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+                                        Verifikasi &amp; Terbitkan
+                                    </button>
+                                </form>
+                            @else
+                                <a href="{{ route('detail-turnamen', $t['id']) }}" class="inline-flex rounded-lg border border-arena-line px-3.5 py-2 text-[12px] font-medium transition-colors hover:border-arena-ink/25">Lihat</a>
                             @endif
                         </div>
-                    @endforeach
-                </div>
-
-                <div id="admin-turnamen-empty" class="hidden rounded-xl border border-dashed border-black/15 bg-white p-8 text-center text-sm text-charcoal-500">
-                    Tidak ada turnamen dengan status ini.
-                </div>
-            @endif
-        </div>
-
-        <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {{-- Antrean pencairan --}}
-            <div class="lg:col-span-2">
-                <div class="mb-4 flex items-center justify-between">
-                    <h2 class="font-sora text-xl font-bold">Antrean Pencairan</h2>
-                    <span class="text-xs text-charcoal-400">{{ count($data['pencairan']) }} permintaan</span>
-                </div>
-
-                <div class="overflow-hidden rounded-xl border border-black/5 bg-white shadow-sm">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left text-sm">
-                            <thead class="border-b border-black/5 bg-cream text-xs uppercase tracking-wide text-charcoal-400">
-                                <tr>
-                                    <th class="px-4 py-3 font-semibold">Turnamen</th>
-                                    <th class="px-4 py-3 font-semibold">Pemenang</th>
-                                    <th class="px-4 py-3 font-semibold">Jumlah</th>
-                                    <th class="px-4 py-3 font-semibold">Status</th>
-                                    <th class="px-4 py-3 font-semibold">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-black/5">
-                                @foreach($data['pencairan'] as $row)
-                                    <tr class="hover:bg-cream/60">
-                                        <td class="px-4 py-3">
-                                            <p class="font-semibold">{{ $row['turnamen'] }}</p>
-                                            <p class="text-xs text-charcoal-400">{{ $row['tanggal'] }}</p>
-                                        </td>
-                                        <td class="px-4 py-3 text-charcoal-500">{{ $row['pemenang'] }}</td>
-                                        <td class="px-4 py-3 font-mono font-semibold">Rp {{ number_format($row['jumlah'], 0, ',', '.') }}</td>
-                                        <td class="px-4 py-3">
-                                            <span class="rounded-md px-2 py-1 text-[11px] font-semibold {{ $statusStyle[$row['status']] ?? 'bg-cream text-charcoal-500' }}">
-                                                {{ $row['status'] }}
-                                            </span>
-                                        </td>
-                                        <td class="px-4 py-3">
-                                            @if($row['status'] !== 'Dibayar')
-                                                <form method="POST" action="{{ route('admin.cairkan-pencairan', $row['id']) }}"
-                                                    onsubmit="return confirm('Cairkan hadiah ini dari escrow ke e-wallet pemenang?')">
-                                                    @csrf
-                                                    <button type="submit" class="rounded-lg bg-sage px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-sage-700">
-                                                        Cairkan
-                                                    </button>
-                                                </form>
-                                            @else
-                                                <span class="text-[11px] text-charcoal-400">Selesai</span>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
                     </div>
                 </div>
-            </div>
-
-            {{-- Aktivitas --}}
-            <div>
-                <h2 class="mb-4 font-sora text-xl font-bold">Aktivitas Terbaru</h2>
-                <div class="space-y-3 rounded-xl border border-black/5 bg-white p-4 shadow-sm">
-                    @foreach($data['aktivitas'] as $akt)
-                        <div class="flex items-start gap-3">
-                            <span class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg {{ $akt['nominal'] >= 0 ? 'bg-sage-50 text-sage-700' : 'bg-terracotta-50 text-terracotta' }}">
-                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                    @if($akt['nominal'] >= 0)
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5-7.5 7.5m0 0L4.5 12" />
-                                    @else
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 19.5v-15m0 0 7.5 7.5M12 4.5 4.5 12" />
-                                    @endif
-                                </svg>
-                            </span>
-                            <div class="flex-1">
-                                <p class="text-sm font-medium leading-snug">{{ $akt['teks'] }}</p>
-                                <p class="mt-0.5 text-xs text-charcoal-400">{{ $akt['waktu'] }}</p>
-                            </div>
-                            <span class="text-xs font-semibold {{ $akt['nominal'] >= 0 ? 'text-sage-700' : 'text-terracotta' }}">
-                                {{ $akt['nominal'] >= 0 ? '+' : '-' }}Rp {{ number_format(abs($akt['nominal']), 0, ',', '.') }}
-                            </span>
-                        </div>
-                    @endforeach
-                </div>
-
-                <div class="mt-3 flex items-start gap-2 rounded-xl bg-sage-50 p-3 text-xs leading-relaxed text-sage-700">
-                    <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
-                    </svg>
-                    Semua pencairan diverifikasi manual sebelum dana keluar dari escrow.
-                </div>
-            </div>
+            @empty
+                <div class="rounded-xl border border-dashed border-arena-line bg-white/60 p-10 text-center text-[13px] text-arena-mute">Tidak ada turnamen pada filter ini.</div>
+            @endforelse
+            <div id="admin-empty" class="hidden rounded-xl border border-dashed border-arena-line bg-white/60 p-10 text-center text-[13px] text-arena-mute">Tidak ada turnamen pada filter ini.</div>
         </div>
 
-        {{-- Modal verifikasi --}}
-        <div id="verify-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-charcoal/50 p-4">
-            <div class="w-full max-w-md rounded-xl bg-white p-5 shadow-xl">
-                <h3 class="font-sora text-lg font-bold text-charcoal">Verifikasi Pembayaran</h3>
-                <p class="mt-2 text-sm leading-relaxed text-charcoal-500">
-                    Apakah pembayaran biaya platform (Rp 50.000) sudah masuk? Verifikasi ini akan mengubah status menjadi 'Mencari Peserta'.
-                </p>
-                <p id="verify-tournament-title" class="mt-3 rounded-lg bg-cream px-3 py-2 text-sm font-semibold text-charcoal"></p>
-
-                <form method="POST" id="verify-form" class="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
-                    @csrf
-                    <button type="button" id="verify-cancel"
-                        class="rounded-lg border border-black/10 bg-white px-4 py-2 text-sm font-semibold text-charcoal transition hover:bg-cream">
-                        Batal
-                    </button>
-                    <button type="submit"
-                        class="rounded-lg bg-terracotta px-4 py-2 text-sm font-semibold text-white transition hover:bg-terracotta-700">
-                        Ya, Verifikasi
-                    </button>
-                </form>
+        <div class="mt-10 rounded-xl border border-arena-line bg-white p-5">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <p class="eyebrow">Pencairan hadiah</p>
+                    <p class="mt-1.5 text-[12px] text-arena-mute">Antrean: {{ $data['antrean_pencairan'] ?? 0 }} · bulan ini Rp {{ number_format($data['pencairan_bulan_ini'] ?? 0, 0, ',', '.') }}</p>
+                </div>
+                <p class="money text-[1.4rem] font-medium">Rp {{ number_format($data['komisi_platform'] ?? 0, 0, ',', '.') }}</p>
+            </div>
+            <div class="mt-4 space-y-2">
+                @forelse($data['pencairan'] ?? [] as $p)
+                    <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-arena-line px-4 py-3">
+                        <div class="min-w-0">
+                            <p class="truncate text-[12.5px] font-medium">{{ $p['turnamen'] }}</p>
+                            <p class="truncate text-[11px] text-arena-mute">{{ $p['pemenang'] }} · {{ $p['tanggal'] }}</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="money text-[12.5px]">Rp {{ number_format($p['jumlah'], 0, ',', '.') }}</span>
+                            @if($p['status'] !== 'Dibayar')
+                                <form method="POST" action="{{ route('admin.cairkan-pencairan', $p['id']) }}">
+                                    @csrf
+                                    <button type="submit" class="rounded-lg bg-arena-ink px-3 py-1.5 text-[11.5px] font-medium text-arena-cream">Cairkan</button>
+                                </form>
+                            @else
+                                <span class="rounded-full bg-arena-sage/10 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#42664A]">Dibayar</span>
+                            @endif
+                        </div>
+                    </div>
+                @empty
+                    <p class="rounded-lg border border-dashed border-arena-line p-4 text-center text-[12px] text-arena-mute">Belum ada antrean pencairan.</p>
+                @endforelse
             </div>
         </div>
     </div>
@@ -265,62 +141,32 @@
 @push('scripts')
     <script>
         (function () {
-            var buttons = document.querySelectorAll('[data-admin-status]');
-            var cards = document.querySelectorAll('[data-tournament-status]');
-            var empty = document.getElementById('admin-turnamen-empty');
+            var buttons = Array.prototype.slice.call(document.querySelectorAll('[data-admin-filter]'));
+            var rows = Array.prototype.slice.call(document.querySelectorAll('[data-admin-row]'));
+            var empty = document.getElementById('admin-empty');
             if (!buttons.length) return;
 
-            var activeStatus = 'menunggu_verifikasi';
-            var activeClasses = ['border-terracotta', 'bg-terracotta', 'text-white'];
-            var inactiveClasses = ['border-black/10', 'bg-white', 'text-charcoal'];
-
-            function applyFilter() {
-                var visible = 0;
-
-                cards.forEach(function (card) {
-                    var show = card.dataset.tournamentStatus === activeStatus;
-                    card.classList.toggle('hidden', !show);
-                    if (show) visible++;
-                });
-
+            function setActive(target) {
                 buttons.forEach(function (btn) {
-                    var on = btn.dataset.adminStatus === activeStatus;
-                    (on ? activeClasses : inactiveClasses).forEach(function (c) { btn.classList.add(c); });
-                    (on ? inactiveClasses : activeClasses).forEach(function (c) { btn.classList.remove(c); });
+                    var active = btn === target;
+                    btn.className = active
+                        ? 'rounded-full bg-arena-ink px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-arena-cream'
+                        : 'rounded-full border border-arena-line bg-white px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-arena-ink/60 transition-colors hover:border-arena-ink/25';
                 });
-
-                if (empty) empty.classList.toggle('hidden', visible !== 0);
             }
 
             buttons.forEach(function (btn) {
                 btn.addEventListener('click', function () {
-                    activeStatus = btn.dataset.adminStatus;
-                    applyFilter();
+                    var filter = btn.dataset.adminFilter;
+                    var visible = 0;
+                    rows.forEach(function (row) {
+                        var show = filter === 'semua' || row.dataset.status === filter;
+                        row.classList.toggle('hidden', !show);
+                        if (show) visible++;
+                    });
+                    if (empty) empty.classList.toggle('hidden', visible !== 0);
+                    setActive(btn);
                 });
-            });
-
-            applyFilter();
-        })();
-
-        (function () {
-            var modal = document.getElementById('verify-modal');
-            var form = document.getElementById('verify-form');
-            var title = document.getElementById('verify-tournament-title');
-            var cancel = document.getElementById('verify-cancel');
-            if (!modal || !form || !title || !cancel) return;
-
-            document.querySelectorAll('.verify-btn').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    form.action = btn.dataset.verifyAction;
-                    title.textContent = btn.dataset.verifyTitle;
-                    modal.classList.remove('hidden');
-                    modal.classList.add('flex');
-                });
-            });
-
-            cancel.addEventListener('click', function () {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
             });
         })();
     </script>

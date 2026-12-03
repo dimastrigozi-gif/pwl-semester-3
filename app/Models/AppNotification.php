@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class AppNotification extends Model
 {
-    protected $fillable = ['user_id', 'title', 'message', 'read_at'];
+    protected $fillable = ['user_id', 'title', 'message', 'read_at', 'audience', 'recipient_email', 'tournament_id'];
 
     protected $casts = [
         'read_at' => 'datetime',

@@ -28,6 +28,18 @@ class Tournament extends Model
         'verified_by',
         'verified_at',
         'bracket_generated_at',
+        'organizer_id',
+        'organizer_name',
+        'organizer_email',
+        'is_spotlight',
+        'prize_1',
+        'prize_2',
+        'prize_mvp',
+        'commission',
+        'payout_account_type',
+        'payout_account_number',
+        'brochure_description',
+        'design_reference_uri',
     ];
 
     // biar angka quota, price, dan pool prize jadi integer
@@ -39,6 +51,11 @@ class Tournament extends Model
         'start_date' => 'date',
         'verified_at' => 'datetime',
         'bracket_generated_at' => 'datetime',
+        'is_spotlight' => 'boolean',
+        'prize_1' => 'integer',
+        'prize_2' => 'integer',
+        'prize_mvp' => 'integer',
+        'commission' => 'integer',
     ];
 
     public function teams()

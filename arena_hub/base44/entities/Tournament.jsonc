@@ -1,0 +1,151 @@
+{
+  "name": "Tournament",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "game": {
+      "type": "string",
+      "enum": [
+        "ML",
+        "VAL",
+        "EFB"
+      ],
+      "enumColors": [
+        "red",
+        "green",
+        "yellow"
+      ]
+    },
+    "mode": {
+      "type": "string"
+    },
+    "slots": {
+      "type": "number"
+    },
+    "participants_count": {
+      "type": "number",
+      "default": 0
+    },
+    "package": {
+      "type": "string",
+      "enum": [
+        "reguler",
+        "promosi",
+        "premium"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "purple"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "menunggu_verifikasi",
+        "mencari_peserta",
+        "berjalan",
+        "selesai"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red",
+        "gray"
+      ]
+    },
+    "pool_prize": {
+      "type": "number"
+    },
+    "prize_1": {
+      "type": "number"
+    },
+    "prize_2": {
+      "type": "number"
+    },
+    "prize_mvp": {
+      "type": "number"
+    },
+    "commission": {
+      "type": "number"
+    },
+    "entry_fee": {
+      "type": "number"
+    },
+    "platform_fee": {
+      "type": "number"
+    },
+    "start_date": {
+      "type": "string"
+    },
+    "poster_url": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "brochure_description": {
+      "type": "string"
+    },
+    "design_reference_uri": {
+      "type": "string"
+    },
+    "is_spotlight": {
+      "type": "boolean",
+      "default": false
+    },
+    "organizer_name": {
+      "type": "string"
+    },
+    "organizer_email": {
+      "type": "string"
+    },
+    "organizer_id": {
+      "type": "string"
+    },
+    "payment_method": {
+      "type": "string",
+      "enum": [
+        "qris",
+        "bank"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    },
+    "payout_account_type": {
+      "type": "string"
+    },
+    "payout_account_number": {
+      "type": "string"
+    },
+    "room_id": {
+      "type": "string"
+    },
+    "room_password": {
+      "type": "string"
+    },
+    "bracket": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "title",
+    "game",
+    "package",
+    "status"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -20,6 +20,36 @@ Route::get('/paket-penyelenggara', [PageController::class, 'paketPenyelenggara']
 Route::get('/paket-penyelenggara/pilih/{paket}', [PageController::class, 'pilihPaket'])->name('paket-penyelenggara.pilih');
 Route::get('/profil', [PageController::class, 'profil'])->name('profil');
 
+// placeholder detail turnamen demo & promosi (dipakai section "Paling dicari pekan ini")
+Route::get('/tournaments/{slug}', function (string $slug) {
+    $tournaments = [
+        'demo' => [
+            'slug' => 'demo',
+            'title' => 'Demo Turnamen Mobile Legends',
+            'status' => 'live',
+            'status_label' => 'Live / Sedang Berjalan',
+            'category' => 'Mobile Legends · Online',
+            'pool' => 'Rp 0',
+            'poster' => 'https://media.base44.com/images/public/6b0c252fc58711ea8e86ffef/985d8a2be27447c574983a15571bdb32_generated_image.png',
+            'fallback' => 'images/posters/poster1.jpg',
+        ],
+        'promosi' => [
+            'slug' => 'promosi',
+            'title' => 'Turnamen Promosi Spesial',
+            'status' => 'promosi',
+            'status_label' => 'Promosi',
+            'category' => 'Valorant · Online',
+            'pool' => 'Rp 500.000',
+            'poster' => 'https://media.base44.com/images/public/6b0c252fc58711ea8e86ffef/6d7b182014adce83e60bccefa2c868ae_generated_image.png',
+            'fallback' => 'images/posters/poster2.jpg',
+        ],
+    ];
+
+    abort_unless(isset($tournaments[$slug]), 404);
+
+    return view('tournaments.show', ['t' => $tournaments[$slug]]);
+})->name('tournaments.show');
+
 // auth sederhana (session manual, TODO: ganti Auth Laravel nanti)
 Route::get('/signin', [PageController::class, 'signInForm'])->name('signin');
 Route::post('/signin', [PageController::class, 'signIn']);

@@ -220,7 +220,9 @@ class PageController extends Controller
                     'title' => $t->title,
                     'game' => $games[$t->game] ?? strtoupper($t->game),
                     'game_id' => $t->game,
-                    'banner_image' => null,
+                    'banner_image' => $this->posterFor($t->custom_banner_reference ?? null, $t->game),
+                    'package' => $t->package ?? 'reguler',
+                    'is_spotlight' => ($t->package ?? 'reguler') !== 'reguler',
                     'mode' => 'Online',
                     'online' => true,
                     'date' => $date,
@@ -281,7 +283,7 @@ class PageController extends Controller
             'title' => $t->title,
             'game' => $games[$t->game] ?? strtoupper($t->game),
             'game_id' => $t->game,
-            'banner_image' => $t->custom_banner_reference ? asset('storage/'.$t->custom_banner_reference) : null,
+            'banner_image' => $this->posterFor($t->custom_banner_reference ?? null, $t->game),
             'mode' => 'Online',
             'online' => true,
             'date' => $date,
@@ -306,7 +308,29 @@ class PageController extends Controller
             ],
             'prizes' => $this->rincianHadiah((int) ($t->pool_prize ?? 0), $finished ? $pemenang : []),
             'package' => $t->package ?? 'reguler',
+            'is_spotlight' => ($t->package ?? 'reguler') !== 'reguler',
+            'organizer_name' => $t->organizer_name ?: 'ArenaHub',
+            'organizer_email' => $t->organizer_email,
+            'prize_1' => $t->prize_1,
+            'prize_2' => $t->prize_2,
+            'prize_mvp' => $t->prize_mvp,
+            'commission' => $t->commission,
         ];
+    }
+
+    private function posterFor(?string $reference, ?string $game): string
+    {
+        if ($reference) {
+            return asset('storage/'.$reference);
+        }
+
+        $fallback = [
+            'mlbb' => 'images/posters/poster1.jpg',
+            'valorant' => 'images/posters/poster2.jpg',
+            'efootball' => 'images/posters/poster3.jpg',
+        ];
+
+        return asset($fallback[$game] ?? 'images/posters/poster1.jpg');
     }
 
     private function formatTanggal(Carbon $tanggal): string
@@ -369,7 +393,10 @@ class PageController extends Controller
 
         $aktif = $koleksi->where('status', '!=', 'selesai');
         $terdekat = $aktif->sortBy('sort_date')->take(4)->values()->all();
-        $spotlight = $koleksi->take(6)->values()->all();
+        $spotlight = $koleksi->filter(fn ($t) => ($t['package'] ?? 'reguler') !== 'reguler')->take(6)->values()->all();
+        if (count($spotlight) === 0) {
+            $spotlight = $koleksi->take(6)->values()->all();
+        }
 
         $stats = [
             'turnamen_terdaftar' => $koleksi->count(),
@@ -469,8 +496,22 @@ class PageController extends Controller
             abort(404);
         }
 
+        $participants = Registration::where('tournament_id', (int) $id)
+            ->where('status', 'paid')
+            ->orderBy('id')
+            ->take(64)
+            ->get()
+            ->values()
+            ->map(fn (Registration $r, $i) => [
+                'team_name' => $r->team_name,
+                'captain_name' => $r->captain_name,
+                'seed' => $i + 1,
+            ])
+            ->all();
+
         return view('pages.detail-turnamen', [
             't' => $t,
+            'participants' => $participants,
         ]);
     }
 
@@ -553,6 +594,9 @@ class PageController extends Controller
                 'user_id' => $request->user()->id,
                 'title' => 'Pendaftaran diterima',
                 'message' => 'Tim '.$team->name.' berhasil didaftarkan ke '.$tournament->title.'. Selesaikan pembayaran untuk mengunci slot.',
+                'audience' => 'peserta',
+                'recipient_email' => $request->user()->email,
+                'tournament_id' => $tournament->id,
             ]);
 
             return $registration;
@@ -915,6 +959,9 @@ class PageController extends Controller
                     'user_id' => $userId,
                     'title' => 'Pengajuan disetujui',
                     'message' => 'Turnamen "'.$turnamen->title.'" disetujui admin dan statusnya menjadi Mencari Peserta.',
+                    'audience' => 'penyelenggara',
+                    'recipient_email' => $turnamen->organizer_email,
+                    'tournament_id' => $turnamen->id,
                 ]);
             });
         });
@@ -975,8 +1022,14 @@ class PageController extends Controller
             return [
                 'title' => $reg->tournament?->title ?? '-',
                 'game' => strtoupper($reg->tournament?->game ?? '-'),
+                'game_id' => $reg->tournament?->game,
+                'tournament_id' => $reg->tournament_id,
+                'tournament_status' => $reg->tournament?->status,
                 'date' => $reg->tournament?->start_date?->format('d F Y') ?? '-',
                 'status' => $status,
+                'price' => (int) ($reg->tournament?->price ?? 0),
+                'team_name' => $reg->team_name,
+                'contact' => $reg->whatsapp,
             ];
         })->all();
 

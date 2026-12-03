@@ -43,7 +43,7 @@ class DatabaseSeeder extends Seeder
                 'username' => 'budi',
                 'password' => 'user123',
                 'role' => 'peserta',
-                'roles' => ['peserta'],
+                'roles' => ['peserta', 'organizer'],
             ]
         );
 

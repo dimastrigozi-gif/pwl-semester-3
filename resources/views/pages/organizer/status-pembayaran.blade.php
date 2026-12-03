@@ -1,56 +1,54 @@
 @extends('layouts.app')
 
-@section('title', 'Status Pembayaran - ArenaHub')
+@section('title', 'Status Pembayaran — ArenaHub')
+@section('description', 'Pantau status verifikasi pembayaran turnamen kamu.')
 
 @section('content')
-    <div class="mx-auto max-w-2xl px-4 py-10">
-        <div class="rounded-2xl border border-black/5 bg-white p-6 text-center shadow-sm sm:p-8">
-            <span class="mx-auto grid h-20 w-20 place-items-center rounded-full bg-terracotta-50 text-terracotta">
-                <svg class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor">
+    <div class="mx-auto max-w-2xl px-5 py-14 md:px-8 md:py-20">
+        <div class="rounded-xl border border-arena-line bg-white p-8 text-center md:p-10">
+            <div class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-arena-amber/10">
+                <svg class="h-6 w-6 text-arena-amber" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l3.5 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                 </svg>
-            </span>
-
-            <h1 class="mt-5 font-sora text-2xl font-extrabold text-charcoal">Menunggu Verifikasi Admin</h1>
-            <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-charcoal-500">
-                Terima kasih! Turnamen Anda telah diajukan. Silakan selesaikan pembayaran biaya platform.
-                Tim ArenaHub akan memverifikasi pembayaran Anda dalam 1x24 jam. Turnamen akan otomatis terbit
-                setelah pembayaran dikonfirmasi.
+            </div>
+            <h1 class="mt-5 text-[1.6rem] font-semibold tracking-[-0.03em]">Menunggu Verifikasi Admin</h1>
+            <p class="mx-auto mt-3 max-w-md text-[13px] leading-relaxed text-arena-mute">
+                Pembayaran biaya platform sudah kami terima. Admin akan memverifikasi dalam 1×24 jam,
+                lalu turnamen otomatis tayang di halaman turnamen.
             </p>
 
-            <div class="mx-auto mt-4 flex max-w-xl items-start gap-2 rounded-lg bg-sage-50 px-3 py-2 text-left text-xs leading-relaxed text-sage-700">
-                <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
-                </svg>
-                <span>Notifikasi telah dikirim ke Dashboard Penyelenggara dan Dashboard Admin.</span>
+            <div class="mt-8 space-y-3 rounded-xl border border-arena-line bg-arena-cream/50 p-5 text-left">
+                <div class="flex items-baseline justify-between gap-4">
+                    <span class="text-[12px] text-arena-mute">Turnamen</span>
+                    <span class="text-right text-[12.5px] font-medium">{{ $title }}</span>
+                </div>
+                <div class="flex items-baseline justify-between gap-4">
+                    <span class="text-[12px] text-arena-mute">Game</span>
+                    <span class="text-right text-[12.5px] font-medium">{{ $gameName }}</span>
+                </div>
+                <div class="flex items-baseline justify-between gap-4">
+                    <span class="text-[12px] text-arena-mute">Paket</span>
+                    <span class="text-right text-[12.5px] font-medium">{{ $paketLabel }}</span>
+                </div>
+                <div class="flex items-baseline justify-between gap-4">
+                    <span class="text-[12px] text-arena-mute">Slot</span>
+                    <span class="text-right text-[12.5px] font-medium">{{ $quota }} tim</span>
+                </div>
+                <div class="flex items-baseline justify-between gap-4">
+                    <span class="text-[12px] text-arena-mute">Biaya platform</span>
+                    <span class="money text-right text-[12.5px] font-medium">Rp {{ number_format($platformFee, 0, ',', '.') }}</span>
+                </div>
             </div>
 
-            <div class="mt-6 rounded-xl border border-[#E8E0D6] bg-cream p-4 text-left">
-                <p class="text-sm font-bold text-charcoal">Ringkasan Turnamen</p>
-                <dl class="mt-3 space-y-2 text-sm">
-                    <div class="flex items-start justify-between gap-3">
-                        <dt class="text-charcoal-500">Judul</dt>
-                        <dd class="text-right font-semibold text-charcoal">{{ $title }}</dd>
-                    </div>
-                    <div class="flex items-start justify-between gap-3">
-                        <dt class="text-charcoal-500">Game</dt>
-                        <dd class="text-right font-semibold text-charcoal">{{ $gameName }}</dd>
-                    </div>
-                    <div class="flex items-start justify-between gap-3">
-                        <dt class="text-charcoal-500">Paket</dt>
-                        <dd class="text-right font-semibold text-charcoal">{{ $paketLabel }}</dd>
-                    </div>
-                    <div class="flex items-start justify-between gap-3 border-t border-black/5 pt-2">
-                        <dt class="text-charcoal-500">Slot Tim</dt>
-                        <dd class="text-right font-semibold text-charcoal">{{ $quota }} Tim</dd>
-                    </div>
-                </dl>
+            <div class="mt-8 flex flex-col justify-center gap-2.5 sm:flex-row">
+                <a href="{{ route('organizer.dashboard') }}" class="inline-flex items-center justify-center gap-2 rounded-lg bg-arena-ink px-5 py-3 text-[13.5px] font-medium text-arena-cream transition-colors hover:bg-arena-ink/90">
+                    Kembali ke Dashboard
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7 7 7-7 7" /></svg>
+                </a>
+                <a href="{{ route('organizer.turnamen-saya') }}" class="inline-flex items-center justify-center rounded-lg border border-arena-line px-5 py-3 text-[13.5px] font-medium transition-colors hover:border-arena-ink/25">
+                    Turnamen Saya
+                </a>
             </div>
-
-            <a href="{{ route('organizer.dashboard') }}"
-                class="mt-6 inline-flex w-full items-center justify-center rounded-lg bg-terracotta px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-terracotta-700 sm:w-auto">
-                Kembali ke Dashboard
-            </a>
         </div>
     </div>
 @endsection

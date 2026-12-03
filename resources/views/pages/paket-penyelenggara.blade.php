@@ -1,128 +1,100 @@
 @extends('layouts.app')
 
-@section('title', 'Pilih Paket Penyelenggara - ArenaHub')
+@section('title', 'Paket Penyelenggara — ArenaHub')
+@section('description', 'Promosi Rp 500.000 atau Premium Rp 2.000.000. Bayar per turnamen, tanpa langganan.')
 
 @section('content')
-    <section class="mx-auto max-w-6xl px-4 py-12 md:py-16">
-        <div class="text-center">
-            <h1 class="font-sora text-3xl font-extrabold text-charcoal md:text-4xl">Pilih Paket Penyelenggara</h1>
-            <p class="mt-2 text-sm text-charcoal-500">Pilih paket yang sesuai untuk menggelar turnamenmu.</p>
-        </div>
+    @php
+        $plans = [
+            [
+                'key' => 'promosi',
+                'name' => 'Promosi',
+                'price' => 500000,
+                'tagline' => 'Tampil di spotlight dan dapat perhatian komunitas.',
+                'features' => [
+                    'Turnamen tayang di bagian spotlight',
+                    'Poster vertikal 3:4 otomatis',
+                    'Kantong escrow & verifikasi admin',
+                    'Bracket otomatis upper / lower',
+                    'Pool prize 8 tim Rp 600.000 · 16 tim Rp 1.000.000',
+                ],
+                'highlight' => false,
+            ],
+            [
+                'key' => 'premium',
+                'name' => 'Premium',
+                'price' => 2000000,
+                'tagline' => 'Untuk komunitas yang ingin tampil seperti liga resmi.',
+                'features' => [
+                    'Semua fitur paket Promosi',
+                    'Deskripsi brosur & referensi desain khusus',
+                    'Prioritas verifikasi admin',
+                    'Halaman turnamen tanpa branding penyelenggara lain',
+                    'Pool prize 8 tim Rp 1.200.000 · 16 tim Rp 2.000.000',
+                ],
+                'highlight' => true,
+            ],
+        ];
+    @endphp
 
-        <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {{-- Card 0: Reguler --}}
-            <div class="rounded-2xl border border-[#E8E0D6] bg-white p-6 shadow-sm">
-                <div class="flex items-start justify-between">
-                    <div>
-                        <h2 class="font-sora text-lg font-bold text-charcoal">Paket Reguler</h2>
-                        <p class="mt-1 font-sora text-2xl font-extrabold text-terracotta">Rp50.000 <span class="text-sm font-medium text-charcoal-400">/ turnamen</span></p>
-                    </div>
+    <div class="mx-auto max-w-5xl px-5 md:px-8">
+        <section class="pt-14 text-center md:pt-20">
+            <p class="eyebrow">Paket Penyelenggara</p>
+            <h1 class="mx-auto mt-4 max-w-2xl text-[2.3rem] font-semibold leading-[1.05] tracking-[-0.035em] md:text-[3rem]">
+                Bayar per turnamen. Tanpa langganan, tanpa koin.
+            </h1>
+            <p class="mx-auto mt-5 max-w-lg text-[14px] leading-relaxed text-arena-mute">
+                Biaya platform dibayar di awal, sekali per turnamen. Uang pendaftaran peserta tetap utuh
+                100% di kantong escrow untuk hadiah.
+            </p>
+        </section>
+
+        <section class="mt-12 grid gap-4 md:grid-cols-2">
+            @foreach($plans as $plan)
+                <div class="{{ $plan['highlight'] ? 'relative flex flex-col rounded-xl bg-arena-ink p-7 text-arena-cream md:p-8' : 'relative flex flex-col rounded-xl border border-arena-line bg-white p-7 md:p-8' }}">
+                    @if($plan['highlight'])
+                        <span class="absolute right-6 top-6 inline-flex items-center gap-1.5 rounded-full bg-arena-terra px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.14em] text-white">
+                            <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m12 3 1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6l-5 3.6 1.9-5.8L4 8.8h6.1L12 3Z" /></svg>
+                            Populer
+                        </span>
+                    @endif
+
+                    <p class="{{ $plan['highlight'] ? 'font-mono text-[10px] uppercase tracking-[0.2em] text-arena-cream/50' : 'font-mono text-[10px] uppercase tracking-[0.2em] text-arena-mute' }}">{{ $plan['name'] }}</p>
+                    <p class="money mt-4 text-[2rem] font-medium leading-none">Rp {{ number_format($plan['price'], 0, ',', '.') }}</p>
+                    <p class="{{ $plan['highlight'] ? 'mt-3 text-[13px] leading-relaxed text-arena-cream/60' : 'mt-3 text-[13px] leading-relaxed text-arena-mute' }}">{{ $plan['tagline'] }}</p>
+
+                    <ul class="mt-6 flex-1 space-y-3">
+                        @foreach($plan['features'] as $feature)
+                            <li class="flex gap-2.5">
+                                <svg class="{{ $plan['highlight'] ? 'mt-0.5 h-4 w-4 shrink-0 text-arena-sage' : 'mt-0.5 h-4 w-4 shrink-0 text-arena-terra' }}" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
+                                <span class="{{ $plan['highlight'] ? 'text-[12.5px] leading-relaxed text-arena-cream/80' : 'text-[12.5px] leading-relaxed text-arena-ink/75' }}">{{ $feature }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+
+                    <a href="{{ route('organizer.buat-turnamen', ['paket' => $plan['key']]) }}"
+                        class="{{ $plan['highlight'] ? 'mt-7 inline-flex items-center justify-center rounded-lg bg-arena-cream px-5 py-3 text-[13.5px] font-medium text-arena-ink transition-colors hover:bg-white' : 'mt-7 inline-flex items-center justify-center rounded-lg bg-arena-terra px-5 py-3 text-[13.5px] font-medium text-white transition-colors hover:bg-[#AF3A32]' }}">
+                        Pilih {{ $plan['name'] }}
+                    </a>
                 </div>
+            @endforeach
+        </section>
 
-                <ul class="mt-5 space-y-3 text-sm text-charcoal-500">
-                    <li class="flex items-start gap-2">
-                        <svg class="mt-0.5 h-4 w-4 shrink-0 text-sage" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                        </svg>
-                        Turnamen tayang setelah verifikasi admin
-                    </li>
-                    <li class="flex items-start gap-2">
-                        <svg class="mt-0.5 h-4 w-4 shrink-0 text-sage" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                        </svg>
-                        Escrow 100% utuh
-                    </li>
-                    <li class="flex items-start gap-2">
-                        <svg class="mt-0.5 h-4 w-4 shrink-0 text-sage" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                        </svg>
-                        Bracket otomatis 8/16 tim
-                    </li>
-                </ul>
-
-                <a href="{{ route('organizer.buat-turnamen', ['paket' => 'reguler']) }}"
-                    class="mt-6 inline-flex w-full items-center justify-center rounded-lg border-2 border-terracotta px-4 py-2.5 text-sm font-semibold text-terracotta transition hover:bg-terracotta-50">
-                    Pilih Reguler
+        <section class="mt-10 rounded-xl border border-arena-line bg-white p-6 md:p-8">
+            <p class="eyebrow">Jalur reguler</p>
+            <div class="mt-4 flex flex-col justify-between gap-4 md:flex-row md:items-center">
+                <div>
+                    <p class="text-[15px] font-medium">Reguler · Rp 50.000 per turnamen</p>
+                    <p class="mt-1.5 max-w-lg text-[12.5px] leading-relaxed text-arena-mute">
+                        Tetap bisa menggelar turnamen tanpa biaya promosi. Tidak tampil di spotlight, tapi
+                        escrow, verifikasi admin, dan bracket otomatis tetap berjalan. Pool prize 8 tim Rp
+                        300.000 · 12 tim Rp 750.000.
+                    </p>
+                </div>
+                <a href="{{ route('organizer.buat-turnamen') }}" class="inline-flex shrink-0 items-center justify-center rounded-lg border border-arena-ink/15 px-5 py-3 text-[13px] font-medium transition-colors hover:border-arena-ink/35">
+                    Mulai Reguler
                 </a>
             </div>
-
-            {{-- Card 1: Promosi --}}
-            <div class="rounded-2xl border border-[#E8E0D6] bg-white p-6 shadow-sm">
-                <div class="flex items-start justify-between">
-                    <div>
-                        <h2 class="font-sora text-lg font-bold text-charcoal">Paket Promosi</h2>
-                        <p class="mt-1 font-sora text-2xl font-extrabold text-terracotta">Rp500.000 <span class="text-sm font-medium text-charcoal-400">/ turnamen</span></p>
-                    </div>
-                </div>
-
-                <ul class="mt-5 space-y-3 text-sm text-charcoal-500">
-                    <li class="flex items-start gap-2">
-                        <svg class="mt-0.5 h-4 w-4 shrink-0 text-sage" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                        </svg>
-                        Akses Custom Banner (Upload Logo Sendiri)
-                    </li>
-                    <li class="flex items-start gap-2">
-                        <svg class="mt-0.5 h-4 w-4 shrink-0 text-sage" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                        </svg>
-                        Promosi di Instagram &amp; TikTok ArenaHub
-                    </li>
-                    <li class="flex items-start gap-2">
-                        <svg class="mt-0.5 h-4 w-4 shrink-0 text-sage" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                        </svg>
-                        Prioritas di Halaman Depan (Spotlight)
-                    </li>
-                </ul>
-
-                <a href="{{ route('organizer.buat-turnamen', ['paket' => 'promosi']) }}"
-                    class="mt-6 inline-flex w-full items-center justify-center rounded-lg border-2 border-terracotta px-4 py-2.5 text-sm font-semibold text-terracotta transition hover:bg-terracotta-50">
-                    Pilih Promosi
-                </a>
-            </div>
-
-            {{-- Card 2: Premium --}}
-            <div class="rounded-2xl border border-[#E8E0D6] bg-white p-6 shadow-sm">
-                <div class="flex items-start justify-between">
-                    <div>
-                        <h2 class="font-sora text-lg font-bold text-charcoal">Paket Premium</h2>
-                        <p class="mt-1 font-sora text-2xl font-extrabold text-terracotta">Rp2.000.000 <span class="text-sm font-medium text-charcoal-400">/ turnamen</span></p>
-                    </div>
-                </div>
-
-                <ul class="mt-5 space-y-3 text-sm text-charcoal-500">
-                    <li class="flex items-start gap-2">
-                        <svg class="mt-0.5 h-4 w-4 shrink-0 text-sage" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                        </svg>
-                        Semua fitur Paket Promosi
-                    </li>
-                    <li class="flex items-start gap-2">
-                        <svg class="mt-0.5 h-4 w-4 shrink-0 text-sage" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                        </svg>
-                        Hak Siar (YouTube &amp; TikTok Live)
-                    </li>
-                    <li class="flex items-start gap-2">
-                        <svg class="mt-0.5 h-4 w-4 shrink-0 text-sage" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                        </svg>
-                        Bantuan Pencarian Sponsor
-                    </li>
-                    <li class="flex items-start gap-2">
-                        <svg class="mt-0.5 h-4 w-4 shrink-0 text-sage" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-                        </svg>
-                        Prioritas Support
-                    </li>
-                </ul>
-
-                <a href="{{ route('organizer.buat-turnamen', ['paket' => 'premium']) }}"
-                    class="mt-6 inline-flex w-full items-center justify-center rounded-lg bg-terracotta px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-terracotta-700">
-                    Pilih Premium
-                </a>
-            </div>
-        </div>
-    </section>
+        </section>
+    </div>
 @endsection

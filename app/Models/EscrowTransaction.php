@@ -16,6 +16,10 @@ class EscrowTransaction extends Model
         'description',
         'created_by',
         'processed_at',
+        'reference',
+        'method',
+        'account_type',
+        'account_number',
     ];
 
     protected $casts = [

@@ -99,6 +99,28 @@ class OrganizerController extends Controller
         return [$pool, $fee];
     }
 
+    private function base44Fields(array $data, $organizer): array
+    {
+        $pool = (int) $data['pool_prize'];
+        $prize1 = (int) round($pool * 0.5);
+        $prize2 = (int) round($pool * 0.3);
+
+        return [
+            'organizer_id' => $organizer?->id,
+            'organizer_name' => $organizer?->name,
+            'organizer_email' => $organizer?->email,
+            'is_spotlight' => ($data['paket'] ?? 'reguler') !== 'reguler',
+            'prize_1' => $prize1,
+            'prize_2' => $prize2,
+            'prize_mvp' => $pool - $prize1 - $prize2,
+            'commission' => max(0, ((int) ($data['price'] ?? 0) * (int) $data['quota']) - $pool),
+            'payout_account_type' => $data['payment_method'] ?? null,
+            'payout_account_number' => $data['payment_account'] ?? null,
+            'brochure_description' => $data['custom_banner_description'] ?? null,
+            'design_reference_uri' => $data['custom_banner_reference'] ?? null,
+        ];
+    }
+
     private function validasiTurnamen(Request $request): array
     {
         $data = $request->validate([
@@ -134,7 +156,7 @@ class OrganizerController extends Controller
     {
         $data = $this->validasiTurnamen($request);
 
-        Tournament::create([
+        Tournament::create(array_merge([
             'title' => $data['title'],
             'description' => $data['description'] ?? null,
             'custom_banner_description' => $data['custom_banner_description'] ?? null,
@@ -151,7 +173,7 @@ class OrganizerController extends Controller
             'payment_method' => $data['payment_method'],
             'payment_account' => $data['payment_account'],
             'status' => 'menunggu_verifikasi',
-        ]);
+        ], $this->base44Fields($data, $request->user())));
 
         return redirect()->route('organizer.turnamen-saya')
             ->with('success', 'Turnamen diajukan dan menunggu verifikasi admin.');
@@ -165,7 +187,7 @@ class OrganizerController extends Controller
 
         $data = $this->validasiTurnamen($request);
 
-        $tournament = Tournament::create([
+        $tournament = Tournament::create(array_merge([
             'title' => $data['title'],
             'description' => $data['description'] ?? null,
             'custom_banner_description' => $data['custom_banner_description'] ?? null,
@@ -182,7 +204,7 @@ class OrganizerController extends Controller
             'payment_method' => $data['payment_method'],
             'payment_account' => $data['payment_account'],
             'status' => 'menunggu_verifikasi',
-        ]);
+        ], $this->base44Fields($data, $request->user())));
 
         EscrowTransaction::create([
             'tournament_id' => $tournament->id,
@@ -191,6 +213,10 @@ class OrganizerController extends Controller
             'status' => 'pending',
             'description' => 'Biaya platform '.$tournament->title,
             'created_by' => $request->user()->name ?? 'Organizer',
+            'reference' => 'AH-'.$tournament->id,
+            'method' => $request->input('platform_payment_method'),
+            'account_type' => $data['payment_method'],
+            'account_number' => $data['payment_account'],
         ]);
 
         $gameName = 'Game';

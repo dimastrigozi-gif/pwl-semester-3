@@ -1,0 +1,171 @@
+@php
+    $authUser = auth()->user();
+    $user = $authUser ? [
+        'id' => $authUser->id,
+        'name' => $authUser->name,
+        'email' => $authUser->email,
+        'role' => $authUser->role,
+        'roles' => $authUser->roles ?: [$authUser->role],
+    ] : session('user');
+    $isAdmin = ($user['role'] ?? null) === 'super_admin';
+    $roles = $user['roles'] ?? (isset($user['role']) ? [$user['role']] : []);
+    $canOrganize = in_array('organizer', $roles, true) || $isAdmin;
+    $canParticipate = in_array('peserta', $roles, true);
+
+    $nameParts = preg_split('/\s+/', trim($user['name'] ?? 'Arena Hub'));
+    $initials = strtoupper(mb_substr($nameParts[0] ?? 'A', 0, 1) . (count($nameParts) > 1 ? mb_substr(end($nameParts), 0, 1) : ''));
+
+    $roleKey = $user['role'] ?? null;
+    $roleLabel = match ($roleKey) {
+        'super_admin' => 'Super Admin',
+        'admin' => 'Super Admin',
+        'organizer' => 'Penyelenggara',
+        'peserta' => 'Peserta',
+        default => 'Peserta',
+    };
+
+    $userId = $user['id'] ?? null;
+    $notifications = $userId ? \App\Models\AppNotification::where('user_id', $userId)->latest()->limit(20)->get() : collect();
+    $unreadNotifications = $notifications->filter(fn ($n) => ! $n->read_at)->count();
+@endphp
+
+<header class="sticky top-0 z-50 border-b border-arena-line/80 bg-arena-cream/85 backdrop-blur-xl">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 md:px-8">
+        <div class="flex items-center gap-8">
+            {{-- Logo --}}
+            <a href="{{ route('home') }}" class="group flex items-center gap-2.5">
+                <span class="grid h-9 w-9 place-items-center rounded-[11px] bg-arena-ink transition-transform duration-300 group-hover:-rotate-6">
+                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                        <path d="M2 15.5 9 2.5l7 13" stroke="#F7F3EE" stroke-width="1.8" stroke-linecap="round" />
+                        <path d="M6 12h6" stroke="#C4453C" stroke-width="1.8" stroke-linecap="round" />
+                    </svg>
+                </span>
+                <span class="font-heading text-[17px] font-semibold tracking-[-0.03em] text-arena-ink">arena<span class="text-arena-terra">hub</span></span>
+            </a>
+
+            {{-- Menu tengah (4 item, sesuai Base44) --}}
+            <nav class="hidden items-center gap-7 md:flex">
+                <a href="{{ route('daftar-turnamen') }}" class="text-[13.5px] text-arena-ink/70 transition-colors hover:text-arena-ink {{ request()->routeIs('daftar-turnamen') ? 'font-medium text-arena-ink' : '' }}">Daftar Turnamen</a>
+                <a href="{{ route('tentang') }}" class="text-[13.5px] text-arena-ink/70 transition-colors hover:text-arena-ink {{ request()->routeIs('tentang') ? 'font-medium text-arena-ink' : '' }}">Tentang</a>
+                <a href="{{ route('paket-penyelenggara') }}" class="text-[13.5px] text-arena-ink/70 transition-colors hover:text-arena-ink {{ request()->routeIs('paket-penyelenggara') ? 'font-medium text-arena-ink' : '' }}">Paket Penyelenggara</a>
+            </nav>
+        </div>
+
+        {{-- Aksi kanan --}}
+        <div class="flex items-center gap-1.5">
+            {{-- Notifikasi --}}
+            <div class="relative">
+                <button type="button" data-bell-toggle aria-label="Notifikasi"
+                    class="relative grid h-9 w-9 place-items-center rounded-lg text-arena-ink/70 transition-colors hover:bg-arena-sand hover:text-arena-ink">
+                    <svg class="h-[17px] w-[17px]" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+                    </svg>
+                    @if($unreadNotifications > 0)
+                        <span class="absolute right-1.5 top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-arena-terra px-1 font-mono text-[8.5px] font-semibold text-white">
+                            {{ $unreadNotifications > 9 ? '9+' : $unreadNotifications }}
+                        </span>
+                    @endif
+                </button>
+
+                <div data-bell-menu class="hidden absolute right-0 mt-2 w-80 overflow-hidden rounded-xl border border-arena-line bg-white shadow-[0_24px_60px_-30px_rgba(44,38,34,0.5)]">
+                    <p class="border-b border-arena-line px-4 py-3 font-mono text-[10px] uppercase tracking-[0.18em] text-arena-mute">Notifikasi</p>
+                    <div class="max-h-80 overflow-y-auto">
+                        @forelse($notifications as $notification)
+                            <div class="block w-full border-b border-arena-line/70 px-4 py-3 text-left last:border-0 {{ $notification->read_at ? '' : 'bg-arena-cream/40' }}">
+                                <span class="flex items-start gap-2">
+                                    @if(! $notification->read_at)
+                                        <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-arena-terra"></span>
+                                    @endif
+                                    <span class="min-w-0">
+                                        <span class="block text-[12.5px] font-medium text-arena-ink">{{ $notification->title }}</span>
+                                        <span class="mt-0.5 block text-[11.5px] leading-relaxed text-arena-mute">{{ $notification->message }}</span>
+                                    </span>
+                                </span>
+                            </div>
+                        @empty
+                            <p class="px-4 py-6 text-center text-[12px] text-arena-mute">Belum ada notifikasi untuk peran ini.</p>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+
+            @if($user)
+                {{-- Profil pengguna --}}
+                <div class="relative">
+                    <button type="button" data-profile-toggle
+                        class="flex items-center gap-2 rounded-lg border border-transparent py-1 pl-1 pr-2 transition-colors hover:border-arena-line hover:bg-white">
+                        <span class="grid h-8 w-8 place-items-center rounded-lg bg-arena-ink font-mono text-[11px] font-medium text-arena-cream">{{ $initials }}</span>
+                        <span class="hidden text-left sm:block">
+                            <span class="block text-[12.5px] font-medium leading-tight">{{ $user['name'] }}</span>
+                            <span class="block text-[10.5px] leading-tight text-arena-mute">{{ $roleLabel }}</span>
+                        </span>
+                        <svg class="h-3.5 w-3.5 text-arena-mute" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                        </svg>
+                    </button>
+
+                    <div data-profile-menu class="hidden absolute right-0 mt-2 w-60 overflow-hidden rounded-xl border border-arena-line bg-white shadow-[0_24px_60px_-30px_rgba(44,38,34,0.5)]">
+                        <div class="border-b border-arena-line px-4 py-3">
+                            <p class="text-[13px] font-medium">{{ $user['name'] }}</p>
+                            <p class="text-[11px] text-arena-mute">{{ $user['email'] ?? '' }}</p>
+                        </div>
+
+                        @if($isAdmin)
+                            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">
+                                <span class="h-1.5 w-1.5 rounded-full bg-arena-terra"></span> Dashboard Admin
+                            </a>
+                        @elseif($canOrganize)
+                            <a href="{{ route('organizer.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">
+                                <span class="h-1.5 w-1.5 rounded-full bg-arena-sage"></span> Dashboard Penyelenggara
+                            </a>
+                        @else
+                            <a href="{{ route('peserta.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">
+                                <span class="h-1.5 w-1.5 rounded-full bg-arena-ink/40"></span> Dashboard Peserta
+                            </a>
+                        @endif
+
+                        @if($canParticipate)
+                            <a href="{{ route('daftar-turnamen') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">Daftar Turnamen</a>
+                        @else
+                            <a href="{{ route('organizer.buat-turnamen') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">Gelar Turnamen</a>
+                        @endif
+
+                        <a href="{{ route('profil') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">Pengaturan Akun</a>
+
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="flex w-full items-center gap-2.5 border-t border-arena-line px-4 py-2.5 text-left text-[13px] text-arena-terra transition-colors hover:bg-arena-terra/5">Keluar</button>
+                        </form>
+                    </div>
+                </div>
+            @else
+                <a href="{{ route('signin') }}" class="ml-1 hidden rounded-lg bg-arena-ink px-4 py-2 text-[13px] font-medium text-arena-cream transition-colors hover:bg-arena-ink/90 sm:inline-flex">Masuk</a>
+            @endif
+
+            {{-- Tombol menu mobile --}}
+            <button type="button" data-mobile-toggle aria-label="Menu"
+                class="grid h-9 w-9 place-items-center rounded-lg text-arena-ink md:hidden">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    {{-- Menu mobile --}}
+    <div data-mobile-menu class="hidden overflow-hidden border-t border-arena-line bg-arena-cream md:hidden">
+        <div class="space-y-1 px-5 py-4">
+            <a href="{{ route('daftar-turnamen') }}" class="block rounded-lg px-3 py-2.5 text-sm text-arena-ink/80 hover:bg-white">Daftar Turnamen</a>
+            <a href="{{ route('tentang') }}" class="block rounded-lg px-3 py-2.5 text-sm text-arena-ink/80 hover:bg-white">Tentang</a>
+            <a href="{{ route('paket-penyelenggara') }}" class="block rounded-lg px-3 py-2.5 text-sm text-arena-ink/80 hover:bg-white">Paket Penyelenggara</a>
+            @if(! $user)
+                <a href="{{ route('signin') }}" class="mt-2 block rounded-lg bg-arena-ink px-3 py-2.5 text-center text-sm font-medium text-arena-cream">Masuk</a>
+            @else
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="mt-2 flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-arena-terra hover:bg-white">Keluar</button>
+                </form>
+            @endif
+        </div>
+    </div>
+</header>

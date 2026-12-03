@@ -16,14 +16,11 @@ class EnsureRole
             return redirect()->route('signin');
         }
 
-        $userRoles = $user->roles ?: [$user->role];
-
-        foreach ($roles as $role) {
-            if (in_array($role, $userRoles, true)) {
-                return $next($request);
-            }
+        // user bisa punya banyak role sekaligus (array / comma-separated)
+        if (! $user->hasAnyRole($roles)) {
+            abort(403, 'Akses ditolak.');
         }
 
-        abort(403, 'Akses ditolak.');
+        return $next($request);
     }
 }
