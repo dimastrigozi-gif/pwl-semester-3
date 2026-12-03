@@ -1,0 +1,49 @@
+{
+  "name": "EscrowWallet",
+  "type": "object",
+  "properties": {
+    "tournament_id": {
+      "type": "string"
+    },
+    "tournament_title": {
+      "type": "string"
+    },
+    "held_amount": {
+      "type": "number"
+    },
+    "released_amount": {
+      "type": "number",
+      "default": 0
+    },
+    "balance": {
+      "type": "number"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "menahan",
+        "siap_cair",
+        "selesai"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "green"
+      ]
+    }
+  },
+  "required": [
+    "tournament_id",
+    "held_amount"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "name": "Transaction",
+  "type": "object",
+  "properties": {
+    "tournament_id": {
+      "type": "string"
+    },
+    "tournament_title": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "biaya_platform",
+        "pendaftaran",
+        "pencairan_hadiah"
+      ],
+      "enumColors": [
+        "purple",
+        "blue",
+        "green"
+      ]
+    },
+    "amount": {
+      "type": "number"
+    },
+    "method": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "menunggu",
+        "lunas",
+        "gagal"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red"
+      ]
+    },
+    "reference": {
+      "type": "string"
+    },
+    "account_type": {
+      "type": "string"
+    },
+    "account_number": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "type",
+    "amount",
+    "status"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

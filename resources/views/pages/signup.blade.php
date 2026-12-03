@@ -1,59 +1,62 @@
 @extends('layouts.app')
 
-@section('title', 'Sign Up - ArenaHub')
+@section('title', 'Daftar — ArenaHub')
 
 @section('content')
-    <div class="mx-auto max-w-md px-4 py-12">
-        <div class="mb-6 text-center">
-            <h1 class="text-2xl font-bold">Sign Up</h1>
-            <p class="mt-1 text-sm text-gray-400">Buat akun biar bisa ikut atau bikin turnamen.</p>
+    <div class="mx-auto max-w-md px-5 py-12 md:py-16">
+        <div class="text-center">
+            <p class="eyebrow">Daftar</p>
+            <h1 class="mt-2 text-[1.9rem] font-semibold tracking-[-0.03em]">Buat Akun</h1>
+            <p class="mt-2 text-[13px] text-arena-mute">Satu akun untuk ikut turnamen sekaligus bikin event.</p>
         </div>
 
-        <form method="POST" action="{{ route('signup') }}" class="bg-gray-800 border border-gray-700 rounded-lg p-4 space-y-4">
+        <form method="POST" action="{{ route('signup') }}" class="mt-6 space-y-4 rounded-xl border border-arena-line bg-white p-6">
             @csrf
 
             @if($errors->any())
-                <div class="text-sm text-red-400">{{ $errors->first() }}</div>
+                <div class="rounded-lg border border-arena-terra/30 bg-arena-terra/5 px-3 py-2 text-[12.5px] text-[#9C322B]">{{ $errors->first() }}</div>
             @endif
 
+            @php
+                $inputClass = 'h-10 w-full rounded-lg border border-arena-line bg-arena-cream/40 px-3 text-[13px] outline-none transition focus:border-arena-ink/30';
+                $labelClass = 'mb-1.5 block text-[12px] font-medium';
+            @endphp
+
             <div>
-                <label class="block text-sm font-semibold text-gray-300 mb-1">Nama</label>
-                <input type="text" name="name" value="{{ old('name') }}" required placeholder="Nama lengkap"
-                    class="w-full bg-gray-900 border border-gray-700 rounded-md px-3 py-2 text-sm outline-none focus:border-cyan-500">
+                <label class="{{ $labelClass }}">Nama</label>
+                <input type="text" name="name" value="{{ old('name') }}" required placeholder="Nama lengkap" class="{{ $inputClass }}">
             </div>
 
             <div>
-                <label class="block text-sm font-semibold text-gray-300 mb-1">Username</label>
-                <input type="text" name="username" value="{{ old('username') }}" required placeholder="username"
-                    class="w-full bg-gray-900 border border-gray-700 rounded-md px-3 py-2 text-sm outline-none focus:border-cyan-500">
+                <label class="{{ $labelClass }}">Username</label>
+                <input type="text" name="username" value="{{ old('username') }}" required placeholder="username" class="{{ $inputClass }}">
             </div>
 
             <div>
-                <label class="block text-sm font-semibold text-gray-300 mb-1">Email</label>
-                <input type="email" name="email" value="{{ old('email') }}" required placeholder="email@arenahub.id"
-                    class="w-full bg-gray-900 border border-gray-700 rounded-md px-3 py-2 text-sm outline-none focus:border-cyan-500">
+                <label class="{{ $labelClass }}">Email</label>
+                <input type="email" name="email" value="{{ old('email') }}" required placeholder="email@arenahub.id" class="{{ $inputClass }}">
             </div>
 
             <div>
-                <label class="block text-sm font-semibold text-gray-300 mb-1">Password</label>
-                <input type="password" name="password" required placeholder="password"
-                    class="w-full bg-gray-900 border border-gray-700 rounded-md px-3 py-2 text-sm outline-none focus:border-cyan-500">
+                <label class="{{ $labelClass }}">Password</label>
+                <input type="password" name="password" required placeholder="password" class="{{ $inputClass }}">
             </div>
 
             <div>
-                <label class="block text-sm font-semibold text-gray-300 mb-1">Role</label>
-                <select name="role" class="w-full bg-gray-900 border border-gray-700 rounded-md px-3 py-2 text-sm outline-none focus:border-cyan-500">
-                    <option value="peserta">Peserta</option>
-                    <option value="organizer">Organizer</option>
+                <label class="{{ $labelClass }}">Daftar Sebagai</label>
+                <select name="role" class="{{ $inputClass }}">
+                    <option value="peserta" {{ old('role') === 'peserta' ? 'selected' : '' }}>Peserta</option>
+                    <option value="organizer" {{ old('role') === 'organizer' ? 'selected' : '' }}>Penyelenggara</option>
                 </select>
+                <p class="mt-1.5 text-[11px] text-arena-mute">Akun tetap bisa dipakai sebagai peserta maupun penyelenggara.</p>
             </div>
 
-            <button type="submit" class="w-full bg-cyan-600 text-white px-4 py-2 rounded-md hover:bg-cyan-700">
-                Sign Up
+            <button type="submit" class="w-full rounded-lg bg-arena-ink px-4 py-2.5 text-[13px] font-medium text-arena-cream transition-colors hover:bg-arena-ink/90">
+                Daftar
             </button>
 
-            <p class="text-center text-sm text-gray-400">
-                Sudah punya akun? <a href="{{ route('signin') }}" class="text-cyan-400 hover:underline">Sign In</a>
+            <p class="text-center text-[12.5px] text-arena-mute">
+                Sudah punya akun? <a href="{{ route('signin') }}" class="font-medium text-arena-terra hover:underline">Masuk</a>
             </p>
         </form>
     </div>

@@ -1,0 +1,51 @@
+{
+  "name": "Participant",
+  "type": "object",
+  "properties": {
+    "tournament_id": {
+      "type": "string"
+    },
+    "team_name": {
+      "type": "string"
+    },
+    "captain_name": {
+      "type": "string"
+    },
+    "contact": {
+      "type": "string"
+    },
+    "owner_email": {
+      "type": "string"
+    },
+    "seed": {
+      "type": "number"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "terdaftar",
+        "tereliminasi",
+        "juara"
+      ],
+      "enumColors": [
+        "blue",
+        "gray",
+        "green"
+      ]
+    }
+  },
+  "required": [
+    "tournament_id",
+    "team_name"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

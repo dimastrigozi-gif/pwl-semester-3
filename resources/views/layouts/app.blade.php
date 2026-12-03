@@ -1,79 +1,140 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'ArenaHub')</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <title>@yield('title', 'ArenaHub — Turnamen esports yang dikelola rapi')</title>
+    <meta name="description" content="@yield('description', 'ArenaHub adalah platform turnamen esports Indonesia: gelar turnamen Mobile Legends, Valorant, dan eFootball dengan escrow aman dan bracket otomatis.')">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        arena: {
+                            cream: '#F7F3EE',
+                            sand: '#EFE8E0',
+                            line: '#E7E0D8',
+                            ink: '#2C2622',
+                            mute: '#7A7068',
+                            terra: '#C4453C',
+                            sage: '#6B8F71',
+                            amber: '#C99A3C',
+                        },
+                        cream: { DEFAULT: '#F7F3EE', 100: '#FCFAF7' },
+                        line: '#E7E0D8',
+                        terracotta: { DEFAULT: '#C4453C', 50: '#FBEDEB', 100: '#F6DAD7', 600: '#C4453C', 700: '#AF3A32' },
+                        sage: { DEFAULT: '#6B8F71', 50: '#EEF3EE', 100: '#DCE7DD', 600: '#6B8F71', 700: '#587860' },
+                        charcoal: { DEFAULT: '#2C2622', 700: '#3A332E', 500: '#5B534C', 400: '#7A7068' },
+                    },
+                    fontFamily: {
+                        heading: ['Sora', 'sans-serif'],
+                        body: ['Inter', 'sans-serif'],
+                        sora: ['Sora', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                        mono: ['IBM Plex Mono', 'monospace'],
+                    },
+                    borderRadius: {
+                        lg: '0.5rem',
+                        md: '0.375rem',
+                        sm: '0.25rem',
+                    },
+                    keyframes: {
+                        'fade-up': { from: { opacity: '0', transform: 'translateY(14px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
+                        'fade-in': { from: { opacity: '0' }, to: { opacity: '1' } },
+                    },
+                },
+            },
+        };
+    </script>
     <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, h4, .font-display { font-family: 'Sora', sans-serif; }
+        .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.18em; color: #7A7068; }
+        .money { font-family: 'IBM Plex Mono', monospace; letter-spacing: -0.01em; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+        .animate-ticker { animation: ticker 32s linear infinite; }
+        .animate-ticker:hover { animation-play-state: paused; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-up { animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        [x-cloak] { display: none !important; }
     </style>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
 </head>
-<body class="min-h-screen bg-gray-900 text-white">
-    <header class="sticky top-0 z-40 border-b border-gray-700 bg-gray-900">
-        <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-            <a href="{{ route('home') }}" class="text-xl font-extrabold tracking-tight">
-                Arena<span class="text-cyan-500">Hub</span>
-            </a>
+<body class="min-h-screen bg-arena-cream font-body text-arena-ink antialiased overflow-x-hidden">
+    <div class="flex min-h-screen flex-col">
+        <x-navbar />
 
-            <nav class="hidden items-center gap-6 text-sm md:flex">
-                <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'text-cyan-400' : 'text-gray-300 hover:text-white' }}">Home</a>
-                <a href="{{ route('cari-turnamen') }}" class="{{ request()->routeIs('cari-turnamen') ? 'text-cyan-400' : 'text-gray-300 hover:text-white' }}">Cari Turnamen</a>
-                <a href="{{ route('tentang') }}" class="{{ request()->routeIs('tentang') ? 'text-cyan-400' : 'text-gray-300 hover:text-white' }}">Tentang</a>
-            </nav>
+        <main class="flex-1">
+            @if(session('status'))
+                <div class="mx-auto mt-4 max-w-6xl px-5 md:px-8">
+                    <div class="rounded-lg border border-arena-sage/30 bg-arena-sage/10 px-4 py-3 text-[13px] text-[#42664A]">{{ session('status') }}</div>
+                </div>
+            @endif
+            @if(session('success'))
+                <div class="mx-auto mt-4 max-w-6xl px-5 md:px-8">
+                    <div class="rounded-lg border border-arena-sage/30 bg-arena-sage/10 px-4 py-3 text-[13px] text-[#42664A]">{{ session('success') }}</div>
+                </div>
+            @endif
+            @if(session('error'))
+                <div class="mx-auto mt-4 max-w-6xl px-5 md:px-8">
+                    <div class="rounded-lg border border-arena-terra/30 bg-arena-terra/5 px-4 py-3 text-[13px] text-[#9C322B]">{{ session('error') }}</div>
+                </div>
+            @endif
+            @yield('content')
+        </main>
 
-            <div class="hidden items-center gap-3 text-sm md:flex">
-                @if(session('user'))
-                    <span class="text-gray-400">{{ session('user')['name'] }}</span>
+        <x-footer />
+    </div>
 
-                    @if(session('user')['role'] === 'organizer')
-                        <a href="{{ route('organizer.dashboard') }}" class="text-cyan-400 hover:underline">Dashboard</a>
-                    @else
-                        <a href="{{ route('profil') }}" class="text-gray-300 hover:text-white">Profil</a>
-                    @endif
+    <script>
+        (function () {
+            function bindToggle(btnAttr, menuAttr) {
+                var btn = document.querySelector('[' + btnAttr + ']');
+                var menu = document.querySelector('[' + menuAttr + ']');
+                if (!btn || !menu) return;
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    menu.classList.toggle('hidden');
+                });
+                document.addEventListener('click', function (e) {
+                    if (!menu.contains(e.target) && !btn.contains(e.target)) {
+                        menu.classList.add('hidden');
+                    }
+                });
+            }
+            bindToggle('data-profile-toggle', 'data-profile-menu');
+            bindToggle('data-bell-toggle', 'data-bell-menu');
+            bindToggle('data-mobile-toggle', 'data-mobile-menu');
 
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="text-gray-400 hover:text-white">Logout</button>
-                    </form>
-                @else
-                    <a href="{{ route('signin') }}" class="text-gray-300 hover:text-white">Sign In</a>
-                    <a href="{{ route('signup') }}" class="bg-cyan-600 text-white px-4 py-2 rounded-md hover:bg-cyan-700">Sign Up</a>
-                @endif
-            </div>
-        </div>
+            document.querySelectorAll('[data-counter]').forEach(function (el) {
+                var target = parseInt(el.getAttribute('data-counter'), 10) || 0;
+                var prefix = el.getAttribute('data-prefix') || '';
+                var suffix = el.getAttribute('data-suffix') || '';
+                var duration = 1400;
+                var start = null;
+                function step(ts) {
+                    if (!start) start = ts;
+                    var progress = Math.min((ts - start) / duration, 1);
+                    var eased = 1 - Math.pow(1 - progress, 3);
+                    var value = Math.floor(eased * target);
+                    el.textContent = prefix + value.toLocaleString('id-ID') + suffix;
+                    if (progress < 1) requestAnimationFrame(step);
+                }
+                requestAnimationFrame(step);
+            });
+        })();
+    </script>
 
-        <div class="border-t border-gray-800 px-4 py-2 md:hidden">
-            <nav class="flex flex-wrap items-center gap-4 text-sm">
-                <a href="{{ route('home') }}" class="text-gray-300">Home</a>
-                <a href="{{ route('cari-turnamen') }}" class="text-gray-300">Cari Turnamen</a>
-                <a href="{{ route('tentang') }}" class="text-gray-300">Tentang</a>
-
-                @if(session('user'))
-                    <a href="{{ route('profil') }}" class="text-gray-300">Profil</a>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="text-gray-400">Logout</button>
-                    </form>
-                @else
-                    <a href="{{ route('signin') }}" class="text-gray-300">Sign In</a>
-                    <a href="{{ route('signup') }}" class="text-cyan-400">Sign Up</a>
-                @endif
-            </nav>
-        </div>
-    </header>
-
-    <main>
-        @yield('content')
-    </main>
-
-    <footer class="mt-10 border-t border-gray-700 px-4 py-8">
-        <div class="mx-auto max-w-6xl text-center text-sm text-gray-500">
-            ArenaHub - Platform Turnamen Esport &copy; 2026
-        </div>
-    </footer>
+    @stack('scripts')
 </body>
 </html>

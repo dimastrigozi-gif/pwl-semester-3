@@ -13,7 +13,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     // field yang boleh diisi waktu register
-    protected $fillable = ['name', 'username', 'email', 'password', 'role'];
+    protected $fillable = ['name', 'username', 'email', 'password', 'role', 'roles'];
 
     // password jangan ditampilkan
     protected $hidden = ['password'];
@@ -23,6 +23,34 @@ class User extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'roles' => 'array',
         ];
+    }
+
+    // gabungkan roles (array) dan role utama jadi satu daftar
+    public function allRoles(): array
+    {
+        $roles = $this->roles;
+
+        if (is_string($roles)) {
+            $roles = array_filter(array_map('trim', explode(',', $roles)));
+        }
+
+        if (! is_array($roles) || $roles === []) {
+            $roles = $this->role ? [$this->role] : [];
+        }
+
+        return array_values(array_unique(array_filter($roles)));
+    }
+
+    public function hasRole(string $role): bool
+    {
+        return in_array($role, $this->allRoles(), true);
+    }
+
+    // lolos kalau user punya SATU SAJA dari daftar role
+    public function hasAnyRole(array $roles): bool
+    {
+        return (bool) array_intersect($roles, $this->allRoles());
     }
 }

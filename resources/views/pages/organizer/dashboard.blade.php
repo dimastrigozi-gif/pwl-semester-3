@@ -1,52 +1,135 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard Organizer - ArenaHub')
+@section('title', 'Dashboard Penyelenggara — ArenaHub')
+@section('description', 'Kelola turnamen, pantau kuota, dan acak bracket.')
 
 @section('content')
-    <div class="mx-auto max-w-6xl px-4 py-10">
-        <div class="flex flex-col gap-4 mb-6 sm:flex-row sm:items-center sm:justify-between">
+    @php
+        $games = [
+            'Mobile Legends' => ['short' => 'ML', 'accent' => '#C4453C'],
+            'Valorant' => ['short' => 'VAL', 'accent' => '#6B8F71'],
+            'eFootball' => ['short' => 'EFB', 'accent' => '#C99A3C'],
+        ];
+        $totalPrize = array_sum(array_column($turnamen, 'pool_prize'));
+        $escrow = array_sum(array_map(fn ($t) => $t['status'] !== 'selesai' ? (int) $t['pool_prize'] : 0, $turnamen));
+        $teams = array_sum(array_column($turnamen, 'participants'));
+        $finished = array_values(array_filter($turnamen, fn ($t) => $t['status'] === 'selesai'));
+        $authName = auth()->user()?->name ?? (session('user')['name'] ?? 'Penyelenggara');
+        $firstName = explode(' ', trim($authName))[0];
+    @endphp
+
+    <div class="mx-auto max-w-6xl px-5 py-10 md:px-8 md:py-14">
+        <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
-                <h1 class="text-2xl font-bold">Dashboard Organizer</h1>
-                <p class="text-gray-400 text-sm">Total turnamen yang sudah dibuat: {{ $total }}</p>
+                <p class="eyebrow">Dashboard Penyelenggara</p>
+                <h1 class="mt-2 text-[1.9rem] font-semibold tracking-[-0.03em] md:text-[2.2rem]">Halo, {{ $firstName }}</h1>
+                <p class="mt-2 text-[13px] text-arena-mute">{{ count($turnamen) }} turnamen digelar · {{ $teams }} tim terdaftar</p>
             </div>
-            <a href="{{ route('organizer.buat-turnamen') }}" class="bg-cyan-600 text-white px-4 py-2 rounded-md hover:bg-cyan-700 text-center">
-                Buat Turnamen
-            </a>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div class="bg-gray-800 border border-gray-700 rounded-lg p-4">
-                <p class="text-2xl font-bold">{{ $total }}</p>
-                <p class="text-sm text-gray-400">Total Turnamen</p>
-            </div>
-            <div class="bg-gray-800 border border-gray-700 rounded-lg p-4">
-                <p class="text-2xl font-bold">0</p>
-                <p class="text-sm text-gray-400">Total Peserta</p>
-            </div>
-            <div class="bg-gray-800 border border-gray-700 rounded-lg p-4">
-                <p class="text-2xl font-bold">0</p>
-                <p class="text-sm text-gray-400">Pendaftaran Masuk</p>
+            <div class="flex gap-2">
+                <a href="{{ route('organizer.dashboard') }}" class="rounded-lg border border-arena-line bg-white px-4 py-2.5 text-[12.5px] font-medium transition-colors hover:border-arena-ink/25">Muat ulang</a>
+                <a href="{{ route('organizer.buat-turnamen') }}" class="inline-flex items-center gap-2 rounded-lg bg-arena-terra px-4 py-2.5 text-[12.5px] font-medium text-white transition-colors hover:bg-[#AF3A32]">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                    Buat Turnamen
+                </a>
             </div>
         </div>
 
-        <div class="mt-8 mb-4 flex items-center justify-between">
-            <h2 class="text-2xl font-bold">Turnamen Terbaru</h2>
-            <a href="{{ route('organizer.turnamen-saya') }}" class="text-sm font-semibold text-cyan-400 hover:underline">Lihat Semua -></a>
+        <div class="mt-8 grid gap-3.5 sm:grid-cols-3">
+            <div class="rounded-xl border border-arena-line bg-white p-5">
+                <p class="font-mono text-[9.5px] uppercase tracking-[0.16em] text-arena-mute">Total pool prize</p>
+                <p class="money mt-2 text-[1.35rem] font-medium">Rp {{ number_format($totalPrize, 0, ',', '.') }}</p>
+            </div>
+            <div class="rounded-xl border border-arena-sage/30 bg-arena-sage/10 p-5">
+                <p class="font-mono text-[9.5px] uppercase tracking-[0.16em] text-arena-mute">Dana di escrow</p>
+                <p class="money mt-2 text-[1.35rem] font-medium">Rp {{ number_format($escrow, 0, ',', '.') }}</p>
+            </div>
+            <div class="rounded-xl border border-arena-line bg-white p-5">
+                <p class="font-mono text-[9.5px] uppercase tracking-[0.16em] text-arena-mute">Tim terdaftar</p>
+                <p class="money mt-2 text-[1.35rem] font-medium">{{ $teams }} tim</p>
+            </div>
         </div>
 
-        @if($turnamen->count() === 0)
-            <div class="border border-dashed border-gray-700 rounded-lg p-8 text-center text-gray-500">
-                [ Belum ada turnamen ]
+        <div class="mt-6 rounded-xl border border-arena-line bg-white p-5">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <p class="eyebrow">Pendapatan komisi</p>
+                    <p class="mt-1.5 text-[12px] text-arena-mute">Komisi bersih dari turnamen yang sudah selesai.</p>
+                </div>
+                <p class="money text-[1.5rem] font-medium">Rp {{ number_format($stats['komisi'] ?? 0, 0, ',', '.') }}</p>
             </div>
-        @else
-            <div class="space-y-3">
-                @foreach($turnamen as $t)
-                    <div class="bg-gray-800 border border-gray-700 rounded-lg p-4 flex items-center justify-between">
-                        <span class="text-sm">{{ $t->title }}</span>
-                        <span class="bg-gray-700 text-gray-200 border border-gray-600 px-3 py-1 text-sm rounded">{{ $t->status }}</span>
+            @if(count($finished) === 0)
+                <p class="mt-4 border-t border-arena-line pt-4 text-[12px] text-arena-mute">Belum ada turnamen selesai. Komisi dicairkan setelah juara 1 ditetapkan.</p>
+            @else
+                <div class="mt-4 divide-y divide-arena-line border-t border-arena-line">
+                    @foreach($finished as $t)
+                        <div class="flex items-center justify-between gap-3 py-2.5">
+                            <span class="truncate text-[12.5px]">{{ $t['title'] }}</span>
+                            <span class="money shrink-0 text-[12.5px]">Rp {{ number_format($t['pool_prize'], 0, ',', '.') }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+
+        <div class="mt-6"><x-dashboard-nav /></div>
+
+        <div class="mt-8 space-y-3">
+            @forelse($turnamen as $t)
+                @php
+                    $game = $games[$t['game']] ?? ['short' => 'AH', 'accent' => '#7A7068'];
+                    $full = (int) $t['participants'] >= (int) $t['quota'];
+                @endphp
+                <div class="rounded-xl border border-arena-line bg-white p-5 transition-colors hover:border-arena-ink/15">
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div class="flex min-w-0 items-start gap-3.5">
+                            <div class="grid h-12 w-12 shrink-0 place-items-center rounded-lg font-mono text-[11px] font-semibold"
+                                style="background-color: {{ $game['accent'] }}14; color: {{ $game['accent'] }};">{{ $game['short'] }}</div>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h2 class="text-[14.5px] font-medium">{{ $t['title'] }}</h2>
+                                    <x-status-badge :status="$t['status']" />
+                                </div>
+                                <p class="mt-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-arena-mute">
+                                    {{ $t['game'] }} · {{ $t['participants'] }}/{{ $t['quota'] }} tim · {{ $t['date'] }} · {{ ucfirst($t['package']) }}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-mono text-[9.5px] uppercase tracking-[0.14em] text-arena-mute">Pool prize</p>
+                            <p class="money text-[14px] font-medium">Rp {{ number_format($t['pool_prize'], 0, ',', '.') }}</p>
+                        </div>
                     </div>
-                @endforeach
-            </div>
-        @endif
+
+                    <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-arena-line pt-4">
+                        @if($t['status'] === 'menunggu_verifikasi')
+                            <p class="mr-auto text-[12px] text-arena-mute">Menunggu verifikasi admin. Turnamen tayang setelah pembayaran diverifikasi.</p>
+                        @elseif($t['status'] === 'mencari_peserta')
+                            <p class="mr-auto text-[12px] text-arena-mute">{{ $full ? 'Kuota penuh. Bracket siap diacak.' : 'Menunggu '.((int) $t['quota'] - (int) $t['participants']).' tim lagi.' }}</p>
+                        @elseif($t['status'] === 'berjalan')
+                            <p class="mr-auto text-[12px] text-arena-mute">Turnamen berjalan. Isi room ID untuk setiap match.</p>
+                        @else
+                            <p class="mr-auto text-[12px] text-arena-mute">Turnamen selesai. Hadiah sudah dicairkan admin.</p>
+                        @endif
+
+                        @if($t['status'] !== 'menunggu_verifikasi')
+                            <a href="{{ route('organizer.bracket', $t['id']) }}" class="{{ $t['status'] === 'mencari_peserta' && $full ? 'inline-flex items-center gap-1.5 rounded-lg bg-arena-terra px-3.5 py-2 text-[12px] font-medium text-white transition-colors hover:bg-[#AF3A32]' : 'inline-flex items-center gap-1.5 rounded-lg border border-arena-line px-3.5 py-2 text-[12px] font-medium transition-colors hover:border-arena-ink/25' }}">
+                                {{ $t['status'] === 'mencari_peserta' && $full ? 'Acak Bracket & Mulai Turnamen' : 'Buka Bracket' }}
+                            </a>
+                        @endif
+
+                        <a href="{{ route('detail-turnamen', $t['id']) }}" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[12px] font-medium text-arena-ink/70 transition-colors hover:bg-arena-cream hover:text-arena-ink">
+                            Lihat Detail
+                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h10v10M7 17 17 7" /></svg>
+                        </a>
+                    </div>
+                </div>
+            @empty
+                <div class="rounded-xl border border-dashed border-arena-line bg-white/60 p-10 text-center">
+                    <p class="text-[14px] font-medium">Belum ada turnamen yang dibuat</p>
+                    <p class="mx-auto mt-1.5 max-w-sm text-[12.5px] leading-relaxed text-arena-mute">Mulai dari paket reguler gratis biaya promosi, atau pilih Promosi agar turnamen tampil di spotlight.</p>
+                    <a href="{{ route('organizer.buat-turnamen') }}" class="mt-5 inline-flex items-center gap-2 rounded-lg bg-arena-ink px-4 py-2.5 text-[12.5px] font-medium text-arena-cream">Buat Turnamen Baru</a>
+                </div>
+            @endforelse
+        </div>
     </div>
 @endsection

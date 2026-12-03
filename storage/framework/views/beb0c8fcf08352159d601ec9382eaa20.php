@@ -1,117 +1,157 @@
-<?php $__env->startSection('title', 'ArenaHub - Platform Turnamen Esport'); ?>
+<?php $__env->startSection('title', 'ArenaHub - Turnamen esports yang dikelola rapi'); ?>
+<?php $__env->startSection('description', 'Jelajahi turnamen Mobile Legends, Valorant, dan eFootball dari seluruh Indonesia. Gelar turnamen sendiri dengan escrow aman dan bracket otomatis.'); ?>
 
 <?php $__env->startSection('content'); ?>
-    <section class="border-b border-gray-700">
-        <div class="mx-auto max-w-6xl px-4 py-16 md:py-24">
-            <div class="max-w-3xl">
-                <span class="mb-4 inline-block rounded border border-gray-700 bg-gray-800 px-3 py-1 text-sm font-semibold text-cyan-400">
-                    Platform Turnamen Esport
-                </span>
+    <?php
+        $heroPosters = collect($spotlight)
+            ->map(fn ($t) => $t['banner_image'] ?? null)
+            ->filter()
+            ->take(2)
+            ->values()
+            ->all();
+    ?>
 
-                <h1 class="text-4xl font-extrabold leading-tight md:text-6xl">
-                    Temukan Turnamenmu.<br>
-                    <span class="text-cyan-500">Siap Bertanding?</span>
-                </h1>
+    <?php if (isset($component)) { $__componentOriginal04f02f1e0f152287a127192de01fe241 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal04f02f1e0f152287a127192de01fe241 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.hero','data' => ['stats' => $stats,'posters' => $heroPosters]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('hero'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['stats' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($stats),'posters' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($heroPosters)]); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal04f02f1e0f152287a127192de01fe241)): ?>
+<?php $attributes = $__attributesOriginal04f02f1e0f152287a127192de01fe241; ?>
+<?php unset($__attributesOriginal04f02f1e0f152287a127192de01fe241); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal04f02f1e0f152287a127192de01fe241)): ?>
+<?php $component = $__componentOriginal04f02f1e0f152287a127192de01fe241; ?>
+<?php unset($__componentOriginal04f02f1e0f152287a127192de01fe241); ?>
+<?php endif; ?>
 
-                <p class="mt-5 max-w-lg text-gray-400">
-                    Cari, daftar, dan pantau turnamen esport dalam satu platform.
-                </p>
-
-                <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-                    <a href="<?php echo e(route('cari-turnamen')); ?>" class="bg-cyan-600 text-white px-4 py-2 rounded-md hover:bg-cyan-700 text-center">
-                        Cari Turnamen
-                    </a>
-                    <button type="button" onclick="alert('Fitur Buat Turnamen masih dalam pengembangan')" class="bg-gray-700 text-gray-200 border border-gray-600 px-4 py-2 rounded-md hover:bg-gray-600 text-center">
-                        Buat Turnamen
-                    </button>
+    
+    <section id="turnamen" class="scroll-mt-20">
+        <div class="mx-auto max-w-6xl px-5 md:px-8">
+            <div class="flex items-end justify-between gap-4">
+                <div>
+                    <p class="eyebrow">Turnamen Paling Dicari</p>
+                    <h2 class="mt-2 text-[1.75rem] font-semibold tracking-[-0.03em] md:text-[2rem]">Paling dicari pekan ini</h2>
                 </div>
+                <span class="hidden font-mono text-[10px] uppercase tracking-[0.16em] text-arena-mute md:block">Geser &rarr;</span>
+            </div>
+
+            <div class="no-scrollbar mt-7 flex gap-5 overflow-x-auto pb-3">
+                <?php $__empty_1 = true; $__currentLoopData = $spotlight; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $t): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                    <?php if (isset($component)) { $__componentOriginal49ae7f4cdab31d85d68d8c0fec9d3918 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal49ae7f4cdab31d85d68d8c0fec9d3918 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.poster-card','data' => ['t' => $t,'index' => $index]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('poster-card'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['t' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($t),'index' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($index)]); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal49ae7f4cdab31d85d68d8c0fec9d3918)): ?>
+<?php $attributes = $__attributesOriginal49ae7f4cdab31d85d68d8c0fec9d3918; ?>
+<?php unset($__attributesOriginal49ae7f4cdab31d85d68d8c0fec9d3918); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal49ae7f4cdab31d85d68d8c0fec9d3918)): ?>
+<?php $component = $__componentOriginal49ae7f4cdab31d85d68d8c0fec9d3918; ?>
+<?php unset($__componentOriginal49ae7f4cdab31d85d68d8c0fec9d3918); ?>
+<?php endif; ?>
+                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
+                    <p class="rounded-xl border border-dashed border-arena-line p-6 text-[12.5px] text-arena-mute">
+                        Belum ada turnamen spotlight. Pilih paket Promosi atau Premium untuk tampil di sini.
+                    </p>
+                <?php endif; ?>
             </div>
         </div>
     </section>
 
-    <section class="mx-auto max-w-6xl px-4 py-10">
-        <h2 class="text-2xl font-bold mb-5">Game</h2>
+    
+    <section class="mx-auto mt-20 max-w-6xl px-5 md:px-8">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="eyebrow">Semua Turnamen</p>
+                <h2 class="mt-2 text-[1.75rem] font-semibold tracking-[-0.03em] md:text-[2.1rem]">Jadwal yang sedang dibuka</h2>
+            </div>
+            <p class="max-w-xs text-[12.5px] leading-relaxed text-arena-mute">
+                Setiap turnamen melewati verifikasi admin sebelum tayang. Pendaftaran dibuka sampai kuota tim penuh.
+            </p>
+        </div>
 
-        <div class="flex gap-3 overflow-x-auto pb-2">
-            <?php $__currentLoopData = $games; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $game): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                <a href="<?php echo e(route('cari-turnamen', ['game' => $game['id']])); ?>"
-                    class="bg-gray-800 border border-gray-700 text-gray-200 px-4 py-2 rounded-lg text-sm hover:border-cyan-500 hover:text-cyan-400">
-                    <?php echo e($game['name']); ?>
-
-                </a>
+        <div class="mt-7 grid gap-3.5 md:grid-cols-2">
+            <?php $__currentLoopData = $turnamen; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $t): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                <?php if (isset($component)) { $__componentOriginal04af38ce61168f4ee73c581cf8cd0675 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal04af38ce61168f4ee73c581cf8cd0675 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.grid-card','data' => ['t' => $t]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('grid-card'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['t' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($t)]); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginal04af38ce61168f4ee73c581cf8cd0675)): ?>
+<?php $attributes = $__attributesOriginal04af38ce61168f4ee73c581cf8cd0675; ?>
+<?php unset($__attributesOriginal04af38ce61168f4ee73c581cf8cd0675); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginal04af38ce61168f4ee73c581cf8cd0675)): ?>
+<?php $component = $__componentOriginal04af38ce61168f4ee73c581cf8cd0675; ?>
+<?php unset($__componentOriginal04af38ce61168f4ee73c581cf8cd0675); ?>
+<?php endif; ?>
             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
         </div>
     </section>
 
-    <?php if(count($turnamenBerlangsung) > 0): ?>
-        <section class="mx-auto max-w-6xl px-4 pb-10">
-            <div class="mb-5 flex items-center justify-between gap-4">
-                <h2 class="text-2xl font-bold">Turnamen Sedang Berlangsung</h2>
-                <a href="<?php echo e(route('cari-turnamen')); ?>" class="text-sm font-semibold text-cyan-400 hover:underline">
-                    Lihat Semua ->
-                </a>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <?php $__currentLoopData = $turnamenBerlangsung; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $t): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                    <div class="bg-gray-800 border border-gray-700 rounded-lg p-4">
-                        <div class="flex items-center justify-between border-b border-gray-700 pb-3">
-                            <span class="text-sm font-semibold text-cyan-400"><?php echo e($t['game']); ?></span>
-                            <span class="bg-gray-700 text-gray-200 border border-gray-600 px-3 py-1 text-sm rounded">
-                                <?php echo e($t['mode']); ?>
-
-                            </span>
-                        </div>
-
-                        <h3 class="mt-3 text-lg font-bold leading-snug"><?php echo e($t['title']); ?></h3>
-
-                        <div class="mt-3 space-y-1 text-sm text-gray-400">
-                            <p>[Tgl] <?php echo e($t['date']); ?> - <?php echo e($t['time']); ?></p>
-                            <p>[Lokasi] <?php echo e($t['location']); ?></p>
-                            <p>[Peserta] <?php echo e($t['participants']); ?>/<?php echo e($t['quota']); ?> peserta</p>
-                            <p>[Biaya] Rp <?php echo e(number_format($t['price'], 0, ',', '.')); ?></p>
-                        </div>
-
-                        <div class="mt-4 flex items-center justify-between gap-2">
-                            <span class="bg-gray-700 text-gray-200 border border-gray-600 px-3 py-1 text-sm rounded">
-                                Sedang Berlangsung
-                            </span>
-                            <a href="<?php echo e(route('detail-turnamen', $t['id'])); ?>" class="bg-gray-700 text-gray-200 border border-gray-600 px-3 py-1 text-sm rounded hover:bg-gray-600">
-                                Lihat Detail
-                            </a>
-                        </div>
-                    </div>
-                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-            </div>
-        </section>
-    <?php endif; ?>
-
-    <section class="mx-auto max-w-6xl px-4 pb-16">
-        <div class="mb-5 flex items-center justify-between gap-4">
-            <h2 class="text-2xl font-bold">Turnamen Akan Datang</h2>
-            <a href="<?php echo e(route('cari-turnamen')); ?>" class="text-sm font-semibold text-cyan-400 hover:underline">
-                Lihat Semua ->
-            </a>
-        </div>
-
-        <?php if(count($turnamen) === 0): ?>
-            <div class="border border-dashed border-gray-700 rounded-lg p-8 text-center text-gray-500">
-                [ Belum ada turnamen untuk saat ini ]
-            </div>
-        <?php else: ?>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <?php $__currentLoopData = $turnamen; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $t): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                    <div class="bg-gray-800 border border-gray-700 rounded-lg p-4">
-                        <h3 class="text-lg font-bold"><?php echo e($t->title); ?></h3>
-                        <p class="mt-2 text-sm text-gray-400"><?php echo e($t->game); ?></p>
-                        <a href="<?php echo e(route('detail-turnamen', $t->id)); ?>" class="mt-3 inline-block text-sm font-semibold text-cyan-400 hover:underline">
-                            Lihat Detail
-                        </a>
-                    </div>
-                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-            </div>
-        <?php endif; ?>
-    </section>
+    <?php if (isset($component)) { $__componentOriginalbb2a15a1005b683cb0ec5a1ed8d6ab5b = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginalbb2a15a1005b683cb0ec5a1ed8d6ab5b = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.feature-grid','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('feature-grid'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes([]); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginalbb2a15a1005b683cb0ec5a1ed8d6ab5b)): ?>
+<?php $attributes = $__attributesOriginalbb2a15a1005b683cb0ec5a1ed8d6ab5b; ?>
+<?php unset($__attributesOriginalbb2a15a1005b683cb0ec5a1ed8d6ab5b); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginalbb2a15a1005b683cb0ec5a1ed8d6ab5b)): ?>
+<?php $component = $__componentOriginalbb2a15a1005b683cb0ec5a1ed8d6ab5b; ?>
+<?php unset($__componentOriginalbb2a15a1005b683cb0ec5a1ed8d6ab5b); ?>
+<?php endif; ?>
+    <?php if (isset($component)) { $__componentOriginala649cfbd6b1ff6fb80672d9879217508 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginala649cfbd6b1ff6fb80672d9879217508 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.cta','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('cta'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes([]); ?>
+<?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginala649cfbd6b1ff6fb80672d9879217508)): ?>
+<?php $attributes = $__attributesOriginala649cfbd6b1ff6fb80672d9879217508; ?>
+<?php unset($__attributesOriginala649cfbd6b1ff6fb80672d9879217508); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginala649cfbd6b1ff6fb80672d9879217508)): ?>
+<?php $component = $__componentOriginala649cfbd6b1ff6fb80672d9879217508; ?>
+<?php unset($__componentOriginala649cfbd6b1ff6fb80672d9879217508); ?>
+<?php endif; ?>
 <?php $__env->stopSection(); ?>
 
 <?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\Users\ASUS\Projects\turnamen-esport\project-semester-3-arena-hub\resources\views/pages/home.blade.php ENDPATH**/ ?>
