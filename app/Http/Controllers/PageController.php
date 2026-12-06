@@ -1062,4 +1062,19 @@ class PageController extends Controller
             ],
         ]);
     }
+
+    public function dashboardUser(Request $request)
+    {
+        $user = $request->user();
+
+        $joinedCount = Registration::where('user_id', $user->id)->count();
+        $organizedCount = Tournament::where('organizer_id', $user->id)->count();
+
+        return view('pages.dashboard-user', [
+            'user' => $user,
+            'canOrganize' => $user->hasRole('organizer'),
+            'joinedCount' => $joinedCount,
+            'organizedCount' => $organizedCount,
+        ]);
+    }
 }

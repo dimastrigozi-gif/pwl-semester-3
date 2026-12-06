@@ -111,25 +111,9 @@
                             <p class="text-[11px] text-arena-mute"><?php echo e($user['email'] ?? ''); ?></p>
                         </div>
 
-                        <?php if($isAdmin): ?>
-                            <a href="<?php echo e(route('admin.dashboard')); ?>" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">
-                                <span class="h-1.5 w-1.5 rounded-full bg-arena-terra"></span> Dashboard Admin
-                            </a>
-                        <?php elseif($canOrganize): ?>
-                            <a href="<?php echo e(route('organizer.dashboard')); ?>" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">
-                                <span class="h-1.5 w-1.5 rounded-full bg-arena-sage"></span> Dashboard Penyelenggara
-                            </a>
-                        <?php else: ?>
-                            <a href="<?php echo e(route('peserta.dashboard')); ?>" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">
-                                <span class="h-1.5 w-1.5 rounded-full bg-arena-ink/40"></span> Dashboard Peserta
-                            </a>
-                        <?php endif; ?>
-
-                        <?php if($canParticipate): ?>
-                            <a href="<?php echo e(route('daftar-turnamen')); ?>" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">Daftar Turnamen</a>
-                        <?php else: ?>
-                            <a href="<?php echo e(route('organizer.buat-turnamen')); ?>" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">Gelar Turnamen</a>
-                        <?php endif; ?>
+                        <a href="<?php echo e(route('dashboard')); ?>" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">
+                            <span class="h-1.5 w-1.5 rounded-full bg-arena-terra"></span> Dashboard
+                        </a>
 
                         <a href="<?php echo e(route('profil')); ?>" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">Pengaturan Akun</a>
 

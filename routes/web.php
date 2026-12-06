@@ -57,6 +57,9 @@ Route::get('/signup', [PageController::class, 'signUpForm'])->name('signup');
 Route::post('/signup', [PageController::class, 'signUp']);
 Route::post('/logout', [PageController::class, 'logout'])->name('logout');
 
+// dashboard user: pusat kendali peserta & penyelenggara
+Route::get('/dashboard', [PageController::class, 'dashboardUser'])->middleware('auth')->name('dashboard');
+
 // dashboard demo (super admin & peserta)
 Route::middleware('role:super_admin')->group(function () {
     Route::get('/dashboard/admin', [PageController::class, 'dashboardAdmin'])->name('admin.dashboard');

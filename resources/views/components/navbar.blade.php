@@ -110,25 +110,9 @@
                             <p class="text-[11px] text-arena-mute">{{ $user['email'] ?? '' }}</p>
                         </div>
 
-                        @if($isAdmin)
-                            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">
-                                <span class="h-1.5 w-1.5 rounded-full bg-arena-terra"></span> Dashboard Admin
-                            </a>
-                        @elseif($canOrganize)
-                            <a href="{{ route('organizer.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">
-                                <span class="h-1.5 w-1.5 rounded-full bg-arena-sage"></span> Dashboard Penyelenggara
-                            </a>
-                        @else
-                            <a href="{{ route('peserta.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">
-                                <span class="h-1.5 w-1.5 rounded-full bg-arena-ink/40"></span> Dashboard Peserta
-                            </a>
-                        @endif
-
-                        @if($canParticipate)
-                            <a href="{{ route('daftar-turnamen') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">Daftar Turnamen</a>
-                        @else
-                            <a href="{{ route('organizer.buat-turnamen') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">Gelar Turnamen</a>
-                        @endif
+                        <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">
+                            <span class="h-1.5 w-1.5 rounded-full bg-arena-terra"></span> Dashboard
+                        </a>
 
                         <a href="{{ route('profil') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">Pengaturan Akun</a>
 

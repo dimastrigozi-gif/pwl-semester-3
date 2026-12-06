@@ -20,4 +20,4 @@
         </a>
     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
 </div>
-<?php /**PATH C:\Users\ASUS\Projects\turnamen-esport\project-semester-3-arena-hub\resources\views\components\dashboard-nav.blade.php ENDPATH**/ ?>
+<?php /**PATH C:\Users\ASUS\Projects\turnamen-esport\project-semester-3-arena-hub\resources\views/components/dashboard-nav.blade.php ENDPATH**/ ?>
