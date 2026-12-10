@@ -1,4 +1,4 @@
-<section class="mx-auto mt-20 max-w-6xl px-5 md:px-8">
+<section class="mx-auto mt-10 max-w-6xl px-6 md:mt-12 md:px-8 lg:px-10">
     <div class="grid gap-px overflow-hidden rounded-xl border border-arena-line bg-arena-line md:grid-cols-3">
         <div class="bg-white p-6">
             <svg class="h-5 w-5 text-arena-terra" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor">

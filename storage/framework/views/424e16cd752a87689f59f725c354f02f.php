@@ -48,37 +48,49 @@ unset($__defined_vars, $__key, $__value); ?>
     if (count($heroPosters) < 2) {
         $heroPosters = array_slice(array_merge($heroPosters, $defaults), 0, 2);
     }
-    $escrow = $stats['total_pool_prize'] ?? 4850000;
+    $premiumCards = [
+        [
+            'title' => 'MLBB Legends Cup — Premium 16 Team',
+            'image' => $heroPosters[0],
+            'teams' => '16 TIM',
+            'pool' => 'Rp 5.000.000',
+            'ticket' => 'Rp 500.000',
+            'url' => route('detail-turnamen', 1),
+        ],
+        [
+            'title' => 'MLBB Legends Cup — Premium 8 Team',
+            'image' => $heroPosters[1],
+            'teams' => '8 TIM',
+            'pool' => 'Rp 3.000.000',
+            'ticket' => 'Rp 750.000',
+            'url' => route('detail-turnamen', 4),
+        ],
+    ];
 ?>
 
 <section class="relative overflow-hidden">
     <div class="pointer-events-none absolute -right-40 top-0 h-[520px] w-[520px] rounded-full bg-arena-terra/10 blur-3xl"></div>
 
-    <div class="mx-auto max-w-6xl px-5 pb-16 pt-14 md:px-8 md:pb-24 md:pt-20">
+    <div class="mx-auto max-w-6xl px-6 pb-6 pt-6 md:px-8 md:pb-8 md:pt-8 lg:px-10">
         <div class="grid items-center gap-14 md:grid-cols-[1.05fr_0.95fr]">
             <div class="fade-up">
-                <span class="inline-flex items-center gap-2 rounded-full border border-arena-line bg-white/70 px-3 py-1.5">
-                    <span class="h-1.5 w-1.5 rounded-full bg-arena-sage"></span>
-                    <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-arena-ink/60">Turnamen esports · Seluruh Indonesia</span>
-                </span>
-
-                <h1 class="mt-6 text-[2.6rem] font-semibold leading-[1.03] tracking-[-0.035em] md:text-[3.6rem]">
+                <h1 class="mt-0 text-[2.6rem] font-extrabold leading-[1.1] tracking-tight text-slate-900 md:text-[3.6rem]">
                     Turnamen yang dikelola<br class="hidden sm:block" /> seperti liga sungguhan.
                 </h1>
 
-                <p class="mt-6 max-w-md text-[14.5px] leading-relaxed text-arena-mute">
+                <p class="mt-6 max-w-md text-[14.5px] leading-relaxed text-slate-600">
                     Gelar turnamen Mobile Legends, Valorant, dan eFootball dalam hitungan menit. Dana pendaftaran
                     disimpan utuh di escrow, bracket diacak otomatis, setiap turnamen diverifikasi admin.
                 </p>
 
                 <div class="mt-8 flex flex-wrap items-center gap-3">
-                    <a href="#turnamen" class="inline-flex items-center gap-2 rounded-lg bg-arena-terra px-5 py-3 text-[13.5px] font-medium text-white transition-all duration-300 hover:bg-[#AF3A32] hover:shadow-[0_16px_30px_-16px_rgba(196,69,60,0.7)]">
+                    <a href="#turnamen" class="inline-flex items-center gap-2 rounded-lg bg-[#cc3333] px-5 py-3 text-[13.5px] font-medium text-white shadow-lg shadow-red-500/30 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#b32d2d] hover:shadow-red-500/50">
                         Jelajahi Turnamen
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7 7 7-7 7" />
                         </svg>
                     </a>
-                    <a href="<?php echo e(route('organizer.buat-turnamen')); ?>" class="inline-flex items-center gap-2 rounded-lg border border-arena-ink/15 bg-white px-5 py-3 text-[13.5px] font-medium text-arena-ink transition-colors hover:border-arena-ink/30">
+                    <a href="<?php echo e(route('organizer.buat-turnamen')); ?>" class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-5 py-3 text-[13.5px] font-medium text-arena-ink transition-all duration-300 hover:bg-gray-50">
                         Gelar Turnamen
                     </a>
                 </div>
@@ -100,25 +112,51 @@ unset($__defined_vars, $__key, $__value); ?>
             </div>
 
             
-            <div class="relative mx-auto hidden w-full max-w-sm md:block">
-                <div class="relative z-0 ml-auto w-[74%] -rotate-[4deg] overflow-hidden rounded-xl border border-white/60 shadow-[0_50px_90px_-45px_rgba(44,38,34,0.65)]">
-                    <div class="aspect-[3/4]">
-                        <img src="<?php echo e($heroPosters[0]); ?>" alt="Poster turnamen" class="h-full w-full object-cover"
-                            onerror="this.onerror=null;this.src='<?php echo e(asset('images/posters/poster1.jpg')); ?>';">
-                    </div>
-                </div>
+            <div class="relative mx-auto w-full max-w-[380px]">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <?php $__currentLoopData = $premiumCards; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $card): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                        <?php
+                            $ticketRaw = $card['ticket'];
+                            $isFree = stripos($ticketRaw, 'free') !== false;
+                            $ticketValue = $isFree ? 'FREE' : trim(preg_replace('/^tiket\s*:\s*/i', '', $ticketRaw));
+                        ?>
+                        <a href="<?php echo e($card['url']); ?>"
+                            class="group flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all duration-300 ease-in-out hover:-translate-y-2 hover:shadow-2xl hover:ring-1 hover:ring-amber-400/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-arena-terra/50 <?php echo e($index === 0 ? 'sm:-rotate-[1.5deg]' : 'sm:mt-6 sm:rotate-[1.5deg]'); ?>">
+                            <div class="relative aspect-[3/4] overflow-hidden">
+                                <img src="<?php echo e($card['image']); ?>" alt="Poster <?php echo e($card['title']); ?>"
+                                    class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                                    onerror="this.onerror=null;this.src='<?php echo e(asset('images/posters/poster' . ($index + 1) . '.jpg')); ?>';">
+                                <span class="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full border border-white/20 bg-arena-ink/70 px-2 py-0.5 font-mono text-[8px] font-semibold uppercase tracking-[0.14em] text-white shadow-sm backdrop-blur-md">
+                                    <span class="h-1 w-1 rounded-full bg-white/90"></span>
+                                    Premium
+                                </span>
+                            </div>
 
-                <div class="relative -mt-28 ml-2 w-[58%] rotate-[5deg] overflow-hidden rounded-xl border-[6px] border-arena-cream shadow-[0_30px_60px_-30px_rgba(44,38,34,0.6)]">
-                    <div class="aspect-[3/4]">
-                        <img src="<?php echo e($heroPosters[1]); ?>" alt="Poster turnamen" class="h-full w-full object-cover"
-                            onerror="this.onerror=null;this.src='<?php echo e(asset('images/posters/poster2.jpg')); ?>';">
-                    </div>
-                </div>
+                            <div class="flex flex-col bg-white">
+                                <div class="flex flex-col gap-2 px-5 pb-3 pt-5">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <h3 class="line-clamp-2 text-base font-bold leading-snug text-gray-900"><?php echo e($card['title']); ?></h3>
+                                        <span class="mt-0.5 inline-flex shrink-0 items-center justify-center rounded-md border border-slate-200/50 bg-slate-100/50 px-3 py-1 align-middle text-xs font-bold text-slate-700 shadow-sm backdrop-blur-sm"><?php echo e($card['teams']); ?></span>
+                                    </div>
+                                    <div class="mt-1 flex flex-col gap-0.5">
+                                        <p class="text-[10px] font-semibold uppercase tracking-widest text-slate-500">Pool Prize</p>
+                                        <p class="money whitespace-nowrap text-xl font-black tracking-tight text-slate-900"><?php echo e($card['pool']); ?></p>
+                                    </div>
+                                </div>
 
-                <div class="relative -mt-40 ml-auto w-[62%] rounded-xl border border-arena-line bg-white/95 px-4 py-3 shadow-[0_24px_50px_-30px_rgba(44,38,34,0.5)] backdrop-blur">
-                    <p class="font-mono text-[9.5px] uppercase tracking-[0.16em] text-arena-mute">Escrow terkunci</p>
-                    <p class="money mt-1 text-lg font-medium"><?php echo e($compact($escrow)); ?></p>
-                    <p class="mt-1 text-[11px] text-arena-mute">Dana hadiah aman sampai juara ditetapkan.</p>
+                                <div class="relative">
+                                    <div class="border-t-2 border-dashed border-gray-200"></div>
+                                    <span class="absolute -left-2 -top-2 h-4 w-4 rounded-full bg-[#F7F5F0]"></span>
+                                    <span class="absolute -right-2 -top-2 h-4 w-4 rounded-full bg-[#F7F5F0]"></span>
+                                </div>
+
+                                <div class="mt-auto flex items-center justify-between rounded-b-2xl bg-gray-50/50 p-3">
+                                    <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500"><?php echo e($isFree ? 'Entry' : 'Tiket'); ?></span>
+                                    <span class="text-base font-bold text-slate-900"><?php echo e($ticketValue); ?></span>
+                                </div>
+                            </div>
+                        </a>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                 </div>
             </div>
         </div>

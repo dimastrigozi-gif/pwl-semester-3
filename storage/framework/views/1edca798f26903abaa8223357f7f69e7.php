@@ -1,4 +1,4 @@
-<footer class="mt-24 border-t border-arena-line bg-arena-cream">
+<footer class="mt-12 border-t border-arena-line bg-arena-cream">
     <div class="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-[1.4fr_1fr_1fr] md:px-8">
         <div>
             <p class="font-heading text-lg font-semibold tracking-[-0.03em]">arena<span class="text-arena-terra">hub</span></p>

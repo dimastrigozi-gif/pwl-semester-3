@@ -393,9 +393,9 @@ class PageController extends Controller
 
         $aktif = $koleksi->where('status', '!=', 'selesai');
         $terdekat = $aktif->sortBy('sort_date')->take(4)->values()->all();
-        $spotlight = $koleksi->filter(fn ($t) => ($t['package'] ?? 'reguler') !== 'reguler')->take(6)->values()->all();
+        $spotlight = $koleksi->filter(fn ($t) => ($t['package'] ?? 'reguler') !== 'reguler')->take(4)->values()->all();
         if (count($spotlight) === 0) {
-            $spotlight = $koleksi->take(6)->values()->all();
+            $spotlight = $koleksi->take(4)->values()->all();
         }
 
         $stats = [

@@ -154,6 +154,13 @@
 
                 <div class="mt-8 rounded-xl border border-arena-line bg-white p-6">
                     @if($open)
+                        <a href="{{ route('organizer.buat-turnamen', ['paket' => 'premium']) }}"
+                            class="mb-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-arena-terra px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#AF3A32]">
+                            Daftar Turnamen
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7 7 7-7 7" />
+                            </svg>
+                        </a>
                         @if($user)
                             <form method="POST" action="{{ route('pendaftaran.store', $t['id']) }}">
                                 @csrf

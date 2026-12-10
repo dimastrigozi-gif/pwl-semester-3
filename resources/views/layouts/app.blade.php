@@ -70,7 +70,7 @@
     </style>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
 </head>
-<body class="min-h-screen bg-arena-cream font-body text-arena-ink antialiased overflow-x-hidden">
+<body class="min-h-screen bg-[#F7F5F0] font-body text-arena-ink antialiased overflow-x-hidden">
     <div class="flex min-h-screen flex-col">
         <x-navbar />
 

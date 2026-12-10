@@ -16,8 +16,8 @@
     <x-hero :stats="$stats" :posters="$heroPosters" />
 
     {{-- Turnamen Paling Dicari --}}
-    <section id="turnamen" class="scroll-mt-20">
-        <div class="mx-auto max-w-6xl px-5 md:px-8">
+    <section id="turnamen" class="scroll-mt-20 pt-8 pb-6 md:pt-10 md:pb-8">
+        <div class="mx-auto max-w-6xl px-6 md:px-8 lg:px-10">
             <div class="flex items-end justify-between gap-4">
                 <div>
                     <p class="eyebrow">Turnamen Paling Dicari</p>
@@ -26,7 +26,7 @@
                 <span class="hidden font-mono text-[10px] uppercase tracking-[0.16em] text-arena-mute md:block">Geser &rarr;</span>
             </div>
 
-            <div class="no-scrollbar mt-7 flex gap-5 overflow-x-auto pb-3">
+            <div class="mt-7 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
                 @forelse($spotlight as $index => $t)
                     <x-poster-card :t="$t" :index="$index" />
                 @empty
@@ -39,7 +39,7 @@
     </section>
 
     {{-- Semua Turnamen --}}
-    <section class="mx-auto mt-20 max-w-6xl px-5 md:px-8">
+    <section class="mx-auto mt-5 max-w-6xl px-6 md:mt-6 md:px-8 lg:px-10">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <p class="eyebrow">Semua Turnamen</p>
@@ -50,8 +50,8 @@
             </p>
         </div>
 
-        <div class="mt-7 grid gap-3.5 md:grid-cols-2">
-            @foreach($turnamen as $t)
+        <div class="mt-7 grid gap-4 md:grid-cols-2">
+            @foreach(array_slice($turnamen, 0, 6) as $t)
                 <x-grid-card :t="$t" />
             @endforeach
         </div>

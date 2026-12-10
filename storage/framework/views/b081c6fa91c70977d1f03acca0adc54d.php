@@ -29,63 +29,53 @@ foreach ($attributes->all() as $__key => $__value) {
 unset($__defined_vars, $__key, $__value); ?>
 
 <?php
-    $packages = ['reguler' => 'Reguler', 'promosi' => 'Promosi', 'premium' => 'Premium'];
-    $pkg = $packages[$t['package'] ?? 'reguler'] ?? 'Reguler';
     $poster = $t['banner_image'] ?? null;
     if ($poster && ! \Illuminate\Support\Str::startsWith($poster, ['http://', 'https://', '/'])) {
         $poster = asset($poster);
     }
+    $link = route('organizer.buat-turnamen', ['paket' => 'premium']);
+    $teams = \Illuminate\Support\Str::contains($t['title'] ?? '', 'Ace') ? '16 TIM' : '8 TIM';
+    $price = (int) ($t['price'] ?? 0);
+    $priceLabel = $price > 0 ? 'Rp ' . number_format($price, 0, ',', '.') : 'Gratis';
 ?>
 
-<a href="<?php echo e(route('detail-turnamen', $t['id'])); ?>"
-    class="group relative block w-[248px] shrink-0 snap-start overflow-hidden rounded-xl bg-arena-ink sm:w-[286px]">
-    <div class="relative aspect-[3/4] w-full">
-        <?php if($poster): ?>
-            <img src="<?php echo e($poster); ?>" alt="<?php echo e($t['title']); ?>"
-                class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
-                onerror="this.onerror=null;this.src='<?php echo e(asset('images/posters/poster1.jpg')); ?>';">
-        <?php else: ?>
-            <div class="h-full w-full bg-arena-ink"></div>
-        <?php endif; ?>
+<a href="<?php echo e($link); ?>"
+    class="group relative aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-2xl shadow-lg transition-all duration-300 ease-in-out hover:-translate-y-2 hover:shadow-2xl">
+    <?php if($poster): ?>
+        <img src="<?php echo e($poster); ?>" alt="<?php echo e($t['title']); ?>" class="absolute inset-0 z-0 h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+            onerror="this.onerror=null;this.src='<?php echo e(asset('images/posters/poster1.jpg')); ?>';">
+    <?php else: ?>
+        <div class="absolute inset-0 z-0 h-full w-full bg-arena-ink"></div>
+    <?php endif; ?>
 
-        <div class="absolute inset-0 bg-gradient-to-t from-[#171310] via-[#171310]/35 to-transparent"></div>
+    <div class="absolute inset-0 z-10 bg-gradient-to-t from-[#050B14] via-[#050B14]/90 to-transparent"></div>
 
-        <div class="absolute inset-x-0 top-0 flex items-start justify-between p-4">
-            <span class="rounded-full border border-white/25 bg-white/10 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.16em] text-white/90 backdrop-blur">
-                <?php echo e($pkg); ?>
+    <span class="absolute left-4 top-4 z-20 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-md">Promosi</span>
+    <span class="absolute right-4 top-4 z-20 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-md"><?php echo e($teams); ?></span>
 
-            </span>
-            <span class="font-mono text-[10px] tracking-[0.14em] text-white/45">
-                <?php echo e(str_pad($index + 1, 2, '0', STR_PAD_LEFT)); ?>
+    <div class="absolute bottom-0 left-0 z-20 flex w-full flex-col gap-2 p-4">
+        <h3 class="line-clamp-2 text-lg font-bold leading-snug text-white drop-shadow-md"><?php echo e($t['title']); ?></h3>
 
-            </span>
-        </div>
+        <div class="flex w-full items-end justify-between gap-2 border-t border-white/20 pt-2">
+            <div class="flex min-w-0 flex-col">
+                <p class="text-[10px] uppercase tracking-wider text-gray-400">Pool Prize</p>
+                <p class="money whitespace-nowrap text-sm font-extrabold text-white">
+                    Rp <?php echo e(number_format($t['prize_pool'] ?? 0, 0, ',', '.')); ?>
 
-        <div class="absolute inset-x-0 bottom-0 p-4">
-            <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-white/60">
-                <?php echo e($t['game'] ?? 'Game'); ?> &middot; <?php echo e($t['mode'] ?? 'Online'); ?>
-
-            </p>
-            <h3 class="mt-1.5 font-heading text-[19px] font-semibold leading-snug text-white">
-                <?php echo e($t['title']); ?>
-
-            </h3>
-            <div class="mt-3 flex items-end justify-between">
-                <div>
-                    <p class="font-mono text-[9.5px] uppercase tracking-[0.16em] text-white/50">Pool prize</p>
-                    <p class="money text-[15px] font-medium text-white">
-                        Rp <?php echo e(number_format($t['prize_pool'] ?? 0, 0, ',', '.')); ?>
-
-                    </p>
-                </div>
-                <span class="inline-flex items-center gap-1 rounded-lg bg-white px-3 py-2 text-[11.5px] font-medium text-arena-ink transition-all duration-300 group-hover:bg-arena-terra group-hover:text-white">
-                    Lihat Detail
-                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h10v10M7 17 17 7" />
-                    </svg>
-                </span>
+                </p>
+            </div>
+            <div class="flex min-w-0 flex-col text-right">
+                <p class="text-right text-[10px] uppercase tracking-wider text-gray-400">Harga</p>
+                <p class="money whitespace-nowrap text-right text-sm font-bold text-amber-400"><?php echo e($priceLabel); ?></p>
             </div>
         </div>
+
+        <span class="mt-4 flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/20 bg-white/10 py-2 text-xs font-semibold text-white backdrop-blur-sm transition-all duration-300 hover:bg-white hover:text-black">
+            Lihat Detail
+            <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h10v10M7 17 17 7" />
+            </svg>
+        </span>
     </div>
 </a>
 <?php /**PATH C:\Users\ASUS\Projects\turnamen-esport\project-semester-3-arena-hub\resources\views/components/poster-card.blade.php ENDPATH**/ ?>

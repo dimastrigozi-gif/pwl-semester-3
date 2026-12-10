@@ -29,8 +29,8 @@
     $unreadNotifications = $notifications->filter(fn ($n) => ! $n->read_at)->count();
 ?>
 
-<header class="sticky top-0 z-50 border-b border-arena-line/80 bg-arena-cream/85 backdrop-blur-xl">
-    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 md:px-8">
+<header class="sticky top-0 z-50 border-b border-white/40 bg-[#F7F5F0]/80 shadow-[0_4px_30px_rgba(0,0,0,0.03)] backdrop-blur-md">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-6 md:px-8 lg:px-10">
         <div class="flex items-center gap-8">
             
             <a href="<?php echo e(route('home')); ?>" class="group flex items-center gap-2.5">

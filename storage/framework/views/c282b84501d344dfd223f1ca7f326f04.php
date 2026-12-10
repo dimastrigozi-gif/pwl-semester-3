@@ -39,9 +39,10 @@ unset($__defined_vars, $__key, $__value); ?>
     $pkg = $packages[$t['package'] ?? 'reguler'] ?? 'Reguler';
     $filled = (int) ($t['participants'] ?? 0);
     $slots = (int) ($t['quota'] ?? 8);
+    $link = route('organizer.buat-turnamen', ['paket' => 'premium']);
 ?>
 
-<a href="<?php echo e(route('detail-turnamen', $t['id'])); ?>"
+<a href="<?php echo e($link); ?>"
     class="group flex items-center gap-4 rounded-xl border border-arena-line bg-white p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-arena-ink/15 hover:shadow-[0_22px_44px_-32px_rgba(44,38,34,0.55)]">
     <div class="grid h-14 w-14 shrink-0 place-items-center rounded-lg font-mono text-[12px] font-semibold tracking-wide"
         style="background-color: <?php echo e($game['accent']); ?>14; color: <?php echo e($game['accent']); ?>;">
@@ -52,9 +53,7 @@ unset($__defined_vars, $__key, $__value); ?>
     <div class="min-w-0 flex-1">
         <div class="flex items-center gap-2">
             <h3 class="truncate text-[14.5px] font-medium text-arena-ink"><?php echo e($t['title']); ?></h3>
-            <?php if(($t['package'] ?? 'reguler') !== 'reguler'): ?>
-                <span class="shrink-0 rounded-full bg-arena-sand px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-arena-ink/60"><?php echo e($pkg); ?></span>
-            <?php endif; ?>
+            <span class="shrink-0 rounded bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-700">Premium</span>
         </div>
         <p class="mt-1 truncate font-mono text-[10.5px] uppercase tracking-[0.1em] text-arena-mute">
             <?php echo e($t['mode']); ?> · <?php echo e($filled); ?>/<?php echo e($slots); ?> tim · <?php echo e($t['date_label']); ?>

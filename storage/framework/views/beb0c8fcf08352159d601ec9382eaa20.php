@@ -33,8 +33,8 @@
 <?php endif; ?>
 
     
-    <section id="turnamen" class="scroll-mt-20">
-        <div class="mx-auto max-w-6xl px-5 md:px-8">
+    <section id="turnamen" class="scroll-mt-20 pt-8 pb-6 md:pt-10 md:pb-8">
+        <div class="mx-auto max-w-6xl px-6 md:px-8 lg:px-10">
             <div class="flex items-end justify-between gap-4">
                 <div>
                     <p class="eyebrow">Turnamen Paling Dicari</p>
@@ -43,7 +43,7 @@
                 <span class="hidden font-mono text-[10px] uppercase tracking-[0.16em] text-arena-mute md:block">Geser &rarr;</span>
             </div>
 
-            <div class="no-scrollbar mt-7 flex gap-5 overflow-x-auto pb-3">
+            <div class="mt-7 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
                 <?php $__empty_1 = true; $__currentLoopData = $spotlight; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $t): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                     <?php if (isset($component)) { $__componentOriginal49ae7f4cdab31d85d68d8c0fec9d3918 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal49ae7f4cdab31d85d68d8c0fec9d3918 = $attributes; } ?>
@@ -75,7 +75,7 @@
     </section>
 
     
-    <section class="mx-auto mt-20 max-w-6xl px-5 md:px-8">
+    <section class="mx-auto mt-5 max-w-6xl px-6 md:mt-6 md:px-8 lg:px-10">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <p class="eyebrow">Semua Turnamen</p>
@@ -86,8 +86,8 @@
             </p>
         </div>
 
-        <div class="mt-7 grid gap-3.5 md:grid-cols-2">
-            <?php $__currentLoopData = $turnamen; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $t): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+        <div class="mt-7 grid gap-4 md:grid-cols-2">
+            <?php $__currentLoopData = array_slice($turnamen, 0, 6); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $t): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                 <?php if (isset($component)) { $__componentOriginal04af38ce61168f4ee73c581cf8cd0675 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal04af38ce61168f4ee73c581cf8cd0675 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.grid-card','data' => ['t' => $t]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
