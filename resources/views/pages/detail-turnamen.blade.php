@@ -18,7 +18,7 @@
         $filled = (int) $t['participants'];
         $slots = (int) $t['quota'];
         $full = $filled >= $slots;
-        $open = $t['status'] === 'mencari_peserta' && ! $full;
+        $open = in_array($t['status'], ['mencari_peserta', 'upcoming'], true) && ! $full;
         $pool = (int) $t['prize_pool'];
         $prizeRows = [
             ['label' => 'Juara 1', 'amount' => (int) ($t['prize_1'] ?? round($pool * 0.5))],
@@ -154,52 +154,25 @@
 
                 <div class="mt-8 rounded-xl border border-arena-line bg-white p-6">
                     @if($open)
-                        <a href="{{ route('organizer.buat-turnamen', ['paket' => 'premium']) }}"
-                            class="mb-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-arena-terra px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#AF3A32]">
-                            Daftar Turnamen
+                        <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-arena-mute">Status pendaftaran</p>
+                        <p class="mt-1 text-[15px] font-semibold text-arena-sage">BUKA PENDAFTARAN</p>
+                        <p class="mt-1.5 text-[12.5px] leading-relaxed text-arena-mute">
+                            Biaya {{ $t['price'] > 0 ? 'Rp ' . number_format($t['price'], 0, ',', '.') : 'Gratis' }} per tim masuk ke kantong escrow dan dikembalikan 100% sebagai hadiah.
+                        </p>
+                        <a href="{{ route('pendaftaran', $t['id']) }}"
+                            class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-arena-terra px-6 py-4 text-[15px] font-bold text-white shadow-lg shadow-arena-terra/25 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#AF3A32] hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-arena-terra/50">
+                            Daftar Turnamen Sekarang
                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7 7 7-7 7" />
                             </svg>
                         </a>
-                        @if($user)
-                            <form method="POST" action="{{ route('pendaftaran.store', $t['id']) }}">
-                                @csrf
-                                <input type="hidden" name="game_id" value="{{ $t['game_id'] }}">
-                                <p class="text-[15px] font-medium">Daftarkan tim kamu</p>
-                                <p class="mt-1.5 text-[12.5px] leading-relaxed text-arena-mute">
-                                    Biaya {{ $t['price'] > 0 ? 'Rp ' . number_format($t['price'], 0, ',', '.') : 'Gratis' }} per tim masuk ke kantong escrow dan dikembalikan 100% sebagai hadiah.
-                                </p>
-                                @if($errors->any())
-                                    <p class="mt-2 text-[11.5px] text-arena-terra">{{ $errors->first() }}</p>
-                                @endif
-                                <div class="mt-4 grid gap-3 sm:grid-cols-2">
-                                    <div>
-                                        <label for="team_name" class="text-[12px] font-medium">Nama tim</label>
-                                        <input id="team_name" name="team_name" value="{{ old('team_name') }}" placeholder="Contoh: Garuda Esport" class="mt-1.5 h-10 w-full rounded-lg border border-arena-line bg-arena-cream/40 px-3 text-[13px] outline-none focus:border-arena-ink/30">
-                                    </div>
-                                    <div>
-                                        <label for="captain_name" class="text-[12px] font-medium">Nama kapten</label>
-                                        <input id="captain_name" name="captain_name" value="{{ old('captain_name', $user['name'] ?? '') }}" placeholder="Nama lengkap" class="mt-1.5 h-10 w-full rounded-lg border border-arena-line bg-arena-cream/40 px-3 text-[13px] outline-none focus:border-arena-ink/30">
-                                    </div>
-                                    <div class="sm:col-span-2">
-                                        <label for="whatsapp" class="text-[12px] font-medium">Kontak (WhatsApp / e-wallet)</label>
-                                        <input id="whatsapp" name="whatsapp" value="{{ old('whatsapp') }}" placeholder="08xx atau email" class="mt-1.5 h-10 w-full rounded-lg border border-arena-line bg-arena-cream/40 px-3 text-[13px] outline-none focus:border-arena-ink/30">
-                                    </div>
-                                </div>
-                                <button type="submit" class="mt-4 inline-flex items-center gap-2 rounded-lg bg-arena-terra px-5 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-[#AF3A32]">
-                                    Daftar &amp; Bayar ke Escrow
-                                </button>
-                            </form>
-                        @else
-                            <p class="text-[15px] font-medium">Masuk untuk mendaftarkan tim</p>
-                            <p class="mt-1.5 text-[12.5px] leading-relaxed text-arena-mute">Biaya pendaftaran masuk ke escrow dan dikembalikan 100% sebagai hadiah.</p>
-                            <a href="{{ route('signin') }}" class="mt-4 inline-flex rounded-lg bg-arena-ink px-5 py-2.5 text-[13px] font-medium text-arena-cream">Masuk</a>
-                        @endif
                     @else
                         <div>
-                            <p class="text-[14px] font-medium">{{ $full ? 'Kuota peserta penuh' : 'Pendaftaran belum dibuka' }}</p>
+                            <p class="text-[14px] font-medium">
+                                {{ $t['status'] === 'selesai' ? 'Turnamen Selesai' : ($full ? 'Pendaftaran Ditutup' : 'Pendaftaran Belum Dibuka') }}
+                            </p>
                             <p class="mt-1.5 text-[12.5px] leading-relaxed text-arena-mute">
-                                {{ $full ? 'Penyelenggara akan mengacak bracket dan memulai turnamen.' : 'Turnamen ini masih menunggu verifikasi admin sebelum pendaftaran dibuka.' }}
+                                {{ $t['status'] === 'selesai' ? 'Turnamen ini sudah selesai. Sampai jumpa di turnamen berikutnya.' : ($full ? 'Kuota peserta sudah penuh. Penyelenggara akan mengacak bracket dan memulai turnamen.' : 'Turnamen ini masih menunggu verifikasi admin sebelum pendaftaran dibuka.') }}
                             </p>
                         </div>
                     @endif

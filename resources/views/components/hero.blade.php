@@ -1,4 +1,4 @@
-@props(['stats' => [], 'posters' => []])
+@props(['stats' => [], 'posters' => [], 'tournaments' => []])
 
 @php
     $compact = function ($value) {
@@ -20,24 +20,42 @@
     if (count($heroPosters) < 2) {
         $heroPosters = array_slice(array_merge($heroPosters, $defaults), 0, 2);
     }
-    $premiumCards = [
-        [
-            'title' => 'MLBB Legends Cup — Premium 16 Team',
-            'image' => $heroPosters[0],
-            'teams' => '16 TIM',
-            'pool' => 'Rp 5.000.000',
-            'ticket' => 'Rp 500.000',
-            'url' => route('detail-turnamen', 1),
-        ],
-        [
-            'title' => 'MLBB Legends Cup — Premium 8 Team',
-            'image' => $heroPosters[1],
-            'teams' => '8 TIM',
-            'pool' => 'Rp 3.000.000',
-            'ticket' => 'Rp 750.000',
-            'url' => route('detail-turnamen', 4),
-        ],
-    ];
+    $premiumCards = [];
+    foreach (array_slice(array_values(array_filter($tournaments)), 0, 2) as $index => $t) {
+        $price = (int) ($t['price'] ?? 0);
+        $premiumCards[] = [
+            'title' => $t['title'] ?? 'Turnamen Premium',
+            'image' => $t['banner_image'] ?? ($heroPosters[$index] ?? $defaults[$index % count($defaults)]),
+            'teams' => (int) ($t['quota'] ?? 8) . ' TIM',
+            'pool' => 'Rp ' . number_format((int) ($t['prize_pool'] ?? 0), 0, ',', '.'),
+            'prize_pool' => (int) ($t['prize_pool'] ?? 0),
+            'ticket' => $price > 0 ? 'Rp ' . number_format($price, 0, ',', '.') : 'FREE',
+            'url' => route('detail-turnamen', $t['id']),
+        ];
+    }
+
+    if (count($premiumCards) === 0) {
+        $premiumCards = [
+            [
+                'title' => 'MLBB Legends Cup — Premium 16 Team',
+                'image' => $heroPosters[0],
+                'teams' => '16 TIM',
+                'pool' => 'Rp 5.000.000',
+                'prize_pool' => 5000000,
+                'ticket' => 'Rp 500.000',
+                'url' => route('daftar-turnamen'),
+            ],
+            [
+                'title' => 'MLBB Legends Cup — Premium 8 Team',
+                'image' => $heroPosters[1],
+                'teams' => '8 TIM',
+                'pool' => 'Rp 3.000.000',
+                'prize_pool' => 3000000,
+                'ticket' => 'Rp 750.000',
+                'url' => route('daftar-turnamen'),
+            ],
+        ];
+    }
 @endphp
 
 <section class="relative overflow-hidden">
@@ -110,6 +128,9 @@
                                         <h3 class="line-clamp-2 text-base font-bold leading-snug text-gray-900">{{ $card['title'] }}</h3>
                                         <span class="mt-0.5 inline-flex shrink-0 items-center justify-center rounded-md border border-slate-200/50 bg-slate-100/50 px-3 py-1 align-middle text-xs font-bold text-slate-700 shadow-sm backdrop-blur-sm">{{ $card['teams'] }}</span>
                                     </div>
+                                    @if(($card['prize_pool'] ?? 0) === 5000000)
+                                        <p class="text-red-600 font-bold text-xs">Tinggal 1 Slot Lagi!</p>
+                                    @endif
                                     <div class="mt-1 flex flex-col gap-0.5">
                                         <p class="text-[10px] font-semibold uppercase tracking-widest text-slate-500">Pool Prize</p>
                                         <p class="money whitespace-nowrap text-xl font-black tracking-tight text-slate-900">{{ $card['pool'] }}</p>
