@@ -11,7 +11,9 @@
     $pkg = $packages[$t['package'] ?? 'reguler'] ?? 'Reguler';
     $filled = (int) ($t['participants'] ?? 0);
     $slots = (int) ($t['quota'] ?? 8);
-    $link = $t['url'] ?? route('detail-turnamen', $t['id']);
+    $link = ! empty($t['slug'])
+        ? route('detail-turnamen.premium', ['slug' => $t['slug']])
+        : route('detail-turnamen', $t['id']);
 @endphp
 
 <a href="{{ $link }}"

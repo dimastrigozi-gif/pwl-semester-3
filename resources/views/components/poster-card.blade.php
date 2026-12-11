@@ -5,7 +5,9 @@
     if ($poster && ! \Illuminate\Support\Str::startsWith($poster, ['http://', 'https://', '/'])) {
         $poster = asset($poster);
     }
-    $link = $t['url'] ?? route('detail-turnamen', $t['id']);
+    $link = ! empty($t['slug'])
+        ? route('detail-turnamen.premium', ['slug' => $t['slug']])
+        : route('detail-turnamen', $t['id']);
     $teams = $t['teams'] ?? ((int) ($t['quota'] ?? 8) . ' TIM');
     $price = (int) ($t['price'] ?? 0);
     $priceLabel = $price > 0 ? 'Rp ' . number_format($price, 0, ',', '.') : 'Gratis';

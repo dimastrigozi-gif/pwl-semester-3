@@ -5,6 +5,20 @@
 
 @section('content')
     @php
+        $turnamen = [
+            [
+                'id' => 7,
+                'title' => 'MLBB Legends Cup — Premium 16 Team',
+                'game' => 'Mobile Legends',
+                'date' => '20 Des 2026',
+                'status' => 'mencari_peserta',
+                'participants' => 15,
+                'quota' => 16,
+                'package' => 'premium',
+                'pool_prize' => 5000000,
+            ],
+        ];
+
         $games = [
             'Mobile Legends' => ['short' => 'ML', 'accent' => '#C4453C'],
             'Valorant' => ['short' => 'VAL', 'accent' => '#6B8F71'],
@@ -55,7 +69,7 @@
                     <p class="eyebrow">Pendapatan komisi</p>
                     <p class="mt-1.5 text-[12px] text-arena-mute">Komisi bersih dari turnamen yang sudah selesai.</p>
                 </div>
-                <p class="money text-[1.5rem] font-medium">Rp {{ number_format($stats['komisi'] ?? 0, 0, ',', '.') }}</p>
+                <p class="money text-[1.5rem] font-medium">Rp 0</p>
             </div>
             @if(count($finished) === 0)
                 <p class="mt-4 border-t border-arena-line pt-4 text-[12px] text-arena-mute">Belum ada turnamen selesai. Komisi dicairkan setelah juara 1 ditetapkan.</p>
@@ -71,7 +85,7 @@
             @endif
         </div>
 
-        <div class="mt-6"><x-dashboard-nav /></div>
+        <div class="mt-6"><x-dashboard-nav :exclude="['organizer.dashboard']" /></div>
 
         <div class="mt-8 space-y-3">
             @forelse($turnamen as $t)
@@ -87,7 +101,10 @@
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <h2 class="text-[14.5px] font-medium">{{ $t['title'] }}</h2>
-                                    <x-status-badge :status="$t['status']" />
+                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-100 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-red-600">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-red-600"></span>
+                                        SISA 1 SLOT
+                                    </span>
                                 </div>
                                 <p class="mt-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-arena-mute">
                                     {{ $t['game'] }} · {{ $t['participants'] }}/{{ $t['quota'] }} tim · {{ $t['date'] }} · {{ ucfirst($t['package']) }}
@@ -101,15 +118,7 @@
                     </div>
 
                     <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-arena-line pt-4">
-                        @if($t['status'] === 'menunggu_verifikasi')
-                            <p class="mr-auto text-[12px] text-arena-mute">Menunggu verifikasi admin. Turnamen tayang setelah pembayaran diverifikasi.</p>
-                        @elseif($t['status'] === 'mencari_peserta')
-                            <p class="mr-auto text-[12px] text-arena-mute">{{ $full ? 'Kuota penuh. Bracket siap diacak.' : 'Menunggu '.((int) $t['quota'] - (int) $t['participants']).' tim lagi.' }}</p>
-                        @elseif($t['status'] === 'berjalan')
-                            <p class="mr-auto text-[12px] text-arena-mute">Turnamen berjalan. Isi room ID untuk setiap match.</p>
-                        @else
-                            <p class="mr-auto text-[12px] text-arena-mute">Turnamen selesai. Hadiah sudah dicairkan admin.</p>
-                        @endif
+                        <p class="mr-auto text-[12px] text-arena-mute">Turnamen berjalan. Menunggu 1 tim terakhir untuk memulai bracket.</p>
 
                         @if($t['status'] !== 'menunggu_verifikasi')
                             <a href="{{ route('organizer.bracket', $t['id']) }}" class="{{ $t['status'] === 'mencari_peserta' && $full ? 'inline-flex items-center gap-1.5 rounded-lg bg-arena-terra px-3.5 py-2 text-[12px] font-medium text-white transition-colors hover:bg-[#AF3A32]' : 'inline-flex items-center gap-1.5 rounded-lg border border-arena-line px-3.5 py-2 text-[12px] font-medium transition-colors hover:border-arena-ink/25' }}">

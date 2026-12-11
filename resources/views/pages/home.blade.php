@@ -19,7 +19,7 @@
                 'title' => 'MLBB Legends Cup — Premium 16 Team',
                 'teams' => '16 TIM',
                 'quota' => 16,
-                'participants' => 12,
+                'participants' => 15,
                 'prize_pool' => 5000000,
                 'price' => 500000,
                 'package' => 'premium',
@@ -34,7 +34,6 @@
                 'prize_2' => 1500000,
                 'prize_mvp' => 500000,
                 'organizer_name' => 'ArenaHub',
-                'url' => url('/turnamen/mlbb-16-team'),
             ],
             [
                 'id' => 8,
@@ -57,7 +56,6 @@
                 'prize_2' => 900000,
                 'prize_mvp' => 300000,
                 'organizer_name' => 'ArenaHub',
-                'url' => url('/turnamen/mlbb-8-team'),
             ],
         ];
 
@@ -68,7 +66,7 @@
                 'title' => 'TURNAMEN UKM RPB CUP EFOOTBALL',
                 'teams' => '16 TIM',
                 'quota' => 16,
-                'participants' => 8,
+                'participants' => 15,
                 'prize_pool' => 1500000,
                 'price' => 150000,
                 'package' => 'promosi',
@@ -83,7 +81,6 @@
                 'prize_2' => 450000,
                 'prize_mvp' => 150000,
                 'organizer_name' => 'ArenaHub',
-                'url' => url('/turnamen/ukm-rpb-cup-efootball'),
             ],
             [
                 'id' => 1,
@@ -106,7 +103,6 @@
                 'prize_2' => 330000,
                 'prize_mvp' => 110000,
                 'organizer_name' => 'ArenaHub',
-                'url' => url('/turnamen/mlbb-poliwangi-cup'),
             ],
         ];
 
@@ -132,7 +128,6 @@
                 'prize_2' => 99000,
                 'prize_mvp' => 33000,
                 'organizer_name' => 'ArenaHub',
-                'url' => url('/turnamen/reguler-16-team'),
             ],
             [
                 'id' => 3,
@@ -155,7 +150,6 @@
                 'prize_2' => 75000,
                 'prize_mvp' => 25000,
                 'organizer_name' => 'ArenaHub',
-                'url' => url('/turnamen/reguler-8-team'),
             ],
         ];
 
