@@ -33,10 +33,11 @@ unset($__defined_vars, $__key, $__value); ?>
     if ($poster && ! \Illuminate\Support\Str::startsWith($poster, ['http://', 'https://', '/'])) {
         $poster = asset($poster);
     }
-    $link = route('organizer.buat-turnamen', ['paket' => 'premium']);
-    $teams = \Illuminate\Support\Str::contains($t['title'] ?? '', 'Ace') ? '16 TIM' : '8 TIM';
+    $link = $t['url'] ?? route('detail-turnamen', $t['id']);
+    $teams = $t['teams'] ?? ((int) ($t['quota'] ?? 8) . ' TIM');
     $price = (int) ($t['price'] ?? 0);
     $priceLabel = $price > 0 ? 'Rp ' . number_format($price, 0, ',', '.') : 'Gratis';
+    $badge = ucfirst($t['package'] ?? 'premium');
 ?>
 
 <a href="<?php echo e($link); ?>"
@@ -50,8 +51,11 @@ unset($__defined_vars, $__key, $__value); ?>
 
     <div class="absolute inset-0 z-10 bg-gradient-to-t from-[#050B14] via-[#050B14]/90 to-transparent"></div>
 
-    <span class="absolute left-4 top-4 z-20 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-md">Promosi</span>
+    <span class="absolute left-4 top-4 z-20 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-md"><?php echo e($badge); ?></span>
     <span class="absolute right-4 top-4 z-20 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-md"><?php echo e($teams); ?></span>
+    <?php if((int) ($t['prize_pool'] ?? 0) === 5000000): ?>
+        <span class="absolute right-4 top-12 z-20 bg-[#cc3333] text-white text-[10px] font-bold px-2 py-1 rounded animate-pulse">SISA 1 SLOT</span>
+    <?php endif; ?>
 
     <div class="absolute bottom-0 left-0 z-20 flex w-full flex-col gap-2 p-4">
         <h3 class="line-clamp-2 text-lg font-bold leading-snug text-white drop-shadow-md"><?php echo e($t['title']); ?></h3>

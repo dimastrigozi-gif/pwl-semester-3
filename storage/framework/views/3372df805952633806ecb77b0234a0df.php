@@ -39,7 +39,7 @@ unset($__defined_vars, $__key, $__value); ?>
     $pkg = $packages[$t['package'] ?? 'reguler'] ?? 'Reguler';
     $filled = (int) ($t['participants'] ?? 0);
     $slots = (int) ($t['quota'] ?? 8);
-    $link = route('organizer.buat-turnamen', ['paket' => 'premium']);
+    $link = $t['url'] ?? route('detail-turnamen', $t['id']);
 ?>
 
 <a href="<?php echo e($link); ?>"
@@ -53,14 +53,20 @@ unset($__defined_vars, $__key, $__value); ?>
     <div class="min-w-0 flex-1">
         <div class="flex items-center gap-2">
             <h3 class="truncate text-[14.5px] font-medium text-arena-ink"><?php echo e($t['title']); ?></h3>
-            <span class="shrink-0 rounded bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-700">Premium</span>
+            <span class="shrink-0 rounded bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-700"><?php echo e($pkg); ?></span>
         </div>
         <p class="mt-1 truncate font-mono text-[10.5px] uppercase tracking-[0.1em] text-arena-mute">
             <?php echo e($t['mode']); ?> · <?php echo e($filled); ?>/<?php echo e($slots); ?> tim · <?php echo e($t['date_label']); ?>
 
         </p>
         <div class="mt-2">
-            <?php if (isset($component)) { $__componentOriginal8c81617a70e11bcf247c4db924ab1b62 = $component; } ?>
+            <?php if((int) ($t['prize_pool'] ?? 0) === 5000000): ?>
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-100 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-red-700">
+                    <span class="h-1.5 w-1.5 rounded-full bg-red-600"></span>
+                    SISA 1 SLOT
+                </span>
+            <?php else: ?>
+                <?php if (isset($component)) { $__componentOriginal8c81617a70e11bcf247c4db924ab1b62 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal8c81617a70e11bcf247c4db924ab1b62 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.status-badge','data' => ['status' => $t['status']]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('status-badge'); ?>
@@ -80,6 +86,7 @@ unset($__defined_vars, $__key, $__value); ?>
 <?php $component = $__componentOriginal8c81617a70e11bcf247c4db924ab1b62; ?>
 <?php unset($__componentOriginal8c81617a70e11bcf247c4db924ab1b62); ?>
 <?php endif; ?>
+            <?php endif; ?>
         </div>
     </div>
 

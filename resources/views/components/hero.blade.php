@@ -30,7 +30,7 @@
             'pool' => 'Rp ' . number_format((int) ($t['prize_pool'] ?? 0), 0, ',', '.'),
             'prize_pool' => (int) ($t['prize_pool'] ?? 0),
             'ticket' => $price > 0 ? 'Rp ' . number_format($price, 0, ',', '.') : 'FREE',
-            'url' => route('detail-turnamen', $t['id']),
+            'url' => $t['url'] ?? route('detail-turnamen', $t['id']),
         ];
     }
 
