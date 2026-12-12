@@ -16,212 +16,273 @@
         $filled = (int) $t['participants'];
         $slots = (int) $t['quota'];
         $full = $filled >= $slots;
-        $open = $t['status'] === 'mencari_peserta' && ! $full;
+        $open = in_array($t['status'], ['mencari_peserta', 'upcoming'], true) && ! $full;
         $pool = (int) $t['prize_pool'];
         $prizeRows = [
-            ['label' => 'Juara 1', 'amount' => (int) ($t['prize_1'] ?? round($pool * 0.5))],
-            ['label' => 'Juara 2', 'amount' => (int) ($t['prize_2'] ?? round($pool * 0.3))],
-            ['label' => 'MVP', 'amount' => (int) ($t['prize_mvp'] ?? $pool - round($pool * 0.5) - round($pool * 0.3))],
+            ['label' => 'Juara 1', 'icon' => '🏆', 'amount' => (int) ($t['prize_1'] ?? round($pool * 0.5))],
+            ['label' => 'Juara 2', 'icon' => '🥈', 'amount' => (int) ($t['prize_2'] ?? round($pool * 0.3))],
+            ['label' => 'MVP', 'icon' => '⭐', 'amount' => (int) ($t['prize_mvp'] ?? $pool - round($pool * 0.5) - round($pool * 0.3))],
         ];
         $organizerName = $t['organizer_name'] ?? 'ArenaHub';
+        $statusLabel = $t['status_label'] ?? ([
+            'mencari_peserta' => 'Buka Pendaftaran',
+            'upcoming' => 'Buka Pendaftaran',
+            'berjalan' => 'Live Now',
+            'selesai' => 'Selesai',
+        ][$t['status']] ?? 'Buka Pendaftaran');
+        $statusOpen = in_array($t['status'], ['mencari_peserta', 'upcoming'], true);
+        $isValorant = ($t['game_id'] ?? '') === 'valorant';
+        $accentFrom = $isValorant ? '#FF4655' : '#FFD700';
+        $accentTo = $isValorant ? '#FF007F' : '#FF8C00';
+
+        $isLegends16 = str_contains($t['title'] ?? '', 'Premium 16 Team');
+        $dummyTeams = [
+            ['id' => 1, 'teamName' => 'EVOS Glory', 'captain' => 'Oura', 'gameId' => '12345678'],
+            ['id' => 2, 'teamName' => 'RRQ Hoshi', 'captain' => 'Albert', 'gameId' => '23456789'],
+            ['id' => 3, 'teamName' => 'ONIC Esports', 'captain' => 'Butsss', 'gameId' => '34567890'],
+            ['id' => 4, 'teamName' => 'Bigetron Alpha', 'captain' => 'Kairi', 'gameId' => '45678901'],
+            ['id' => 5, 'teamName' => 'Alter Ego', 'captain' => 'Celiboy', 'gameId' => '56789012'],
+            ['id' => 6, 'teamName' => 'Geek Fam', 'captain' => 'Baloy', 'gameId' => '67890123'],
+            ['id' => 7, 'teamName' => 'Aura Fire', 'captain' => 'High', 'gameId' => '78901234'],
+            ['id' => 8, 'teamName' => 'Rebellion Zion', 'captain' => 'Widy', 'gameId' => '89012345'],
+            ['id' => 9, 'teamName' => 'Dewa United', 'captain' => 'Bottle', 'gameId' => '90123456'],
+            ['id' => 10, 'teamName' => 'Team Liquid ID', 'captain' => 'Jayden', 'gameId' => '01234567'],
+            ['id' => 11, 'teamName' => 'Fnatic ONIC', 'captain' => 'Kiboy', 'gameId' => '11223344'],
+            ['id' => 12, 'teamName' => 'Sanz Esports', 'captain' => 'Vyn', 'gameId' => '22334455'],
+            ['id' => 13, 'teamName' => 'Red Bull Rebellion', 'captain' => 'Rippo', 'gameId' => '33445566'],
+            ['id' => 14, 'teamName' => 'TNC Pro Team', 'captain' => 'Tzy', 'gameId' => '44556677'],
+            ['id' => 15, 'teamName' => 'Aura Esports', 'captain' => 'Ferxiic', 'gameId' => '55667788'],
+        ];
+
+        $teamList = [];
+        if ($isLegends16) {
+            foreach ($dummyTeams as $team) {
+                $teamList[] = ['teamName' => $team['teamName'], 'captain' => $team['captain'], 'gameId' => $team['gameId']];
+            }
+        } else {
+            foreach (($participants ?? []) as $participant) {
+                $teamList[] = [
+                    'teamName' => $participant['team_name'] ?? 'Tim',
+                    'captain' => ($participant['captain_name'] ?? '') ?: '—',
+                    'gameId' => str_pad((string) ($participant['seed'] ?? (count($teamList) + 1)), 2, '0', STR_PAD_LEFT),
+                ];
+            }
+        }
+        if (count($teamList) === 0 && $filled > 0) {
+            foreach (array_slice($dummyTeams, 0, min($filled, count($dummyTeams))) as $team) {
+                $teamList[] = ['teamName' => $team['teamName'], 'captain' => $team['captain'], 'gameId' => $team['gameId']];
+            }
+        }
+        $waitingSlots = max(0, $slots - max($filled, count($teamList)));
     ?>
 
-    <div class="mx-auto max-w-6xl px-5 py-8 md:px-8 md:py-12">
-        <a href="<?php echo e(route('home')); ?>#turnamen" class="inline-flex items-center gap-1.5 text-[12px] text-arena-mute transition-colors hover:text-arena-ink">
-            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m7 7-7-7 7-7" /></svg>
-            Semua turnamen
-        </a>
+    <style>
+        .pool-prize-text {
+            font-weight: 900;
+            background: linear-gradient(90deg, #B8860B, #FF8C00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: #EFE8E0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .progress-fill {
+            position: relative;
+            height: 100%;
+            width: var(--bar-width);
+            background: linear-gradient(90deg, var(--bar-from), var(--bar-to));
+            border-radius: 10px;
+            overflow: hidden;
+            animation: detailGrow 1.5s ease-in-out both;
+        }
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+            transform: translateX(-100%);
+            animation: detailShimmer 2s infinite;
+        }
+        @keyframes detailGrow {
+            from { width: 0; }
+            to { width: var(--bar-width); }
+        }
+        @keyframes detailShimmer {
+            100% { transform: translateX(100%); }
+        }
+        .waiting-text {
+            animation: waitingPulse 1.8s ease-in-out infinite;
+        }
+        @keyframes waitingPulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .progress-fill, .progress-fill::after, .waiting-text { animation: none; }
+        }
+    </style>
 
-        <div class="mt-6 grid gap-8 lg:grid-cols-[340px_1fr]">
-            <div class="lg:sticky lg:top-24 lg:h-fit">
-                <div class="overflow-hidden rounded-xl border border-arena-line bg-white">
-                    <div class="aspect-[3/4] w-full bg-arena-ink">
-                        <img src="<?php echo e($image); ?>" alt="<?php echo e($t['title']); ?>" class="h-full w-full object-cover"
-                            onerror="this.onerror=null;this.src='<?php echo e(asset('images/posters/poster1.jpg')); ?>';">
-                    </div>
-                    <div class="p-5">
-                        <p class="eyebrow">Pool prize</p>
-                        <p class="money mt-1.5 text-[1.6rem] font-medium">Rp <?php echo e(number_format($pool, 0, ',', '.')); ?></p>
-                        <div class="mt-3 flex items-center gap-2 rounded-lg bg-arena-sage/10 px-3 py-2">
-                            <svg class="h-4 w-4 shrink-0 text-arena-sage" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4" /></svg>
-                            <p class="text-[11px] leading-relaxed text-arena-ink/70">Ditahan di escrow sampai juara ditetapkan.</p>
+    <div class="bg-[#F7F5F0]">
+        <div class="mx-auto max-w-6xl px-5 py-8 md:px-8 md:py-10">
+            <a href="<?php echo e(route('home')); ?>#turnamen" class="inline-flex items-center gap-1.5 text-[12px] text-slate-500 transition-colors hover:text-slate-900">
+                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m7 7-7-7 7-7" /></svg>
+                Semua turnamen
+            </a>
+
+            <div class="mt-6 grid gap-8 lg:grid-cols-[340px_1fr]">
+                
+                <div class="lg:sticky lg:top-24 lg:h-fit">
+                    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                        <div class="aspect-[3/4] w-full bg-slate-900">
+                            <img src="<?php echo e($image); ?>" alt="<?php echo e($t['title']); ?>" class="h-full w-full object-cover"
+                                onerror="this.onerror=null;this.src='<?php echo e(asset('images/posters/poster1.jpg')); ?>';">
                         </div>
-                    </div>
-                </div>
-            </div>
-
-            <div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="rounded-full bg-arena-sand px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-arena-ink/60">Paket <?php echo e($pkg); ?></span>
-                    <?php if (isset($component)) { $__componentOriginal8c81617a70e11bcf247c4db924ab1b62 = $component; } ?>
-<?php if (isset($attributes)) { $__attributesOriginal8c81617a70e11bcf247c4db924ab1b62 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.status-badge','data' => ['status' => $t['status']]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
-<?php $component->withName('status-badge'); ?>
-<?php if ($component->shouldRender()): ?>
-<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
-<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
-<?php endif; ?>
-<?php $component->withAttributes(['status' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($t['status'])]); ?>
-<?php echo $__env->renderComponent(); ?>
-<?php endif; ?>
-<?php if (isset($__attributesOriginal8c81617a70e11bcf247c4db924ab1b62)): ?>
-<?php $attributes = $__attributesOriginal8c81617a70e11bcf247c4db924ab1b62; ?>
-<?php unset($__attributesOriginal8c81617a70e11bcf247c4db924ab1b62); ?>
-<?php endif; ?>
-<?php if (isset($__componentOriginal8c81617a70e11bcf247c4db924ab1b62)): ?>
-<?php $component = $__componentOriginal8c81617a70e11bcf247c4db924ab1b62; ?>
-<?php unset($__componentOriginal8c81617a70e11bcf247c4db924ab1b62); ?>
-<?php endif; ?>
-                </div>
-
-                <h1 class="mt-4 text-[2rem] font-semibold leading-tight tracking-[-0.035em] md:text-[2.5rem]"><?php echo e($t['title']); ?></h1>
-                <p class="mt-3 font-mono text-[11px] uppercase tracking-[0.12em] text-arena-mute">
-                    <?php echo e($game['name']); ?> · <?php echo e($t['mode']); ?> · <?php echo e($filled); ?>/<?php echo e($slots); ?> tim · oleh <?php echo e($organizerName); ?>
-
-                </p>
-
-                <div class="mt-6 grid gap-3 sm:grid-cols-2">
-                    <div class="rounded-xl border border-arena-line bg-white px-4 py-3.5">
-                        <div class="flex items-center gap-1.5 text-arena-mute">
-                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z" /></svg>
-                            <span class="font-mono text-[9.5px] uppercase tracking-[0.14em]">Biaya pendaftaran</span>
-                        </div>
-                        <p class="mt-1.5 text-[13px] font-medium"><?php echo e($t['price'] > 0 ? 'Rp ' . number_format($t['price'], 0, ',', '.') : 'Gratis'); ?> / tim</p>
-                    </div>
-                    <div class="rounded-xl border border-arena-line bg-white px-4 py-3.5">
-                        <div class="flex items-center gap-1.5 text-arena-mute">
-                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg>
-                            <span class="font-mono text-[9.5px] uppercase tracking-[0.14em]">Tanggal mulai</span>
-                        </div>
-                        <p class="mt-1.5 text-[13px] font-medium"><?php echo e($t['date_label']); ?></p>
-                    </div>
-                    <div class="rounded-xl border border-arena-line bg-white px-4 py-3.5">
-                        <div class="flex items-center gap-1.5 text-arena-mute">
-                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>
-                            <span class="font-mono text-[9.5px] uppercase tracking-[0.14em]">Kuota tim</span>
-                        </div>
-                        <p class="mt-1.5 text-[13px] font-medium"><?php echo e($filled); ?> dari <?php echo e($slots); ?> tim</p>
-                    </div>
-                    <div class="rounded-xl border border-arena-line bg-white px-4 py-3.5">
-                        <div class="flex items-center gap-1.5 text-arena-mute">
-                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></svg>
-                            <span class="font-mono text-[9.5px] uppercase tracking-[0.14em]">Format</span>
-                        </div>
-                        <p class="mt-1.5 text-[13px] font-medium">Sistem gugur · upper & lower</p>
-                    </div>
-                </div>
-
-                <?php if(! empty($t['description'])): ?>
-                    <div class="mt-7">
-                        <p class="eyebrow">Tentang turnamen</p>
-                        <p class="mt-2.5 text-[13.5px] leading-relaxed text-arena-ink/75"><?php echo e($t['description']); ?></p>
-                    </div>
-                <?php endif; ?>
-
-                <div class="mt-7 rounded-xl border border-arena-line bg-white p-5">
-                    <p class="eyebrow">Pembagian hadiah</p>
-                    <div class="mt-4 space-y-3">
-                        <?php $__currentLoopData = $prizeRows; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $prize): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                            <?php $share = $pool > 0 ? (int) round(($prize['amount'] / $pool) * 100) : 0; ?>
-                            <div>
-                                <div class="flex items-baseline justify-between gap-4">
-                                    <span class="text-[12.5px] text-arena-ink/75"><?php echo e($prize['label']); ?></span>
-                                    <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-arena-mute"><?php echo e($share); ?>%</span>
-                                </div>
-                                <div class="mt-1.5 flex items-center gap-3">
-                                    <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-arena-sand">
-                                        <div class="h-full rounded-full bg-arena-terra" style="width: <?php echo e($share); ?>%"></div>
-                                    </div>
-                                    <span class="money w-24 text-right text-[12px]">Rp <?php echo e(number_format($prize['amount'], 0, ',', '.')); ?></span>
-                                </div>
+                        <div class="p-5">
+                            <p class="text-[10px] uppercase tracking-[0.18em] text-slate-500">Pool prize</p>
+                            <p class="pool-prize-text mt-1.5 text-[2rem] leading-none tracking-tight">Rp <?php echo e(number_format($pool, 0, ',', '.')); ?></p>
+                            <div class="mt-3 flex items-center gap-2 rounded-lg bg-arena-sage/10 px-3 py-2">
+                                <svg class="h-4 w-4 shrink-0 text-arena-sage" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4" /></svg>
+                                <p class="text-[11px] leading-relaxed text-slate-600">Ditahan di escrow sampai juara ditetapkan.</p>
                             </div>
-                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                        </div>
                     </div>
+
+                    <?php if($open): ?>
+                        <a href="<?php echo e(route('pendaftaran', $t['id'])); ?>"
+                            class="mt-3 block w-full rounded-xl bg-gradient-to-r from-[#cc3333] to-[#990000] px-4 py-3.5 text-center font-bold text-white shadow-lg shadow-red-500/30 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                            Daftar Turnamen <span class="ml-2">↗</span>
+                        </a>
+                    <?php else: ?>
+                        <div class="mt-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-center shadow-sm">
+                            <p class="text-[13px] font-semibold text-slate-800"><?php echo e($t['status'] === 'selesai' ? 'Turnamen Selesai' : ($full ? 'Pendaftaran Ditutup' : 'Pendaftaran Belum Dibuka')); ?></p>
+                        </div>
+                    <?php endif; ?>
                 </div>
 
-                <?php if($t['status'] === 'berjalan'): ?>
-                    <div class="mt-5 rounded-xl border border-arena-terra/25 bg-arena-terra/5 p-5">
-                        <p class="eyebrow">Turnamen berjalan</p>
-                        <p class="mt-2 text-[13px] text-arena-ink/80">Room ID dan password dibagikan penyelenggara di halaman bracket.</p>
-                        <a href="<?php echo e(route('organizer.bracket', $t['id'])); ?>" class="mt-3 inline-flex rounded-lg bg-arena-ink px-4 py-2 text-[12px] font-medium text-arena-cream">Buka Bracket</a>
-                    </div>
-                <?php endif; ?>
+                
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="rounded-full bg-arena-sand px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-slate-600">Paket <?php echo e($pkg); ?></span>
+                        <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] <?php echo e($statusOpen ? 'border-arena-sage/30 bg-arena-sage/10 text-[#42664A]' : 'border-slate-200 bg-slate-100 text-slate-500'); ?>">
+                            <span class="h-1.5 w-1.5 rounded-full <?php echo e($statusOpen ? 'bg-arena-sage' : 'bg-slate-400'); ?>"></span>
+                            <?php echo e($statusLabel); ?>
 
-                <div class="mt-7">
-                    <div class="flex items-end justify-between">
-                        <p class="eyebrow">Peserta terdaftar</p>
-                        <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-arena-mute"><?php echo e($filled); ?>/<?php echo e($slots); ?></span>
+                        </span>
                     </div>
-                    <?php if(empty($participants)): ?>
-                        <p class="mt-3 rounded-xl border border-dashed border-arena-line p-5 text-[12.5px] text-arena-mute">Belum ada tim terdaftar. Jadilah yang pertama.</p>
-                    <?php else: ?>
-                        <div class="mt-3 grid gap-2 sm:grid-cols-2">
-                            <?php $__currentLoopData = $participants; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $participant): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                <div class="flex items-center gap-3 rounded-lg border border-arena-line bg-white px-3.5 py-2.5">
-                                    <span class="grid h-7 w-7 place-items-center rounded-md bg-arena-cream font-mono text-[10.5px] text-arena-mute"><?php echo e(str_pad($participant['seed'], 2, '0', STR_PAD_LEFT)); ?></span>
-                                    <div class="min-w-0">
-                                        <p class="truncate text-[12.5px] font-medium"><?php echo e($participant['team_name']); ?></p>
-                                        <p class="truncate text-[10.5px] text-arena-mute">Kapten <?php echo e($participant['captain_name'] ?: '—'); ?></p>
+
+                    <h1 class="mt-4 text-[2rem] font-semibold leading-tight tracking-[-0.035em] text-slate-900 md:text-[2.4rem]"><?php echo e($t['title']); ?></h1>
+                    <p class="mt-3 font-mono text-[11px] uppercase tracking-[0.12em] text-slate-500">
+                        <?php echo e($game['name']); ?> · <?php echo e($t['mode']); ?> · <?php echo e($filled); ?>/<?php echo e($slots); ?> tim · oleh <?php echo e($organizerName); ?>
+
+                    </p>
+
+                    <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                            <p class="font-mono text-[9.5px] uppercase tracking-[0.14em] text-slate-500">Biaya pendaftaran</p>
+                            <p class="mt-1.5 text-[13px] font-medium text-slate-900"><?php echo e($t['price'] > 0 ? 'Rp ' . number_format($t['price'], 0, ',', '.') : 'Gratis'); ?> / tim</p>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                            <p class="font-mono text-[9.5px] uppercase tracking-[0.14em] text-slate-500">Tanggal mulai</p>
+                            <p class="mt-1.5 text-[13px] font-medium text-slate-900"><?php echo e($t['date_label']); ?></p>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                            <p class="font-mono text-[9.5px] uppercase tracking-[0.14em] text-slate-500">Kuota tim</p>
+                            <p class="mt-1.5 text-[13px] font-medium text-slate-900"><?php echo e($filled); ?> dari <?php echo e($slots); ?> tim</p>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                            <p class="font-mono text-[9.5px] uppercase tracking-[0.14em] text-slate-500">Format</p>
+                            <p class="mt-1.5 text-[13px] font-medium text-slate-900">Sistem gugur - <?php echo e($slots); ?> Tim</p>
+                        </div>
+                    </div>
+
+                    <?php if(! empty($t['description'])): ?>
+                        <div class="mt-6">
+                            <p class="text-[10px] uppercase tracking-[0.18em] text-slate-500">Tentang turnamen</p>
+                            <p class="mt-2 text-[13.5px] leading-relaxed text-slate-600"><?php echo e($t['description']); ?></p>
+                        </div>
+                    <?php endif; ?>
+
+                    <div class="mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                        <div class="flex items-end justify-between gap-3">
+                            <div>
+                                <p class="text-[10px] uppercase tracking-[0.18em] text-slate-500">Pembagian hadiah</p>
+                                <h2 class="mt-1 text-[15px] font-semibold text-slate-900">Prize distribution</h2>
+                            </div>
+                            <span class="money text-[12px] text-slate-500">Total Rp <?php echo e(number_format($pool, 0, ',', '.')); ?></span>
+                        </div>
+
+                        <div class="mt-4 space-y-4">
+                            <?php $__currentLoopData = $prizeRows; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $prize): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <?php $share = $pool > 0 ? (int) round(($prize['amount'] / $pool) * 100) : 0; ?>
+                                <div>
+                                    <div class="flex items-center justify-between gap-3">
+                                        <span class="flex items-center gap-2 text-[12.5px] font-medium text-slate-700">
+                                            <span class="text-base leading-none"><?php echo e($prize['icon']); ?></span>
+                                            <?php echo e($prize['label']); ?>
+
+                                        </span>
+                                        <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-slate-500"><?php echo e($share); ?>%</span>
+                                    </div>
+                                    <div class="progress-container">
+                                        <div class="progress-fill"
+                                            style="--bar-width: <?php echo e($share); ?>%; --bar-from: <?php echo e($accentFrom); ?>; --bar-to: <?php echo e($accentTo); ?>;"></div>
+                                    </div>
+                                    <div class="mt-1.5 flex items-center justify-between gap-3">
+                                        <span class="text-[10px] text-slate-400">Dibagikan otomatis oleh sistem</span>
+                                        <span class="money text-[12px] font-medium text-slate-700">Rp <?php echo e(number_format($prize['amount'], 0, ',', '.')); ?></span>
                                     </div>
                                 </div>
                             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                         </div>
-                    <?php endif; ?>
-                </div>
+                    </div>
 
-                <div class="mt-8 rounded-xl border border-arena-line bg-white p-6">
-                    <?php if($open): ?>
-                        <a href="<?php echo e(route('organizer.buat-turnamen', ['paket' => 'premium'])); ?>"
-                            class="mb-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-arena-terra px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#AF3A32]">
-                            Daftar Turnamen
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7 7 7-7 7" />
-                            </svg>
-                        </a>
-                        <?php if($user): ?>
-                            <form method="POST" action="<?php echo e(route('pendaftaran.store', $t['id'])); ?>">
-                                <?php echo csrf_field(); ?>
-                                <input type="hidden" name="game_id" value="<?php echo e($t['game_id']); ?>">
-                                <p class="text-[15px] font-medium">Daftarkan tim kamu</p>
-                                <p class="mt-1.5 text-[12.5px] leading-relaxed text-arena-mute">
-                                    Biaya <?php echo e($t['price'] > 0 ? 'Rp ' . number_format($t['price'], 0, ',', '.') : 'Gratis'); ?> per tim masuk ke kantong escrow dan dikembalikan 100% sebagai hadiah.
-                                </p>
-                                <?php if($errors->any()): ?>
-                                    <p class="mt-2 text-[11.5px] text-arena-terra"><?php echo e($errors->first()); ?></p>
-                                <?php endif; ?>
-                                <div class="mt-4 grid gap-3 sm:grid-cols-2">
-                                    <div>
-                                        <label for="team_name" class="text-[12px] font-medium">Nama tim</label>
-                                        <input id="team_name" name="team_name" value="<?php echo e(old('team_name')); ?>" placeholder="Contoh: Garuda Esport" class="mt-1.5 h-10 w-full rounded-lg border border-arena-line bg-arena-cream/40 px-3 text-[13px] outline-none focus:border-arena-ink/30">
-                                    </div>
-                                    <div>
-                                        <label for="captain_name" class="text-[12px] font-medium">Nama kapten</label>
-                                        <input id="captain_name" name="captain_name" value="<?php echo e(old('captain_name', $user['name'] ?? '')); ?>" placeholder="Nama lengkap" class="mt-1.5 h-10 w-full rounded-lg border border-arena-line bg-arena-cream/40 px-3 text-[13px] outline-none focus:border-arena-ink/30">
-                                    </div>
-                                    <div class="sm:col-span-2">
-                                        <label for="whatsapp" class="text-[12px] font-medium">Kontak (WhatsApp / e-wallet)</label>
-                                        <input id="whatsapp" name="whatsapp" value="<?php echo e(old('whatsapp')); ?>" placeholder="08xx atau email" class="mt-1.5 h-10 w-full rounded-lg border border-arena-line bg-arena-cream/40 px-3 text-[13px] outline-none focus:border-arena-ink/30">
-                                    </div>
-                                </div>
-                                <button type="submit" class="mt-4 inline-flex items-center gap-2 rounded-lg bg-arena-terra px-5 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-[#AF3A32]">
-                                    Daftar &amp; Bayar ke Escrow
-                                </button>
-                            </form>
-                        <?php else: ?>
-                            <p class="text-[15px] font-medium">Masuk untuk mendaftarkan tim</p>
-                            <p class="mt-1.5 text-[12.5px] leading-relaxed text-arena-mute">Biaya pendaftaran masuk ke escrow dan dikembalikan 100% sebagai hadiah.</p>
-                            <a href="<?php echo e(route('signin')); ?>" class="mt-4 inline-flex rounded-lg bg-arena-ink px-5 py-2.5 text-[13px] font-medium text-arena-cream">Masuk</a>
-                        <?php endif; ?>
-                    <?php else: ?>
-                        <div>
-                            <p class="text-[14px] font-medium"><?php echo e($full ? 'Kuota peserta penuh' : 'Pendaftaran belum dibuka'); ?></p>
-                            <p class="mt-1.5 text-[12.5px] leading-relaxed text-arena-mute">
-                                <?php echo e($full ? 'Penyelenggara akan mengacak bracket dan memulai turnamen.' : 'Turnamen ini masih menunggu verifikasi admin sebelum pendaftaran dibuka.'); ?>
-
-                            </p>
+                    <?php if($t['status'] === 'berjalan'): ?>
+                        <div class="mt-5 rounded-xl border border-arena-terra/25 bg-arena-terra/5 p-5">
+                            <p class="text-[10px] uppercase tracking-[0.18em] text-slate-500">Turnamen berjalan</p>
+                            <p class="mt-2 text-[13px] text-slate-600">Room ID dan password dibagikan penyelenggara di halaman bracket.</p>
+                            <a href="<?php echo e(route('organizer.bracket', $t['id'])); ?>" class="mt-3 inline-flex rounded-lg bg-arena-ink px-4 py-2 text-[12px] font-medium text-arena-cream">Buka Bracket</a>
                         </div>
                     <?php endif; ?>
+
+                    <div class="mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                        <div class="flex flex-wrap items-end justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <p class="text-[10px] uppercase tracking-[0.18em] text-slate-500">Peserta terdaftar</p>
+                                <?php if($waitingSlots === 1): ?>
+                                    <span class="animate-pulse rounded-full border border-red-200 bg-red-100 px-3 py-1 text-xs font-bold text-red-600">Tinggal 1 Slot Lagi!</span>
+                                <?php endif; ?>
+                            </div>
+                            <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500"><?php echo e($filled); ?>/<?php echo e($slots); ?></span>
+                        </div>
+
+                        <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <?php $__currentLoopData = $teamList; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $team): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <div class="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                                    <div class="flex items-center min-w-0">
+                                        <div class="w-8 h-8 flex items-center justify-center bg-gray-100 text-gray-500 text-xs font-bold rounded-md mr-3 shrink-0"><?php echo e(str_pad($loop->iteration, 2, '0', STR_PAD_LEFT)); ?></div>
+                                        <div class="flex flex-col min-w-0">
+                                            <p class="font-bold text-slate-800 text-sm truncate"><?php echo e($team['teamName']); ?></p>
+                                            <p class="text-xs text-gray-500 truncate">Kapten: <?php echo e($team['captain']); ?></p>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs font-mono bg-gray-100 text-gray-600 px-2 py-1 rounded shrink-0 ml-3"><?php echo e($team['gameId']); ?></span>
+                                </div>
+                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+
+                            <?php for($i = 0; $i < $waitingSlots; $i++): ?>
+                                <div class="flex items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 min-h-[76px]">
+                                    <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-dashed border-slate-300 text-slate-400">+</span>
+                                    <span class="waiting-text font-mono text-[11px] uppercase tracking-[0.14em] text-slate-400">Waiting for Challenger...</span>
+                                </div>
+                            <?php endfor; ?>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

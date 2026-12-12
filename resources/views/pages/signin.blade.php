@@ -60,6 +60,15 @@
                         <span class="block text-[10.5px] text-arena-mute">user@arenahub.id · peserta &amp; penyelenggara</span>
                     </span>
                 </button>
+
+                <button type="button" data-demo-email="organizer@arenahub.id" data-demo-password="organizer123"
+                    class="flex w-full items-center gap-3 rounded-lg border border-arena-line bg-arena-cream/40 px-3 py-2.5 text-left transition-colors hover:border-arena-ink/25">
+                    <span class="grid h-9 w-9 place-items-center rounded-lg bg-blue-600 text-xs font-bold text-white">OR</span>
+                    <span class="flex-1">
+                        <span class="block text-[12.5px] font-medium">Penyelenggara Turnamen</span>
+                        <span class="block text-[10.5px] text-arena-mute">organizer@arenahub.id · pengelola turnamen</span>
+                    </span>
+                </button>
             </div>
         </div>
     </div>

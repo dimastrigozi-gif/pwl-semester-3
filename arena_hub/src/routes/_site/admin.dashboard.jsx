@@ -1,20 +1,8 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2, Loader2 } from "lucide-react";
-import { toast } from "sonner";
-import StatusBadge from "@/components/arenahub/StatusBadge";
-import DashboardNav from "@/components/arenahub/DashboardNav";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { listTournaments, useAsync, verifyTournament } from "@/lib/arena";
+import { Loader2 } from "lucide-react";
 import { useSession } from "@/lib/session";
-import { GAMES, PACKAGES, STATUS, STATUS_ORDER, formatDate, rupiah } from "@/lib/format";
+import { rupiah } from "@/lib/format";
 
 export const Route = createFileRoute("/_site/admin/dashboard")({
   head: () => ({
@@ -26,20 +14,82 @@ export const Route = createFileRoute("/_site/admin/dashboard")({
   component: AdminDashboard,
 });
 
+const TABS = [
+  "SEMUA",
+  "MENUNGGU VERIFIKASI",
+  "MENCARI PESERTA",
+  "BERJALAN",
+  "DANA SIAP DICAIRKAN",
+  "SELESAI",
+];
+
+const dummyTournaments = [
+  {
+    id: 1,
+    title: "MLBB Legends Cup",
+    organizer: "ArenaHub",
+    package: "PREMIUM",
+    slots: "15/16",
+    poolPrize: "Rp 5.000.000",
+    status: "BERJALAN",
+    currentRound: "Round 2 (Semifinal)",
+  },
+  {
+    id: 2,
+    title: "TURNAMEN UKM RPB CUP",
+    organizer: "UKM Poliwangi",
+    package: "PROMOSI",
+    slots: "15/16",
+    poolPrize: "Rp 1.500.000",
+    status: "MENCARI PESERTA",
+  },
+  {
+    id: 3,
+    title: "MLBB Legends Cup",
+    organizer: "ArenaHub",
+    package: "PREMIUM",
+    slots: "6/8",
+    poolPrize: "Rp 3.000.000",
+    status: "MENCARI PESERTA",
+  },
+  {
+    id: 4,
+    title: "TURNAMEN MLBB POLIWANGI",
+    organizer: "Hima TI",
+    package: "PROMOSI",
+    slots: "4/8",
+    poolPrize: "Rp 1.100.000",
+    status: "MENCARI PESERTA",
+  },
+  {
+    id: 5,
+    title: "Turnamen Reguler 16 Tim",
+    organizer: "ArenaHub",
+    package: "REGULER",
+    slots: "16/16",
+    poolPrize: "Rp 330.000",
+    status: "SELESAI",
+    currentRound: "Selesai",
+  },
+  {
+    id: 6,
+    title: "Turnamen Reguler 8 Tim",
+    organizer: "ArenaHub",
+    package: "REGULER",
+    slots: "5/8",
+    poolPrize: "Rp 250.000",
+    status: "MENCARI PESERTA",
+  },
+];
+
 function AdminDashboard() {
   const { session, isReady, signInDemo } = useSession();
-  const { data, loading, reload } = useAsync(
-    () => (session?.role === "admin" ? listTournaments({}) : Promise.resolve([])),
-    [session?.id, session?.role],
-  );
-  const [filter, setFilter] = useState("semua");
-  const [selected, setSelected] = useState(null);
-  const [verifying, setVerifying] = useState(false);
+  const [activeTab, setActiveTab] = useState("SEMUA");
 
   if (!isReady) {
     return (
-      <div className="grid min-h-[50vh] place-items-center">
-        <Loader2 className="h-5 w-5 animate-spin text-arena-mute" />
+      <div className="grid min-h-[50vh] place-items-center bg-[#F7F5F0]">
+        <Loader2 className="h-5 w-5 animate-spin text-slate-500" />
       </div>
     );
   }
@@ -51,20 +101,20 @@ function AdminDashboard() {
         <h1 className="mt-3 text-[1.8rem] font-semibold tracking-[-0.03em]">
           Halaman ini hanya untuk admin
         </h1>
-        <p className="mt-3 text-[13.5px] leading-relaxed text-arena-mute">
+        <p className="mt-3 text-[13.5px] leading-relaxed text-slate-500">
           Masuk sebagai Super Admin untuk memverifikasi pembayaran dan mengawasi kantong escrow.
         </p>
         <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
           <button
             type="button"
             onClick={() => signInDemo("admin")}
-            className="rounded-lg bg-arena-ink px-5 py-3 text-[13.5px] font-medium text-arena-cream"
+            className="rounded-lg bg-slate-900 px-5 py-3 text-[13.5px] font-medium text-white"
           >
             Masuk sebagai Super Admin (demo)
           </button>
           <Link
             to="/login"
-            className="rounded-lg border border-arena-ink/15 bg-white px-5 py-3 text-[13.5px] font-medium transition-colors hover:border-arena-ink/30"
+            className="rounded-lg border border-slate-200 bg-white px-5 py-3 text-[13.5px] font-medium transition-colors hover:border-slate-300"
           >
             Masuk ke akun
           </Link>
@@ -73,171 +123,163 @@ function AdminDashboard() {
     );
   }
 
-  const tournaments = data || [];
-  const pending = tournaments.filter((t) => t.status === "menunggu_verifikasi");
-  const teams = tournaments.reduce((sum, t) => sum + Number(t.participants_count || 0), 0);
-  const escrow = tournaments.reduce(
-    (sum, t) => sum + Number(t.entry_fee || 0) * Number(t.slots || 0),
+  const totalTournaments = dummyTournaments.length;
+  const totalTeams = dummyTournaments.reduce(
+    (sum, t) => sum + Number(t.slots.split("/")[0]),
     0,
   );
-  const filtered =
-    filter === "semua" ? tournaments : tournaments.filter((t) => t.status === filter);
+  const totalEscrow = dummyTournaments.reduce(
+    (sum, t) => sum + Number(t.poolPrize.replace(/\D/g, "")),
+    0,
+  );
+  const adminRevenue = 115000;
+  const packageRevenue = 2550000;
+  const pendingCount = dummyTournaments.filter(
+    (t) => t.status === "MENUNGGU VERIFIKASI",
+  ).length;
 
-  async function confirmVerify() {
-    if (!selected) return;
-    setVerifying(true);
-    try {
-      await verifyTournament(selected);
-      toast.success(`${selected.title} terbit dan sedang mencari peserta`);
-      setSelected(null);
-      reload();
-    } catch {
-      toast.error("Gagal memverifikasi turnamen");
-    } finally {
-      setVerifying(false);
-    }
-  }
+  const filteredTournaments =
+    activeTab === "SEMUA"
+      ? dummyTournaments
+      : dummyTournaments.filter((t) => t.status === activeTab);
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-10 md:px-8 md:py-14">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow">Dashboard Admin</p>
-          <h1 className="mt-2 text-[1.9rem] font-semibold tracking-[-0.03em] md:text-[2.2rem]">
-            Verifikasi & escrow
-          </h1>
-          <p className="mt-2 text-[13px] text-arena-mute">
-            {pending.length} menunggu verifikasi · {tournaments.length} turnamen terdaftar
-          </p>
+    <div className="min-h-screen bg-[#F7F5F0] py-10 md:py-14">
+      <div className="mx-auto max-w-6xl px-5 md:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="eyebrow">Dashboard Admin</p>
+            <h1 className="mt-2 text-[1.9rem] font-semibold tracking-[-0.03em] text-slate-900 md:text-[2.2rem]">
+              Verifikasi &amp; escrow
+            </h1>
+            <p className="mt-2 text-[13px] text-slate-500">
+              {pendingCount} menunggu verifikasi · {totalTournaments} turnamen terdaftar
+            </p>
+          </div>
+          <Link
+            to="/admin/activities"
+            className="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition-colors flex items-center gap-2"
+          >
+            Lihat Log Aktivitas
+          </Link>
+        </div>
+
+        <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-4 flex flex-col gap-4">
+            <Metric label="Total Turnamen" value={`${totalTournaments}`} />
+            <Metric label="Total Tim" value={`${totalTeams}`} />
+            <Metric label="Total Escrow" value={rupiah(totalEscrow)} accent />
+            <Metric label="Pendapatan Admin Peserta" value={rupiah(adminRevenue)} />
+            <Metric label="Pendapatan Paket EO" value={rupiah(packageRevenue)} />
+          </div>
+
+          <div className="lg:col-span-8 flex flex-col gap-6">
+            <div className="flex flex-wrap items-center gap-1 bg-slate-100/50 p-1.5 rounded-xl border border-slate-200/60 mb-6">
+              {TABS.map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setActiveTab(tab)}
+                  className={
+                    activeTab === tab
+                      ? "px-4 py-2 rounded-lg bg-white text-slate-900 text-sm font-semibold shadow-sm transition-all"
+                      : "px-4 py-2 rounded-lg text-slate-500 text-sm font-medium hover:text-slate-900 hover:bg-slate-200/50 transition-all"
+                  }
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-3">
+              {filteredTournaments.map((t) => {
+                const [filled, total] = t.slots.split("/").map(Number);
+                const progress = total > 0 ? (filled / total) * 100 : 0;
+
+                return (
+                  <div
+                    key={t.id}
+                    className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <h2 className="text-lg font-bold text-slate-900">{t.title}</h2>
+                        <p className="mt-1 text-sm text-slate-500">{t.organizer}</p>
+                      </div>
+                      <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-600">
+                        {t.package}
+                      </span>
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap gap-6">
+                      <div>
+                        <p className="text-xs uppercase tracking-wide text-slate-500">Slot</p>
+                        <p className="mt-1 font-semibold text-slate-900">{t.slots} tim</p>
+                      </div>
+                      <div>
+                        <p className="text-xs uppercase tracking-wide text-slate-500">Pool prize</p>
+                        <p className="mt-1 font-semibold text-slate-900">{t.poolPrize}</p>
+                      </div>
+                    </div>
+
+                    {t.status === "BERJALAN" && (
+                      <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-200 pt-4">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-100 px-3 py-1 text-xs font-bold text-red-600 animate-pulse">
+                          <span className="h-1.5 w-1.5 rounded-full bg-red-600" />
+                          LIVE NOW
+                        </span>
+                        <p className="text-sm text-slate-600">
+                          Sedang berjalan di: {t.currentRound}
+                        </p>
+                      </div>
+                    )}
+
+                    {t.status === "MENCARI PESERTA" && (
+                      <div className="mt-4 border-t border-slate-200 pt-4">
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="text-sm font-semibold text-slate-700">
+                            Kuota peserta
+                          </span>
+                          <span className="font-mono text-sm font-bold text-slate-900">
+                            {t.slots}
+                          </span>
+                        </div>
+                        <div className="mt-2 h-2.5 w-full rounded-full bg-slate-200">
+                          <div
+                            className="h-2.5 rounded-full bg-[#cc3333] transition-all"
+                            style={{ width: `${progress}%` }}
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {t.status === "SELESAI" && (
+                      <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-200 pt-4">
+                        <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
+                          SELESAI
+                        </span>
+                        <p className="text-sm text-slate-500">Turnamen telah selesai.</p>
+                      </div>
+                    )}
+
+                    <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-4">
+                      <Link
+                        to="/tournament/$id"
+                        params={{ id: t.id }}
+                        className="rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700"
+                      >
+                        {t.status === "MENCARI PESERTA"
+                          ? "Lihat Detail"
+                          : "Lihat Detail Turnamen"}
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
-
-      <div className="mt-8">
-        <DashboardNav />
-      </div>
-
-      <div className="mt-6 grid gap-3.5 sm:grid-cols-3">
-        <Metric label="Total turnamen dikelola" value={`${tournaments.length} turnamen`} />
-        <Metric label="Total tim pendaftar" value={`${teams} tim`} />
-        <Metric label="Total dana escrow disimpan" value={rupiah(escrow)} accent />
-      </div>
-
-      <div className="mt-8 flex flex-wrap gap-2">
-        {[{ key: "semua", label: "Semua" }, ...STATUS_ORDER.map((key) => ({ key, label: STATUS[key].label }))].map(
-          (item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => setFilter(item.key)}
-              className={
-                filter === item.key
-                  ? "rounded-full bg-arena-ink px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-arena-cream"
-                  : "rounded-full border border-arena-line bg-white px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-arena-ink/60 transition-colors hover:border-arena-ink/25"
-              }
-            >
-              {item.label}
-            </button>
-          ),
-        )}
-      </div>
-
-      <div className="mt-5 space-y-3">
-        {loading && (
-          <div className="grid place-items-center rounded-xl border border-arena-line bg-white py-16">
-            <Loader2 className="h-5 w-5 animate-spin text-arena-mute" />
-          </div>
-        )}
-
-        {!loading && filtered.length === 0 && (
-          <div className="rounded-xl border border-dashed border-arena-line bg-white/60 p-10 text-center text-[13px] text-arena-mute">
-            Tidak ada turnamen pada filter ini.
-          </div>
-        )}
-
-        {filtered.map((t) => {
-          const game = GAMES[t.game] || GAMES.ML;
-          return (
-            <div key={t.id} className="rounded-xl border border-arena-line bg-white p-5">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="flex min-w-0 items-start gap-3.5">
-                  <div
-                    className="grid h-12 w-12 shrink-0 place-items-center rounded-lg font-mono text-[11px] font-semibold"
-                    style={{ backgroundColor: game.accent + "14", color: game.accent }}
-                  >
-                    {game.short}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-[14.5px] font-medium">{t.title}</h2>
-                      <StatusBadge status={t.status} />
-                    </div>
-                    <p className="mt-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-arena-mute">
-                      {t.organizer_name} · {PACKAGES[t.package]?.label} · {t.mode} ·{" "}
-                      {t.participants_count || 0}/{t.slots} tim · {formatDate(t.start_date)}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4">
-                  <div className="text-right">
-                    <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-arena-mute">
-                      Biaya platform
-                    </p>
-                    <p className="money text-[13px] font-medium">{rupiah(t.platform_fee)}</p>
-                  </div>
-                  {t.status === "menunggu_verifikasi" ? (
-                    <button
-                      type="button"
-                      onClick={() => setSelected(t)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-arena-terra px-3.5 py-2 text-[12px] font-medium text-white transition-colors hover:bg-[#AF3A32]"
-                    >
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      Verifikasi & Terbitkan
-                    </button>
-                  ) : (
-                    <Link
-                      to="/tournament/$id"
-                      params={{ id: t.id }}
-                      className="inline-flex rounded-lg border border-arena-line px-3.5 py-2 text-[12px] font-medium transition-colors hover:border-arena-ink/25"
-                    >
-                      Lihat
-                    </Link>
-                  )}
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <Dialog open={Boolean(selected)} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Verifikasi turnamen?</DialogTitle>
-            <DialogDescription>
-              {selected?.title} akan langsung tayang dengan status “Mencari Peserta”, dan biaya
-              platform {rupiah(selected?.platform_fee)} tercatat lunas.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="gap-2">
-            <button
-              type="button"
-              onClick={() => setSelected(null)}
-              className="rounded-lg border border-arena-line px-4 py-2.5 text-[12.5px] font-medium transition-colors hover:border-arena-ink/25"
-            >
-              Batal
-            </button>
-            <button
-              type="button"
-              onClick={confirmVerify}
-              disabled={verifying}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-arena-terra px-4 py-2.5 text-[12.5px] font-medium text-white transition-colors hover:bg-[#AF3A32] disabled:opacity-60"
-            >
-              {verifying && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              Ya, Verifikasi
-            </button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
@@ -245,14 +287,12 @@ function AdminDashboard() {
 function Metric({ label, value, accent }) {
   return (
     <div
-      className={
-        accent
-          ? "rounded-xl border border-arena-sage/30 bg-arena-sage/8 p-5"
-          : "rounded-xl border border-arena-line bg-white p-5"
-      }
+      className={`rounded-2xl border bg-white p-5 shadow-sm ${
+        accent ? "border-red-200" : "border-slate-200"
+      }`}
     >
-      <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-arena-mute">{label}</p>
-      <p className="money mt-2 text-[1.35rem] font-medium">{value}</p>
+      <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{label}</p>
+      <p className="mt-2 text-xl font-bold text-slate-900">{value}</p>
     </div>
   );
 }

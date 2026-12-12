@@ -39,7 +39,10 @@ unset($__defined_vars, $__key, $__value); ?>
     $pkg = $packages[$t['package'] ?? 'reguler'] ?? 'Reguler';
     $filled = (int) ($t['participants'] ?? 0);
     $slots = (int) ($t['quota'] ?? 8);
-    $link = $t['url'] ?? route('detail-turnamen', $t['id']);
+    $remaining = max(0, $slots - $filled);
+    $link = ! empty($t['slug'])
+        ? route('detail-turnamen.premium', ['slug' => $t['slug']])
+        : route('detail-turnamen', $t['id']);
 ?>
 
 <a href="<?php echo e($link); ?>"
@@ -60,8 +63,8 @@ unset($__defined_vars, $__key, $__value); ?>
 
         </p>
         <div class="mt-2">
-            <?php if((int) ($t['prize_pool'] ?? 0) === 5000000): ?>
-                <span class="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-100 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-red-700">
+            <?php if($remaining === 1): ?>
+                <span class="inline-flex items-center gap-1.5 bg-red-100 text-red-600 border border-red-200 px-2.5 py-1 rounded text-[10px] font-bold animate-pulse">
                     <span class="h-1.5 w-1.5 rounded-full bg-red-600"></span>
                     SISA 1 SLOT
                 </span>

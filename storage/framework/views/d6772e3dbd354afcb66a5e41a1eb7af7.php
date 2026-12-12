@@ -3,6 +3,32 @@
 
 <?php $__env->startSection('content'); ?>
     <?php
+        $turnamen = [
+            [
+                'id' => 7,
+                'title' => 'MLBB Legends Cup — Premium 16 Team',
+                'game' => 'Mobile Legends',
+                'date' => '20 Des 2026',
+                'status' => 'mencari_peserta',
+                'participants' => 15,
+                'quota' => 16,
+                'package' => 'premium',
+                'pool_prize' => 5000000,
+            ],
+            [
+                'id' => 3,
+                'slug' => 'ukm-rpb-cup-efootball',
+                'title' => 'TURNAMEN UKM RPB CUP EFOOTBALL',
+                'game' => 'eFootball',
+                'date' => '27 Des 2026',
+                'status' => 'mencari_peserta',
+                'participants' => 15,
+                'quota' => 16,
+                'package' => 'promosi',
+                'pool_prize' => 1500000,
+            ],
+        ];
+
         $games = [
             'Mobile Legends' => ['short' => 'ML', 'accent' => '#C4453C'],
             'Valorant' => ['short' => 'VAL', 'accent' => '#6B8F71'],
@@ -53,7 +79,7 @@
                     <p class="eyebrow">Pendapatan komisi</p>
                     <p class="mt-1.5 text-[12px] text-arena-mute">Komisi bersih dari turnamen yang sudah selesai.</p>
                 </div>
-                <p class="money text-[1.5rem] font-medium">Rp <?php echo e(number_format($stats['komisi'] ?? 0, 0, ',', '.')); ?></p>
+                <p class="money text-[1.5rem] font-medium">Rp 0</p>
             </div>
             <?php if(count($finished) === 0): ?>
                 <p class="mt-4 border-t border-arena-line pt-4 text-[12px] text-arena-mute">Belum ada turnamen selesai. Komisi dicairkan setelah juara 1 ditetapkan.</p>
@@ -71,14 +97,14 @@
 
         <div class="mt-6"><?php if (isset($component)) { $__componentOriginal1b66ba7a163b2f262955dedcd40747e2 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginal1b66ba7a163b2f262955dedcd40747e2 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.dashboard-nav','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.dashboard-nav','data' => ['exclude' => ['organizer.dashboard']]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
 <?php $component->withName('dashboard-nav'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
 <?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
 <?php endif; ?>
-<?php $component->withAttributes([]); ?>
+<?php $component->withAttributes(['exclude' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(['organizer.dashboard'])]); ?>
 <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
 <?php if (isset($__attributesOriginal1b66ba7a163b2f262955dedcd40747e2)): ?>
@@ -95,6 +121,10 @@
                 <?php
                     $game = $games[$t['game']] ?? ['short' => 'AH', 'accent' => '#7A7068'];
                     $full = (int) $t['participants'] >= (int) $t['quota'];
+                    $remaining = max(0, (int) $t['quota'] - (int) $t['participants']);
+                    $detailUrl = ! empty($t['slug'])
+                        ? route('detail-turnamen.premium', ['slug' => $t['slug']])
+                        : route('detail-turnamen', $t['id']);
                 ?>
                 <div class="rounded-xl border border-arena-line bg-white p-5 transition-colors hover:border-arena-ink/15">
                     <div class="flex flex-wrap items-start justify-between gap-4">
@@ -104,29 +134,16 @@
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <h2 class="text-[14.5px] font-medium"><?php echo e($t['title']); ?></h2>
-                                    <?php if (isset($component)) { $__componentOriginal8c81617a70e11bcf247c4db924ab1b62 = $component; } ?>
-<?php if (isset($attributes)) { $__attributesOriginal8c81617a70e11bcf247c4db924ab1b62 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.status-badge','data' => ['status' => $t['status']]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
-<?php $component->withName('status-badge'); ?>
-<?php if ($component->shouldRender()): ?>
-<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
-<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
-<?php endif; ?>
-<?php $component->withAttributes(['status' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute($t['status'])]); ?>
-<?php echo $__env->renderComponent(); ?>
-<?php endif; ?>
-<?php if (isset($__attributesOriginal8c81617a70e11bcf247c4db924ab1b62)): ?>
-<?php $attributes = $__attributesOriginal8c81617a70e11bcf247c4db924ab1b62; ?>
-<?php unset($__attributesOriginal8c81617a70e11bcf247c4db924ab1b62); ?>
-<?php endif; ?>
-<?php if (isset($__componentOriginal8c81617a70e11bcf247c4db924ab1b62)): ?>
-<?php $component = $__componentOriginal8c81617a70e11bcf247c4db924ab1b62; ?>
-<?php unset($__componentOriginal8c81617a70e11bcf247c4db924ab1b62); ?>
-<?php endif; ?>
+                                    <span class="inline-flex items-center rounded bg-arena-sand px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-arena-ink/60"><?php echo e(ucfirst($t['package'])); ?></span>
+                                    <?php if($remaining === 1): ?>
+                                        <span class="inline-flex items-center gap-1.5 bg-red-100 text-red-600 border border-red-200 px-2.5 py-1 rounded text-[10px] font-bold animate-pulse">
+                                            <span class="h-1.5 w-1.5 rounded-full bg-red-600"></span>
+                                            SISA 1 SLOT
+                                        </span>
+                                    <?php endif; ?>
                                 </div>
                                 <p class="mt-1 font-mono text-[10.5px] uppercase tracking-[0.1em] text-arena-mute">
-                                    <?php echo e($t['game']); ?> · <?php echo e($t['participants']); ?>/<?php echo e($t['quota']); ?> tim · <?php echo e($t['date']); ?> · <?php echo e(ucfirst($t['package'])); ?>
+                                    <?php echo e($t['game']); ?> · <?php echo e($t['participants']); ?>/<?php echo e($t['quota']); ?> tim · <?php echo e($t['date']); ?>
 
                                 </p>
                             </div>
@@ -138,15 +155,10 @@
                     </div>
 
                     <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-arena-line pt-4">
-                        <?php if($t['status'] === 'menunggu_verifikasi'): ?>
-                            <p class="mr-auto text-[12px] text-arena-mute">Menunggu verifikasi admin. Turnamen tayang setelah pembayaran diverifikasi.</p>
-                        <?php elseif($t['status'] === 'mencari_peserta'): ?>
-                            <p class="mr-auto text-[12px] text-arena-mute"><?php echo e($full ? 'Kuota penuh. Bracket siap diacak.' : 'Menunggu '.((int) $t['quota'] - (int) $t['participants']).' tim lagi.'); ?></p>
-                        <?php elseif($t['status'] === 'berjalan'): ?>
-                            <p class="mr-auto text-[12px] text-arena-mute">Turnamen berjalan. Isi room ID untuk setiap match.</p>
-                        <?php else: ?>
-                            <p class="mr-auto text-[12px] text-arena-mute">Turnamen selesai. Hadiah sudah dicairkan admin.</p>
-                        <?php endif; ?>
+                        <p class="mr-auto text-[12px] text-arena-mute">
+                            <?php echo e($remaining === 1 ? 'Mencari peserta. Menunggu 1 tim terakhir untuk memulai bracket.' : ($remaining > 0 ? "Mencari peserta. Menunggu {$remaining} tim lagi." : 'Kuota penuh. Bracket siap diacak.')); ?>
+
+                        </p>
 
                         <?php if($t['status'] !== 'menunggu_verifikasi'): ?>
                             <a href="<?php echo e(route('organizer.bracket', $t['id'])); ?>" class="<?php echo e($t['status'] === 'mencari_peserta' && $full ? 'inline-flex items-center gap-1.5 rounded-lg bg-arena-terra px-3.5 py-2 text-[12px] font-medium text-white transition-colors hover:bg-[#AF3A32]' : 'inline-flex items-center gap-1.5 rounded-lg border border-arena-line px-3.5 py-2 text-[12px] font-medium transition-colors hover:border-arena-ink/25'); ?>">
@@ -155,7 +167,7 @@
                             </a>
                         <?php endif; ?>
 
-                        <a href="<?php echo e(route('detail-turnamen', $t['id'])); ?>" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[12px] font-medium text-arena-ink/70 transition-colors hover:bg-arena-cream hover:text-arena-ink">
+                        <a href="<?php echo e($detailUrl); ?>" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[12px] font-medium text-arena-ink/70 transition-colors hover:bg-arena-cream hover:text-arena-ink">
                             Lihat Detail
                             <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h10v10M7 17 17 7" /></svg>
                         </a>

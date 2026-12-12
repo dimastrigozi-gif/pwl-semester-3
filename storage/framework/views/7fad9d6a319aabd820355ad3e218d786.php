@@ -24,9 +24,8 @@
         default => 'Peserta',
     };
 
-    $userId = $user['id'] ?? null;
-    $notifications = $userId ? \App\Models\AppNotification::where('user_id', $userId)->latest()->limit(20)->get() : collect();
-    $unreadNotifications = $notifications->filter(fn ($n) => ! $n->read_at)->count();
+    $notifications = [];
+    $unreadNotifications = 0;
 ?>
 
 <header class="sticky top-0 z-50 border-b border-white/40 bg-[#F7F5F0]/80 shadow-[0_4px_30px_rgba(0,0,0,0.03)] backdrop-blur-md">
@@ -84,7 +83,7 @@
                                 </span>
                             </div>
                         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
-                            <p class="px-4 py-6 text-center text-[12px] text-arena-mute">Belum ada notifikasi untuk peran ini.</p>
+                            <p class="px-4 py-6 text-center text-[12px] text-arena-mute">Belum ada notifikasi baru.</p>
                         <?php endif; ?>
                     </div>
                 </div>
