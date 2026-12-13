@@ -509,9 +509,14 @@ class PageController extends Controller
             ])
             ->all();
 
+        $isRegistered = auth()->check()
+            ? Registration::where('tournament_id', (int) $id)->where('user_id', auth()->id())->exists()
+            : false;
+
         return view('pages.detail-turnamen', [
             't' => $t,
             'participants' => $participants,
+            'isRegistered' => $isRegistered,
         ]);
     }
 
@@ -552,59 +557,30 @@ class PageController extends Controller
 
     public function simpanPendaftaran(Request $request, $id)
     {
-        $tournament = Tournament::where('status', 'mencari_peserta')->find($id);
-
-        if (! $tournament) {
-            return back()->with('error', 'Turnamen belum dibuka untuk pendaftaran.');
-        }
+        $tournament = Tournament::findOrFail($id);
 
         $data = $request->validate([
             'team_name' => 'required|string|max:255',
             'captain_name' => 'required|string|max:255',
             'game_id' => 'required|string|max:255',
-            'whatsapp' => 'required|string|max:30',
+            'payment_type' => 'required|string|in:qris,bank',
+            'account_detail' => 'required|string|max:255',
         ]);
 
-        if ($tournament->paidRegistrations()->count() >= $tournament->quota) {
-            return back()->with('error', 'Kuota turnamen sudah penuh.');
-        }
+        Registration::create([
+            'tournament_id' => $tournament->id,
+            'user_id' => $request->user()->id,
+            'team_name' => $data['team_name'],
+            'captain_name' => $data['captain_name'],
+            'game_id' => $data['game_id'],
+            'whatsapp' => $request->input('whatsapp', '-'),
+            'payment_type' => $data['payment_type'],
+            'account_detail' => $data['account_detail'],
+            'amount' => $tournament->price,
+            'status' => 'pending',
+        ]);
 
-        $registration = DB::transaction(function () use ($request, $tournament, $data) {
-            $team = Team::create([
-                'tournament_id' => $tournament->id,
-                'name' => $data['team_name'],
-                'captain_name' => $data['captain_name'],
-                'captain_game_id' => $data['game_id'],
-                'status' => 'active',
-            ]);
-
-            $registration = Registration::create([
-                'tournament_id' => $tournament->id,
-                'user_id' => $request->user()->id,
-                'team_id' => $team->id,
-                'team_name' => $data['team_name'],
-                'captain_name' => $data['captain_name'],
-                'game_id' => $data['game_id'],
-                'whatsapp' => $data['whatsapp'],
-                'amount' => $tournament->price,
-                'status' => 'pending',
-            ]);
-
-            AppNotification::create([
-                'user_id' => $request->user()->id,
-                'title' => 'Pendaftaran diterima',
-                'message' => 'Tim '.$team->name.' berhasil didaftarkan ke '.$tournament->title.'. Selesaikan pembayaran untuk mengunci slot.',
-                'audience' => 'peserta',
-                'recipient_email' => $request->user()->email,
-                'tournament_id' => $tournament->id,
-            ]);
-
-            return $registration;
-        });
-
-        return redirect()
-            ->route('pembayaran', ['id' => $tournament->id, 'reg' => $registration->id])
-            ->with('success', 'Pendaftaran dibuat. Silakan selesaikan pembayaran.');
+        return redirect()->route('detail-turnamen', $tournament->id)->with('success', 'Pendaftaran Berhasil! Pembayaran Anda telah dikonfirmasi. Silakan pantau halaman ini untuk menunggu bracket pertandingan dibuka.');
     }
 
     public function prosesPembayaran(Request $request, $id)

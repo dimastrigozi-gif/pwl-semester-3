@@ -14,6 +14,8 @@ class Registration extends Model
         'captain_name',
         'game_id',
         'whatsapp',
+        'payment_type',
+        'account_detail',
         'amount',
         'status',
         'paid_at',

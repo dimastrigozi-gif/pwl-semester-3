@@ -41,50 +41,94 @@
                 </div>
             @endguest
 
-            <form method="POST" action="{{ route('pendaftaran.store', $t['id']) }}" class="mt-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+            <form method="POST" action="{{ route('pendaftaran.store', $t['id']) }}" class="mt-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-8"
+                x-data="{ step: 1, paymentMethod: '', accountDetail: '' }">
                 @csrf
 
                 @if($errors->any())
                     <div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">{{ $errors->first() }}</div>
                 @endif
 
-                <div class="space-y-5">
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-2">Nama Tim</label>
-                        <input type="text" name="team_name" value="{{ old('team_name') }}" required placeholder="Isi nama tim..."
-                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#cc3333] focus:border-transparent transition-all">
-                    </div>
+<!-- STEP 1: Biodata -->
+<div x-show="step === 1" class="space-y-4">
+    <h3 class="text-lg font-semibold">Informasi Tim</h3>
+    <div>
+        <label class="block text-sm font-semibold mb-1">Nama Tim</label>
+        <input type="text" name="team_name" class="w-full border rounded p-2" placeholder="Masukkan Nama Tim" :required="step === 1">
+    </div>
+    <div>
+        <label class="block text-sm font-semibold mb-1">Nama Kapten</label>
+        <input type="text" name="captain_name" class="w-full border rounded p-2" placeholder="Masukkan Nama Kapten" :required="step === 1">
+    </div>
+    <div>
+        <label class="block text-sm font-semibold mb-1">Game ID</label>
+        <input type="text" name="game_id" class="w-full border rounded p-2" placeholder="Masukkan Game ID" :required="step === 1">
+    </div>
+    <button type="button" @click="step = 2" class="w-full bg-red-600 text-white py-2 rounded mt-4">Lanjutkan ke Pembayaran</button>
+</div>
 
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-2">Nama Captain</label>
-                        <input type="text" name="captain_name" value="{{ old('captain_name') }}" required placeholder="Isi nama captain..."
-                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#cc3333] focus:border-transparent transition-all">
-                    </div>
+<!-- STEP 2: Metode & Detail -->
+<div x-show="step === 2" class="space-y-4" style="display: none;">
+    <h3 class="text-lg font-semibold">Proses Pembayaran</h3>
+    <div class="bg-blue-50 p-3 rounded text-sm text-blue-800">
+        Dana pendaftaran akan disimpan dengan aman oleh Super Admin.
+    </div>
+    
+    <div>
+        <label class="block text-sm font-semibold mb-2">Pilih Metode Pembayaran</label>
+        <div class="space-y-2">
+            <label class="flex items-center space-x-3">
+                <input type="radio" name="payment_type" value="qris" x-model="paymentMethod" class="form-radio" :required="step >= 2">
+                <span>QRIS</span>
+            </label>
+            <label class="flex items-center space-x-3">
+                <input type="radio" name="payment_type" value="bank" x-model="paymentMethod" class="form-radio">
+                <span>Transfer Bank</span>
+            </label>
+        </div>
+    </div>
 
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-2">Game ID</label>
-                        <input type="text" name="game_id" value="{{ old('game_id') }}" required placeholder="Isi game id..."
-                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#cc3333] focus:border-transparent transition-all">
-                    </div>
+    <!-- Input for DANA / Bank Account -->
+    <div x-show="paymentMethod !== ''" class="mt-4" style="display: none;">
+        <label class="block text-sm font-semibold mb-1">Masukkan Nomor DANA / Rekening Anda</label>
+        <input type="text" name="account_detail" x-model="accountDetail" class="w-full border rounded p-2" placeholder="Contoh: 08123456789 atau 1234567890" :required="step >= 2">
+    </div>
 
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-2">Nomor WhatsApp</label>
-                        <input type="text" name="whatsapp" value="{{ old('whatsapp') }}" required placeholder="08xxxxxxxxxx"
-                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#cc3333] focus:border-transparent transition-all">
-                    </div>
-                </div>
+    <!-- Info Rekening Super Admin (Only shows if Bank is selected) -->
+    <div x-show="paymentMethod === 'bank'" class="bg-gray-100 p-3 rounded text-sm mt-2" style="display: none;">
+        Silakan transfer ke rekening Super Admin: <strong>Bank BCA - 1234567890 (ArenaHub)</strong>
+    </div>
 
-                <div class="mt-6 flex items-start gap-2 rounded-xl bg-slate-50 px-4 py-3 text-xs leading-relaxed text-slate-600">
-                    <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
-                    </svg>
-                    Biaya pendaftaran masuk ke wadah escrow dan dikembalikan penuh jika turnamen dibatalkan.
-                </div>
+    <div class="flex gap-2 mt-6">
+        <button type="button" @click="step = 1" class="w-1/3 bg-gray-300 text-gray-800 py-2 rounded">Kembali</button>
+        <button type="button" @click="step = 3" class="w-2/3 bg-red-600 text-white py-2 rounded">Lanjut ke QR / Selesai</button>
+    </div>
+</div>
 
-                <button type="submit" @guest disabled @endguest
-                    class="w-full mt-8 bg-[#cc3333] text-white font-bold py-3.5 rounded-xl hover:bg-red-700 transition-all shadow-lg shadow-red-500/30 disabled:cursor-not-allowed disabled:opacity-50">
-                    Lanjutkan Pendaftaran
-                </button>
+<!-- STEP 3: QR Code View -->
+<div x-show="step === 3" class="space-y-4 text-center" style="display: none;">
+    <h3 class="text-lg font-semibold">Scan QRIS</h3>
+    <p class="text-sm text-gray-500">Silakan scan kode QR di bawah ini untuk menyelesaikan pembayaran.</p>
+    
+    <div class="flex justify-center my-4">
+        <!-- Placeholder Image for QR -->
+        <img src="https://via.placeholder.com/250x250?text=QRIS+CODE" alt="QRIS" class="rounded-lg shadow-md border">
+    </div>
+
+    <button type="button" @click="step = 4" class="w-full bg-red-600 text-white py-2 rounded mt-4">Selesai Pembayaran</button>
+</div>
+
+<!-- STEP 4: Success View -->
+<div x-show="step === 4" class="space-y-4 text-center" style="display: none;">
+    <div class="flex justify-center mb-4">
+        <svg class="w-20 h-20 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+    </div>
+    <h3 class="text-2xl font-bold text-gray-800">Pembayaran Berhasil!</h3>
+    <p class="text-sm text-gray-600">Dana Anda telah disimpan dengan aman. Silakan tunggu ID Room dibagikan dan pantau terus musuh serta ronde pertandingan di halaman Detail Turnamen.</p>
+    <button type="submit" class="w-full bg-green-600 text-white py-2 rounded mt-6">Selesai & Kembali ke Beranda</button>
+</div>
             </form>
         </div>
     </div>
