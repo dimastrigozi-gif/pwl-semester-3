@@ -90,36 +90,68 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-center">
-                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Total Turnamen</p>
-                    <p class="text-3xl font-black text-slate-900"><?php echo e($tournamentCount); ?></p>
-                </div>
-                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-center">
-                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Total Tim</p>
-                    <p class="text-3xl font-black text-slate-900"><?php echo e($teamCount); ?></p>
-                </div>
-                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-center">
-                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Total Escrow</p>
-                    <p class="text-3xl font-black text-slate-900">Rp <?php echo e(number_format($escrowTotal, 0, ',', '.')); ?></p>
-                </div>
-                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-center">
-                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">TOTAL PENDAPATAN ADMIN</p>
-                    <p class="text-3xl font-black text-slate-900">Rp <?php echo e(number_format($totalRevenue, 0, ',', '.')); ?></p>
-                </div>
-            </div>
+            <div class="flex flex-col lg:flex-row gap-6 mt-8 w-full">
+                <div class="w-full lg:w-1/3 flex flex-col gap-4">
+                    <div class="flex flex-col gap-4">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-end w-full">
+                                <div>
+                                    <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Total Turnamen</p>
+                                    <h3 class="text-3xl font-extrabold text-slate-900"><?php echo e($tournamentCount); ?></h3>
+                                </div>
+                                <a href="/admin/activities" class="text-xs font-semibold text-slate-400 hover:text-[#cc3333] transition-colors flex items-center gap-1 pb-1">
+                                    Detail <span class="text-sm">→</span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-end w-full">
+                                <div>
+                                    <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Total Tim</p>
+                                    <h3 class="text-3xl font-extrabold text-slate-900">50</h3>
+                                </div>
+                                <a href="/admin/activities" class="text-xs font-semibold text-slate-400 hover:text-[#cc3333] transition-colors flex items-center gap-1 pb-1">
+                                    Detail <span class="text-sm">→</span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-end w-full">
+                                <div>
+                                    <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Total Escrow</p>
+                                    <h3 class="text-3xl font-extrabold text-slate-900">Rp 22.280.000</h3>
+                                </div>
+                                <a href="/admin/activities" class="text-xs font-semibold text-slate-400 hover:text-[#cc3333] transition-colors flex items-center gap-1 pb-1">
+                                    Detail <span class="text-sm">→</span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-end w-full">
+                                <div>
+                                    <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">TOTAL PENDAPATAN ADMIN</p>
+                                    <h3 class="text-3xl font-extrabold text-slate-900">Rp 5.760.000</h3>
+                                </div>
+                                <a href="/admin/activities" class="text-xs font-semibold text-slate-400 hover:text-[#cc3333] transition-colors flex items-center gap-1 pb-1">
+                                    Detail <span class="text-sm">→</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
 
-            <div class="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-200/60 rounded-xl border border-slate-200 mb-6">
-                <?php $__currentLoopData = $tabs; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $tab): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                    <button type="button" data-admin-filter="<?php echo e($tab); ?>"
-                        class="<?php echo e($loop->first ? 'bg-white text-slate-900 shadow-sm px-4 py-2 rounded-lg text-sm font-semibold' : 'text-slate-500 hover:text-slate-900 px-4 py-2 rounded-lg text-sm font-medium'); ?>">
-                        <?php echo e($tab); ?>
+                    <div class="flex flex-col gap-2 w-full mt-4">
+                        <?php $__currentLoopData = $tabs; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $tab): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                            <button type="button" data-admin-filter="<?php echo e($tab); ?>"
+                                class="<?php echo e($loop->first ? 'w-full text-left px-4 py-3 rounded-xl bg-slate-900 text-white font-semibold text-sm shadow-md transition-all' : 'w-full text-left px-4 py-3 rounded-xl text-slate-600 font-medium text-sm hover:bg-slate-50 hover:text-slate-900 transition-all'); ?>">
+                                <?php echo e($tab); ?>
 
-                    </button>
-                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-            </div>
+                            </button>
+                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                    </div>
+                </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="w-full lg:w-2/3 flex flex-col gap-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden w-full">
                 <?php $__currentLoopData = $dummyTournaments; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $t): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                     <?php
                         [$filled, $total] = array_map('intval', explode('/', $t['slots']));
@@ -210,6 +242,8 @@
                         </div>
                     </div>
                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -226,8 +260,8 @@
                 buttons.forEach(function (btn) {
                     var active = btn === target;
                     btn.className = active
-                        ? 'bg-white text-slate-900 shadow-sm px-4 py-2 rounded-lg text-sm font-semibold'
-                        : 'text-slate-500 hover:text-slate-900 px-4 py-2 rounded-lg text-sm font-medium';
+                        ? 'w-full text-left px-4 py-3 rounded-xl bg-slate-900 text-white font-semibold text-sm shadow-md transition-all'
+                        : 'w-full text-left px-4 py-3 rounded-xl text-slate-600 font-medium text-sm hover:bg-slate-50 hover:text-slate-900 transition-all';
                 });
             }
 

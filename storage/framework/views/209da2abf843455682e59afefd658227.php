@@ -103,10 +103,23 @@
 
                 <div>
                     <label class="mb-1 block text-sm font-semibold">Format Bracket</label>
-                    <select name="bracket_format" required class="w-full rounded-lg border border-arena-line bg-arena-cream px-3 py-2.5 text-sm outline-none transition focus:border-arena-ink/30">
-                        <option value="double_elimination" selected>Sistem Gugur (Upper / Lower Bracket)</option>
-                    </select>
-                    <p class="mt-1 text-xs text-arena-mute">Format pertandingan yang akan digunakan pada turnamen.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <label class="relative cursor-pointer border rounded-xl p-4 flex flex-col gap-1 transition-all border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50">
+                            <input type="radio" name="bracket_format" value="double_elimination" class="peer sr-only"
+                                <?php echo e(old('bracket_format', 'double_elimination') === 'double_elimination' ? 'checked' : ''); ?>>
+                            <span class="pointer-events-none absolute inset-0 rounded-xl border border-transparent peer-checked:border-[#cc3333] peer-checked:bg-red-50/30 peer-checked:ring-1 peer-checked:ring-[#cc3333]" aria-hidden="true"></span>
+                            <span class="relative font-bold text-slate-800">Sistem Bracket (Upper/Lower)</span>
+                            <span class="relative text-xs text-slate-500">Format pertandingan dengan babak upper dan lower bracket.</span>
+                        </label>
+
+                        <label class="relative cursor-pointer border rounded-xl p-4 flex flex-col gap-1 transition-all border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50">
+                            <input type="radio" name="bracket_format" value="single_elimination" class="peer sr-only"
+                                <?php echo e(old('bracket_format') === 'single_elimination' ? 'checked' : ''); ?>>
+                            <span class="pointer-events-none absolute inset-0 rounded-xl border border-transparent peer-checked:border-[#cc3333] peer-checked:bg-red-50/30 peer-checked:ring-1 peer-checked:ring-[#cc3333]" aria-hidden="true"></span>
+                            <span class="relative font-bold text-slate-800">Sistem Gugur (Knockout)</span>
+                            <span class="relative text-xs text-slate-500">Format pertandingan eliminasi langsung, kalah langsung tersingkir.</span>
+                        </label>
+                    </div>
                 </div>
 
                 <div id="custom-banner-field" style="display: none;" class="space-y-1">

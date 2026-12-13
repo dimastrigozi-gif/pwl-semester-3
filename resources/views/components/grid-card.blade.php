@@ -15,41 +15,74 @@
     $link = ! empty($t['slug'])
         ? route('detail-turnamen.premium', ['slug' => $t['slug']])
         : route('detail-turnamen', $t['id']);
+    $isLive = ($t['status'] ?? null) === 'berjalan';
+    $isFinished = ($t['status'] ?? null) === 'selesai';
+    $isOpen = ! $isLive && ! $isFinished;
+    $currentRound = $t['current_round'] ?? 'Round 2 (Semifinal)';
+    $statusBorder = $isLive
+        ? 'border-l-red-500'
+        : ($isFinished ? 'border-l-slate-300' : 'border-l-green-500');
 @endphp
 
 <a href="{{ $link }}"
-    class="group flex items-center gap-4 rounded-xl border border-arena-line bg-white p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-arena-ink/15 hover:shadow-[0_22px_44px_-32px_rgba(44,38,34,0.55)]">
-    <div class="grid h-14 w-14 shrink-0 place-items-center rounded-lg font-mono text-[12px] font-semibold tracking-wide"
-        style="background-color: {{ $game['accent'] }}14; color: {{ $game['accent'] }};">
-        {{ $game['short'] }}
+    class="group relative flex h-full flex-col justify-between rounded-2xl border border-slate-200 border-l-4 {{ $statusBorder }} bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
+    <div class="mb-2 flex w-full items-start justify-between">
+        <div class="flex min-w-0 items-center gap-2">
+            <div class="grid h-10 w-10 shrink-0 place-items-center rounded-lg font-mono text-[10px] font-semibold tracking-wide"
+                style="background-color: {{ $game['accent'] }}14; color: {{ $game['accent'] }};">
+                {{ $game['short'] }}
+            </div>
+
+            <div class="min-w-0">
+                <div class="flex min-w-0 items-center gap-2">
+                    <h3 class="line-clamp-1 min-w-0 flex-1 text-sm font-bold text-slate-900">{{ $t['title'] }}</h3>
+                    <span class="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-slate-700">{{ $pkg }}</span>
+                </div>
+
+                @if($isLive)
+                    <p class="mt-0.5 text-[11px] font-medium text-red-400">Sedang berjalan di: {{ $currentRound }}</p>
+                @endif
+            </div>
+        </div>
+
+        <svg class="h-3.5 w-3.5 shrink-0 text-slate-400 transition-colors group-hover:text-[#cc3333]" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h10v10M7 17 17 7" />
+        </svg>
     </div>
 
-    <div class="min-w-0 flex-1">
-        <div class="flex items-center gap-2">
-            <h3 class="truncate text-[14.5px] font-medium text-arena-ink">{{ $t['title'] }}</h3>
-            <span class="shrink-0 rounded bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-700">{{ $pkg }}</span>
-        </div>
-        <p class="mt-1 truncate font-mono text-[10.5px] uppercase tracking-[0.1em] text-arena-mute">
-            {{ $t['mode'] }} · {{ $filled }}/{{ $slots }} tim · {{ $t['date_label'] }}
-        </p>
-        <div class="mt-2">
-            @if($remaining === 1)
-                <span class="inline-flex items-center gap-1.5 bg-red-100 text-red-600 border border-red-200 px-2.5 py-1 rounded text-[10px] font-bold animate-pulse">
-                    <span class="h-1.5 w-1.5 rounded-full bg-red-600"></span>
-                    SISA 1 SLOT
+    <p class="mb-2 flex flex-wrap items-center gap-2 text-[11px] font-medium text-slate-500">
+        <span>{{ $t['mode'] }}</span>
+        <span class="text-slate-300">·</span>
+        <span>{{ $filled }}/{{ $slots }} tim</span>
+        <span class="text-slate-300">·</span>
+        <span>{{ $t['date_label'] }}</span>
+    </p>
+
+    <div class="mt-auto flex w-full items-end justify-between border-t border-slate-100 pt-3">
+        <div class="flex flex-col gap-1">
+            @if($isLive)
+                <span class="flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-0.5 text-[9px] font-bold text-red-600">
+                    <span class="h-1 w-1 rounded-full bg-red-500 animate-pulse"></span>
+                    LIVE NOW
+                </span>
+            @elseif($isFinished)
+                <span class="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-[9px] font-bold text-slate-500">
+                    SELESAI
                 </span>
             @else
-                <x-status-badge :status="$t['status']" />
+                <span class="rounded-md border border-green-200 bg-green-50 px-2 py-0.5 text-[9px] font-bold text-green-600">
+                    BUKA PENDAFTARAN
+                </span>
+            @endif
+
+            @if($isOpen && $remaining === 1)
+                <span class="text-[8px] font-bold uppercase tracking-widest text-red-500">SISA 1 SLOT</span>
             @endif
         </div>
-    </div>
 
-    <div class="hidden shrink-0 text-right sm:block">
-        <p class="font-mono text-[9.5px] uppercase tracking-[0.14em] text-arena-mute">Pool prize</p>
-        <p class="money text-[14px] font-medium">Rp {{ number_format($t['prize_pool'], 0, ',', '.') }}</p>
+        <div class="text-right">
+            <p class="text-[8px] font-bold uppercase tracking-widest text-slate-400">Pool prize</p>
+            <p class="mt-0.5 text-base font-extrabold leading-none text-slate-900">Rp {{ number_format($t['prize_pool'], 0, ',', '.') }}</p>
+        </div>
     </div>
-
-    <svg class="h-4 w-4 shrink-0 text-arena-mute transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-arena-terra" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h10v10M7 17 17 7" />
-    </svg>
 </a>

@@ -18,6 +18,8 @@
         $filled = (int) $t['participants'];
         $slots = (int) $t['quota'];
         $full = $filled >= $slots;
+        $isLive = ($t['status'] ?? null) === 'berjalan';
+        $isFinished = ($t['status'] ?? null) === 'selesai';
         $open = in_array($t['status'], ['mencari_peserta', 'upcoming'], true) && ! $full;
         $pool = (int) $t['prize_pool'];
         $prizeRows = [
@@ -26,13 +28,23 @@
             ['label' => 'MVP', 'icon' => '⭐', 'amount' => (int) ($t['prize_mvp'] ?? $pool - round($pool * 0.5) - round($pool * 0.3))],
         ];
         $organizerName = $t['organizer_name'] ?? 'ArenaHub';
+        $currentRound = $t['current_round'] ?? 'Round 2 (Semifinal)';
         $statusLabel = $t['status_label'] ?? ([
             'mencari_peserta' => 'Buka Pendaftaran',
             'upcoming' => 'Buka Pendaftaran',
-            'berjalan' => 'Live Now',
-            'selesai' => 'Selesai',
+            'berjalan' => 'LIVE NOW - ' . $currentRound,
+            'selesai' => 'SELESAI',
         ][$t['status']] ?? 'Buka Pendaftaran');
         $statusOpen = in_array($t['status'], ['mencari_peserta', 'upcoming'], true);
+        $statusChipClass = $isLive
+            ? 'border-red-200 bg-red-100 text-red-700 animate-pulse'
+            : ($isFinished
+                ? 'border-slate-200 bg-slate-100 text-slate-600'
+                : ($statusOpen ? 'border-arena-sage/30 bg-arena-sage/10 text-[#42664A]' : 'border-slate-200 bg-slate-100 text-slate-500'));
+        $statusDotClass = $isLive ? 'bg-red-700' : ($isFinished ? 'bg-slate-400' : ($statusOpen ? 'bg-arena-sage' : 'bg-slate-400'));
+        $winner1 = $t['winner_1'] ?? 'EVOS Glory';
+        $winner2 = $t['winner_2'] ?? 'RRQ Hoshi';
+        $mvpWinner = $t['mvp'] ?? 'Oura';
         $isValorant = ($t['game_id'] ?? '') === 'valorant';
         $accentFrom = $isValorant ? '#FF4655' : '#FFD700';
         $accentTo = $isValorant ? '#FF007F' : '#FF8C00';
@@ -167,27 +179,49 @@
                         <div class="mt-3 rounded-xl border border-slate-300 bg-slate-100 px-4 py-3.5 text-center shadow-sm">
                             <p class="text-[13px] font-semibold text-slate-600">Anda Sudah Terdaftar - Menunggu Bracket Dibuka</p>
                         </div>
+                    @elseif($isLive)
+                        <a href="{{ route('organizer.bracket', $t['id']) }}"
+                            class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#cc3333] px-4 py-3.5 text-center font-bold text-white shadow-lg shadow-red-500/30 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#b32d2d] hover:shadow-xl">
+                            Lihat Bracket <span aria-hidden="true">→</span>
+                        </a>
                     @elseif($open)
                         <a href="{{ route('pendaftaran', $t['id']) }}"
                             class="mt-3 block w-full rounded-xl bg-gradient-to-r from-[#cc3333] to-[#990000] px-4 py-3.5 text-center font-bold text-white shadow-lg shadow-red-500/30 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
-                            Daftar Turnamen <span class="ml-2">��-</span>
+                            Daftar Turnamen <span class="ml-2">→</span>
                         </a>
+                    @elseif($isFinished)
+                        <div class="mt-3 rounded-xl border border-slate-200 bg-slate-100 px-4 py-3 text-center shadow-sm">
+                            <p class="text-[13px] font-semibold text-slate-600">Turnamen Selesai</p>
+                        </div>
                     @else
                         <div class="mt-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-center shadow-sm">
-                            <p class="text-[13px] font-semibold text-slate-800">{{ $t['status'] === 'selesai' ? 'Turnamen Selesai' : ($full ? 'Pendaftaran Ditutup' : 'Pendaftaran Belum Dibuka') }}</p>
+                            <p class="text-[13px] font-semibold text-slate-800">{{ $full ? 'Pendaftaran Ditutup' : 'Pendaftaran Belum Dibuka' }}</p>
                         </div>
                     @endif
-                    <p class="mt-3 text-center text-[11px] leading-relaxed text-slate-500">Pantau terus halaman ini. ID Room dan Bracket akan segera diperbarui oleh Admin.</p>
+                    @if($isFinished)
+                        <p class="mt-3 text-sm text-slate-500 text-center">Turnamen telah usai. Selamat kepada para pemenang!</p>
+                    @elseif($isLive)
+                        <p class="mt-3 text-center text-[11px] leading-relaxed text-slate-500">Turnamen sedang berlangsung. Silakan cek Bracket untuk melihat jadwal pertandingan selanjutnya.</p>
+                    @else
+                        <p class="mt-3 text-center text-[11px] leading-relaxed text-slate-500">Pantau terus halaman ini. ID Room dan Bracket akan segera diperbarui oleh Admin.</p>
+                    @endif
                 </div>
 
                 {{-- KANAN: info ringkas --}}
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="rounded-full bg-arena-sand px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-slate-600">Paket {{ $pkg }}</span>
-                        <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] {{ $statusOpen ? 'border-arena-sage/30 bg-arena-sage/10 text-[#42664A]' : 'border-slate-200 bg-slate-100 text-slate-500' }}">
-                            <span class="h-1.5 w-1.5 rounded-full {{ $statusOpen ? 'bg-arena-sage' : 'bg-slate-400' }}"></span>
-                            {{ $statusLabel }}
-                        </span>
+                        @if($isLive)
+                            <span class="inline-flex items-center gap-1.5 bg-red-100 text-red-700 px-3 py-1 rounded-md text-xs font-bold animate-pulse border border-red-200">
+                                <span class="h-1.5 w-1.5 rounded-full bg-red-700"></span>
+                                LIVE NOW - {{ $currentRound }}
+                            </span>
+                        @else
+                            <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] {{ $statusChipClass }}">
+                                <span class="h-1.5 w-1.5 rounded-full {{ $statusDotClass }}"></span>
+                                {{ $statusLabel }}
+                            </span>
+                        @endif
                     </div>
 
                     <h1 class="mt-4 text-[2rem] font-semibold leading-tight tracking-[-0.035em] text-slate-900 md:text-[2.4rem]">{{ $t['title'] }}</h1>
@@ -254,11 +288,48 @@
                         </div>
                     </div>
 
-                    @if($t['status'] === 'berjalan')
-                        <div class="mt-5 rounded-xl border border-arena-terra/25 bg-arena-terra/5 p-5">
-                            <p class="text-[10px] uppercase tracking-[0.18em] text-slate-500">Turnamen berjalan</p>
-                            <p class="mt-2 text-[13px] text-slate-600">Room ID dan password dibagikan penyelenggara di halaman bracket.</p>
-                            <a href="{{ route('organizer.bracket', $t['id']) }}" class="mt-3 inline-flex rounded-lg bg-arena-ink px-4 py-2 text-[12px] font-medium text-arena-cream">Buka Bracket</a>
+                    @if($isLive)
+                        <div class="mt-5 rounded-xl border border-red-200 bg-red-50/40 p-5">
+                            <span class="inline-flex items-center gap-1.5 rounded-md border border-red-200 bg-red-100 px-2.5 py-1 text-[10px] font-bold text-red-700 animate-pulse">
+                                <span class="h-1.5 w-1.5 rounded-full bg-red-700"></span>
+                                LIVE NOW
+                            </span>
+                            <p class="mt-2 text-[13px] text-slate-600">Sedang berjalan di: {{ $currentRound }}. Room ID dan password dibagikan penyelenggara di halaman bracket.</p>
+                            <a href="{{ route('organizer.bracket', $t['id']) }}" class="mt-3 inline-flex rounded-lg bg-slate-900 px-4 py-2 text-[12px] font-medium text-white">Lihat Bracket</a>
+                        </div>
+                    @endif
+
+                    @if($isFinished)
+                        <div class="mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                            <div class="flex items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-[10px] uppercase tracking-[0.18em] text-slate-500">Pemenang Turnamen</p>
+                                    <h2 class="mt-1 text-[15px] font-semibold text-slate-900">Podium Juara</h2>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                                <div class="rounded-xl border border-amber-200 bg-amber-50/50 p-4 text-center">
+                                    <p class="text-2xl leading-none">🥇</p>
+                                    <p class="mt-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">Juara 1</p>
+                                    <p class="mt-1 text-sm font-bold text-slate-900">{{ $winner1 }}</p>
+                                </div>
+                                <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-center">
+                                    <p class="text-2xl leading-none">🥈</p>
+                                    <p class="mt-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">Juara 2</p>
+                                    <p class="mt-1 text-sm font-bold text-slate-900">{{ $winner2 }}</p>
+                                </div>
+                                <div class="rounded-xl border border-slate-200 bg-white p-4 text-center">
+                                    <p class="text-2xl leading-none">⭐</p>
+                                    <p class="mt-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">MVP</p>
+                                    <p class="mt-1 text-sm font-bold text-slate-900">{{ $mvpWinner }}</p>
+                                </div>
+                            </div>
+
+                            <a href="{{ route('organizer.bracket', $t['id']) }}"
+                                class="mt-4 block w-full rounded-xl bg-slate-900 py-3 text-center font-bold text-white transition-all hover:bg-slate-800">
+                                Lihat Bracket Final
+                            </a>
                         </div>
                     @endif
 

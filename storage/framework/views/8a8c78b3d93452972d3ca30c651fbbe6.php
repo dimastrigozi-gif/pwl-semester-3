@@ -24,6 +24,13 @@
         default => 'Peserta',
     };
 
+    $dashboardRoute = match ($roleKey) {
+        'super_admin', 'admin' => 'admin.dashboard',
+        'organizer' => 'organizer.dashboard',
+        'peserta' => 'peserta.dashboard',
+        default => $canOrganize ? 'organizer.dashboard' : 'peserta.dashboard',
+    };
+
     $notifications = [];
     $unreadNotifications = 0;
 ?>
@@ -110,7 +117,7 @@
                             <p class="text-[11px] text-arena-mute"><?php echo e($user['email'] ?? ''); ?></p>
                         </div>
 
-                        <a href="<?php echo e(route('dashboard')); ?>" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">
+                        <a href="<?php echo e(route($dashboardRoute)); ?>" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">
                             <span class="h-1.5 w-1.5 rounded-full bg-arena-terra"></span> Dashboard
                         </a>
 
