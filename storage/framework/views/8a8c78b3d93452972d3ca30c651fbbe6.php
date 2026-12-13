@@ -19,16 +19,9 @@
     $roleLabel = match ($roleKey) {
         'super_admin' => 'Super Admin',
         'admin' => 'Super Admin',
-        'organizer' => 'Penyelenggara',
-        'peserta' => 'Peserta',
-        default => 'Peserta',
-    };
-
-    $dashboardRoute = match ($roleKey) {
-        'super_admin', 'admin' => 'admin.dashboard',
-        'organizer' => 'organizer.dashboard',
-        'peserta' => 'peserta.dashboard',
-        default => $canOrganize ? 'organizer.dashboard' : 'peserta.dashboard',
+        'organizer' => 'Multi-Role',
+        'peserta' => 'Multi-Role',
+        default => 'Multi-Role',
     };
 
     $notifications = [];
@@ -66,32 +59,13 @@
                     <svg class="h-[17px] w-[17px]" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
                     </svg>
-                    <?php if($unreadNotifications > 0): ?>
-                        <span class="absolute right-1.5 top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-arena-terra px-1 font-mono text-[8.5px] font-semibold text-white">
-                            <?php echo e($unreadNotifications > 9 ? '9+' : $unreadNotifications); ?>
-
-                        </span>
-                    <?php endif; ?>
+                    <span id="nav-notif-badge" style="display:none;" class="absolute right-1.5 top-1.5 h-4 min-w-4 place-items-center rounded-full bg-arena-terra px-1 font-mono text-[8.5px] font-semibold text-white">0</span>
                 </button>
 
                 <div data-bell-menu class="hidden absolute right-0 mt-2 w-80 overflow-hidden rounded-xl border border-arena-line bg-white shadow-[0_24px_60px_-30px_rgba(44,38,34,0.5)]">
                     <p class="border-b border-arena-line px-4 py-3 font-mono text-[10px] uppercase tracking-[0.18em] text-arena-mute">Notifikasi</p>
-                    <div class="max-h-80 overflow-y-auto">
-                        <?php $__empty_1 = true; $__currentLoopData = $notifications; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $notification): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                            <div class="block w-full border-b border-arena-line/70 px-4 py-3 text-left last:border-0 <?php echo e($notification->read_at ? '' : 'bg-arena-cream/40'); ?>">
-                                <span class="flex items-start gap-2">
-                                    <?php if(! $notification->read_at): ?>
-                                        <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-arena-terra"></span>
-                                    <?php endif; ?>
-                                    <span class="min-w-0">
-                                        <span class="block text-[12.5px] font-medium text-arena-ink"><?php echo e($notification->title); ?></span>
-                                        <span class="mt-0.5 block text-[11.5px] leading-relaxed text-arena-mute"><?php echo e($notification->message); ?></span>
-                                    </span>
-                                </span>
-                            </div>
-                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
-                            <p class="px-4 py-6 text-center text-[12px] text-arena-mute">Belum ada notifikasi baru.</p>
-                        <?php endif; ?>
+                    <div id="nav-notif-list" class="max-h-80 overflow-y-auto">
+                        <p class="px-4 py-6 text-center text-[12px] text-arena-mute">Belum ada notifikasi baru.</p>
                     </div>
                 </div>
             </div>
@@ -117,7 +91,7 @@
                             <p class="text-[11px] text-arena-mute"><?php echo e($user['email'] ?? ''); ?></p>
                         </div>
 
-                        <a href="<?php echo e(route($dashboardRoute)); ?>" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">
+                        <a href="<?php echo e(route('dashboard')); ?>" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">
                             <span class="h-1.5 w-1.5 rounded-full bg-arena-terra"></span> Dashboard
                         </a>
 
@@ -160,4 +134,103 @@
         </div>
     </div>
 </header>
+
+<script>
+    (function () {
+        function readNotifs() {
+            var list;
+            try {
+                list = JSON.parse(localStorage.getItem('notifications') || '[]');
+            } catch (e) {
+                list = [];
+            }
+            return Array.isArray(list) ? list : [];
+        }
+
+        function organizerNotifs() {
+            return readNotifs().filter(function (n) {
+                return n && n.role === 'PENYELENGGARA';
+            });
+        }
+
+        function esc(value) {
+            return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+
+        function renderBadge() {
+            var badge = document.getElementById('nav-notif-badge');
+            if (!badge) return;
+            var unread = organizerNotifs().filter(function (n) { return !n.isRead; }).length;
+            if (unread > 0) {
+                badge.textContent = unread > 9 ? '9+' : String(unread);
+                badge.style.display = 'grid';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        function renderList() {
+            var listEl = document.getElementById('nav-notif-list');
+            if (!listEl) return;
+            var items = organizerNotifs().sort(function (a, b) {
+                return (b.id || 0) - (a.id || 0);
+            });
+            if (!items.length) {
+                listEl.innerHTML = '<p class="px-4 py-6 text-center text-[12px] text-arena-mute">Belum ada notifikasi baru.</p>';
+                return;
+            }
+            listEl.innerHTML = items.map(function (n) {
+                var unread = !n.isRead;
+                return '<div class="block w-full border-b border-arena-line/70 px-4 py-3 text-left last:border-0 ' + (unread ? 'bg-arena-cream/40' : '') + '">'
+                    + '<span class="flex items-start gap-2">'
+                    + (unread ? '<span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-arena-terra"></span>' : '')
+                    + '<span class="min-w-0">'
+                    + '<span class="block text-[12.5px] font-medium text-arena-ink">' + esc(n.title) + '</span>'
+                    + '<span class="mt-0.5 block text-[11.5px] leading-relaxed text-arena-mute">' + esc(n.message) + '</span>'
+                    + '<span class="mt-1 block font-mono text-[9.5px] uppercase tracking-wide text-arena-mute">' + esc(n.time) + '</span>'
+                    + '</span></span></div>';
+            }).join('');
+        }
+
+        function markRead() {
+            var all = readNotifs();
+            var changed = false;
+            all.forEach(function (n) {
+                if (n && n.role === 'PENYELENGGARA' && !n.isRead) {
+                    n.isRead = true;
+                    changed = true;
+                }
+            });
+            if (changed) localStorage.setItem('notifications', JSON.stringify(all));
+        }
+
+        var bell = document.querySelector('[data-bell-toggle]');
+        if (bell) {
+            bell.addEventListener('click', function () {
+                markRead();
+                renderBadge();
+                renderList();
+            });
+        }
+
+        renderBadge();
+        renderList();
+
+        window.addEventListener('storage', function (e) {
+            if (e.key === 'notifications') {
+                renderBadge();
+                renderList();
+            }
+        });
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) {
+                renderBadge();
+                renderList();
+            }
+        });
+    })();
+</script>
+
 <?php /**PATH C:\Users\ASUS\Projects\turnamen-esport\project-semester-3-arena-hub\resources\views/components/navbar.blade.php ENDPATH**/ ?>

@@ -88,7 +88,7 @@
                 <div>
                     <p class="eyebrow">Dashboard Admin</p>
                     <h1 class="mt-2 text-[1.9rem] font-semibold tracking-[-0.03em] text-slate-900 md:text-[2.2rem]">Verifikasi &amp; escrow</h1>
-                    <p class="mt-2 text-[13px] text-slate-500">{{ $pending }} menunggu verifikasi · {{ $tournamentCount }} turnamen terdaftar</p>
+                    <p class="mt-2 text-[13px] text-slate-500"><span id="pending-count" data-base="{{ $pending }}">{{ $pending }}</span> menunggu verifikasi · {{ $tournamentCount }} turnamen terdaftar</p>
                 </div>
             </div>
 
@@ -152,7 +152,7 @@
                 </div>
 
                 <div class="w-full lg:w-2/3 flex flex-col gap-4">
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden w-full">
+                    <div id="admin-tournament-list" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden w-full">
                 @foreach($dummyTournaments as $t)
                     @php
                         [$filled, $total] = array_map('intval', explode('/', $t['slots']));
@@ -251,6 +251,140 @@
 @endsection
 
 @push('scripts')
+    <script>
+        (function () {
+            var listEl = document.getElementById('admin-tournament-list');
+            if (!listEl) return;
+
+            var key = 'tournaments';
+
+            function readStore() {
+                var list;
+                try {
+                    list = JSON.parse(localStorage.getItem(key) || '[]');
+                } catch (e) {
+                    list = [];
+                }
+                return Array.isArray(list) ? list : [];
+            }
+
+            function esc(value) {
+                return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+                });
+            }
+
+            function progressWidth(slots) {
+                var parts = String(slots || '').split('/');
+                var filled = parseInt(parts[0], 10) || 0;
+                var total = parseInt(parts[1], 10) || 0;
+                return total > 0 ? (filled / total) * 100 : 0;
+            }
+
+            function borderFor(status) {
+                if (status === 'BERJALAN' || status === 'DANA SIAP DICAIRKAN') return 'border-l-[#cc3333]';
+                if (status === 'SELESAI') return 'border-l-slate-400';
+                if (status === 'MENUNGGU VERIFIKASI') return 'border-l-amber-400';
+                return 'border-l-blue-400';
+            }
+
+            function statusBlock(t) {
+                var status = t.status;
+                var slots = esc(t.slots || '0/0');
+                if (status === 'MENUNGGU VERIFIKASI') {
+                    return '<span class="inline-flex w-fit items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-600">MENUNGGU VERIFIKASI</span>';
+                }
+                if (status === 'MENCARI PESERTA') {
+                    return '<div class="mt-1"><div class="flex items-center justify-between gap-2"><span class="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Kuota peserta</span><span class="font-mono text-[10px] font-bold text-slate-900">' + slots + '</span></div><div class="mt-1 h-1.5 w-full rounded-full bg-slate-200"><div class="h-1.5 rounded-full bg-[#cc3333] transition-all" style="width: ' + progressWidth(t.slots) + '%"></div></div></div>';
+                }
+                return '<span class="inline-flex w-fit items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-600">' + esc(status || 'TURNEMEN') + '</span>';
+            }
+
+            function actionsBlock(t) {
+                var id = esc(t.id);
+                if (t.status === 'MENUNGGU VERIFIKASI') {
+                    return '<button type="button" class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Lihat Profil EO</button>'
+                        + '<button type="button" data-approve="' + id + '" class="rounded-lg bg-[#cc3333] px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700">Setujui Turnamen</button>';
+                }
+                return '<button type="button" class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700">Lihat Detail</button>';
+            }
+
+            function buildRow(t) {
+                return '<div data-admin-row data-status="' + esc(t.status) + '" class="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 border-b border-slate-100 hover:bg-slate-50 transition-colors last:border-b-0 border-l-4 ' + borderFor(t.status) + '">'
+                    + '<div class="min-w-0 flex-1">'
+                    + '<div class="flex flex-wrap items-center gap-2">'
+                    + '<h2 class="text-lg font-bold text-slate-900">' + esc(t.title || 'Tanpa judul') + '</h2>'
+                    + '<span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-600">' + esc(t.package || 'REGULER') + '</span>'
+                    + '</div>'
+                    + '<p class="mt-1 text-sm text-slate-500">' + esc(t.organizer || 'ArenaHub') + '</p>'
+                    + '</div>'
+                    + '<div class="flex flex-col gap-1 md:w-1/3">'
+                    + '<p class="text-xs text-slate-500">Slot <span class="font-semibold text-slate-900">' + esc(t.slots || '0/0') + ' tim</span> · Pool prize <span class="font-semibold text-slate-900">' + esc(t.poolPrize || 'Rp 0') + '</span></p>'
+                    + statusBlock(t)
+                    + '</div>'
+                    + '<div class="flex flex-wrap items-center gap-2 md:w-auto">' + actionsBlock(t) + '</div>'
+                    + '</div>';
+            }
+
+            function updatePendingCount() {
+                var el = document.getElementById('pending-count');
+                if (!el) return;
+                var base = parseInt(el.getAttribute('data-base'), 10) || 0;
+                var local = readStore().filter(function (t) { return t && t.status === 'MENUNGGU VERIFIKASI'; }).length;
+                el.textContent = base + local;
+            }
+
+            function render() {
+                var stored = readStore().sort(function (a, b) {
+                    return (b.id || 0) - (a.id || 0);
+                });
+                if (stored.length) {
+                    listEl.insertAdjacentHTML('afterbegin', stored.map(buildRow).join(''));
+                }
+                updatePendingCount();
+            }
+
+            render();
+
+            listEl.addEventListener('click', function (event) {
+                var btn = event.target.closest('[data-approve]');
+                if (!btn) return;
+                var id = btn.getAttribute('data-approve');
+                var approved = null;
+                var list = readStore().map(function (t) {
+                    if (String(t.id) === String(id)) {
+                        t.status = 'MENCARI PESERTA';
+                        approved = t;
+                    }
+                    return t;
+                });
+                localStorage.setItem(key, JSON.stringify(list));
+
+                // Feedback loop: buat notifikasi untuk Penyelenggara
+                if (approved) {
+                    var notifs = [];
+                    try {
+                        notifs = JSON.parse(localStorage.getItem('notifications') || '[]');
+                    } catch (e) {
+                        notifs = [];
+                    }
+                    if (!Array.isArray(notifs)) notifs = [];
+
+                    notifs.push({
+                        id: Date.now(),
+                        role: 'PENYELENGGARA',
+                        title: 'Turnamen Disetujui',
+                        message: 'Selamat! Turnamen ' + (approved.title || 'Anda') + ' telah disetujui oleh Super Admin dan sekarang berstatus Mencari Peserta.',
+                        isRead: false,
+                        time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+                    });
+                    localStorage.setItem('notifications', JSON.stringify(notifs));
+                }
+
+                window.location.reload();
+            });
+        })();
+    </script>
     <script>
         (function () {
             var buttons = Array.prototype.slice.call(document.querySelectorAll('[data-admin-filter]'));

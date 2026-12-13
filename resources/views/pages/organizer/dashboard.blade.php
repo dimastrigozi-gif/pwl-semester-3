@@ -97,8 +97,6 @@
             @endif
         </div>
 
-        <div class="mt-6"><x-dashboard-nav :exclude="['organizer.dashboard']" /></div>
-
         <div class="mt-8 space-y-3">
             @forelse($turnamen as $t)
                 @php

@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 // halaman publik
 Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/daftar-turnamen', [PageController::class, 'daftarTurnamen'])->name('daftar-turnamen');
+Route::get('/turnamen', [PageController::class, 'daftarTurnamen'])->name('turnamen');
 Route::get('/cari-turnamen', [PageController::class, 'cariTurnamen'])->name('cari-turnamen');
 
 // detail paket premium berbasis slug (data statis frontend, tanpa database)
@@ -245,6 +246,9 @@ Route::middleware('role:super_admin')->group(function () {
 });
 
 Route::get('/dashboard/peserta', [PageController::class, 'dashboardPeserta'])->middleware('role:peserta,organizer')->name('peserta.dashboard');
+
+// dashboard penyelenggara (alias hub: /dashboard/penyelenggara)
+Route::get('/dashboard/penyelenggara', [OrganizerController::class, 'dashboard'])->middleware('role:organizer')->name('penyelenggara.dashboard');
 
 // organizer
 Route::prefix('organizer')->name('organizer.')->middleware('role:organizer')->group(function () {

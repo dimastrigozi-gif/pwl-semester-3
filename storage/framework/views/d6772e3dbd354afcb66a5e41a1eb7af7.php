@@ -95,27 +95,6 @@
             <?php endif; ?>
         </div>
 
-        <div class="mt-6"><?php if (isset($component)) { $__componentOriginal1b66ba7a163b2f262955dedcd40747e2 = $component; } ?>
-<?php if (isset($attributes)) { $__attributesOriginal1b66ba7a163b2f262955dedcd40747e2 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.dashboard-nav','data' => ['exclude' => ['organizer.dashboard']]] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
-<?php $component->withName('dashboard-nav'); ?>
-<?php if ($component->shouldRender()): ?>
-<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
-<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
-<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
-<?php endif; ?>
-<?php $component->withAttributes(['exclude' => \Illuminate\View\Compilers\BladeCompiler::sanitizeComponentAttribute(['organizer.dashboard'])]); ?>
-<?php echo $__env->renderComponent(); ?>
-<?php endif; ?>
-<?php if (isset($__attributesOriginal1b66ba7a163b2f262955dedcd40747e2)): ?>
-<?php $attributes = $__attributesOriginal1b66ba7a163b2f262955dedcd40747e2; ?>
-<?php unset($__attributesOriginal1b66ba7a163b2f262955dedcd40747e2); ?>
-<?php endif; ?>
-<?php if (isset($__componentOriginal1b66ba7a163b2f262955dedcd40747e2)): ?>
-<?php $component = $__componentOriginal1b66ba7a163b2f262955dedcd40747e2; ?>
-<?php unset($__componentOriginal1b66ba7a163b2f262955dedcd40747e2); ?>
-<?php endif; ?></div>
-
         <div class="mt-8 space-y-3">
             <?php $__empty_1 = true; $__currentLoopData = $turnamen; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $t): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                 <?php

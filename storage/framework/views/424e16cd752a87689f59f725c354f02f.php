@@ -110,7 +110,7 @@ unset($__defined_vars, $__key, $__value); ?>
                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-7-7 7 7-7 7" />
                         </svg>
                     </a>
-                    <a href="<?php echo e(route('organizer.buat-turnamen')); ?>" class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-5 py-3 text-[13.5px] font-medium text-arena-ink transition-all duration-300 hover:bg-gray-50">
+                    <a href="<?php echo e(route('paket-penyelenggara')); ?>" class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-5 py-3 text-[13.5px] font-medium text-arena-ink transition-all duration-300 hover:bg-gray-50">
                         Gelar Turnamen
                     </a>
                 </div>
