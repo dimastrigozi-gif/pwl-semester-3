@@ -22,7 +22,7 @@ export const Route = createFileRoute("/_site/home")({
 
 function HomePage() {
   const { data, loading } = useAsync(() => listTournaments({}, 60), []);
-  const tournaments = (data || []).filter((t) => t.status !== "menunggu_verifikasi");
+  const tournaments = (data || []).filter((t) => t.status !== "menunggu_verifikasi" && !["prapatan fc cup valorant", "go home"].includes(t.title));
   const spotlight = tournaments.filter((t) => t.is_spotlight && t.poster_url).slice(0, 6);
   const heroPosters = spotlight.length
     ? spotlight.map((t) => t.poster_url)

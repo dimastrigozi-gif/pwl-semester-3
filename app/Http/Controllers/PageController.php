@@ -842,7 +842,9 @@ class PageController extends Controller
                     'participants' => $t->paid_registrations_count,
                     'package' => $t->package ?? 'reguler',
                     'platform_fee' => $t->platform_fee ?? 50000,
+                    'pool_prize' => (int) ($t->pool_prize ?? 0),
                     'created_at' => $t->created_at ? $t->created_at->format('d M Y H:i') : '-',
+                    'created_at_raw' => $t->created_at ? $t->created_at->toDateString() : null,
                     'verified_by' => $t->verified_by,
                     'verified_at' => $t->verified_at ? $t->verified_at->format('d M Y H:i') : null,
                 ];

@@ -148,6 +148,7 @@ function PackagesPage() {
           </div>
           <Link
             to="/organizer/buat-turnamen"
+            search={{ paket: "reguler" }}
             className="inline-flex shrink-0 items-center justify-center rounded-lg border border-arena-ink/15 px-5 py-3 text-[13px] font-medium transition-colors hover:border-arena-ink/35"
           >
             Mulai Reguler

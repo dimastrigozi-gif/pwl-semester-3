@@ -217,6 +217,13 @@ function CreateTournamentPage() {
         </div>
       </div>
 
+      <div className="mt-4">
+        <span className="inline-flex items-center gap-2 rounded-full border border-arena-line bg-white px-3 py-1.5 text-[11px] font-medium text-arena-mute">
+          Anda mendaftar dengan Paket:
+          <span className="font-semibold text-arena-ink">{plan.label}</span>
+        </span>
+      </div>
+
       <div className="mt-8 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
         <div className="rounded-xl border border-arena-line bg-white p-6 md:p-7">
           {step === 1 ? (

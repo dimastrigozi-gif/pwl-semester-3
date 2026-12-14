@@ -90,7 +90,7 @@ function OrganizerDashboard() {
             Muat ulang
           </button>
           <Link
-            to="/organizer/buat-turnamen"
+            to="/paket-penyelenggara"
             className="inline-flex items-center gap-2 rounded-lg bg-arena-terra px-4 py-2.5 text-[12.5px] font-medium text-white transition-colors hover:bg-[#AF3A32]"
           >
             <Plus className="h-4 w-4" />
@@ -150,7 +150,7 @@ function OrganizerDashboard() {
               tampil di spotlight.
             </p>
             <Link
-              to="/organizer/buat-turnamen"
+              to="/paket-penyelenggara"
               className="mt-5 inline-flex items-center gap-2 rounded-lg bg-arena-ink px-4 py-2.5 text-[12.5px] font-medium text-arena-cream"
             >
               Buat Turnamen Baru

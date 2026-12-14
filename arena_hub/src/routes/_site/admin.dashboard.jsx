@@ -10,6 +10,10 @@ export const Route = createFileRoute("/_site/admin/dashboard")({
       { title: "Dashboard Admin — ArenaHub" },
       { name: "description", content: "Verifikasi turnamen dan pantau kantong escrow." },
     ],
+// Hapus turnamen tidak diinginkan dari array dummy
+const cleanDummyTournaments = dummyTournaments.filter(
+  (t) => !["prapatan fc cup valorant", "go home"].includes(t.title),
+);
   }),
   component: AdminDashboard,
 });

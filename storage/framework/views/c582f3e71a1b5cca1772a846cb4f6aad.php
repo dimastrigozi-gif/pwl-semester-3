@@ -1,416 +1,351 @@
-<?php $__env->startSection('title', 'Dashboard Admin — ArenaHub'); ?>
-<?php $__env->startSection('description', 'Verifikasi turnamen dan pantau kantong escrow.'); ?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
+    <title>Dashboard Super Admin — ArenaHub</title>
 
-<?php $__env->startSection('content'); ?>
-    <?php
-        $tabs = ['SEMUA', 'MENUNGGU VERIFIKASI', 'MENCARI PESERTA', 'BERJALAN', 'DANA SIAP DICAIRKAN', 'SELESAI'];
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-        $dummyTournaments = [
-            [
-                'id' => 1,
-                'title' => 'MLBB Legends Cup',
-                'organizer' => 'ArenaHub',
-                'package' => 'PREMIUM',
-                'slots' => '15/16',
-                'poolPrize' => 'Rp 5.000.000',
-                'status' => 'MENUNGGU VERIFIKASI',
-            ],
-            [
-                'id' => 2,
-                'title' => 'TURNAMEN UKM RPB CUP',
-                'organizer' => 'UKM Poliwangi',
-                'package' => 'PROMOSI',
-                'slots' => '15/16',
-                'poolPrize' => 'Rp 1.500.000',
-                'status' => 'MENCARI PESERTA',
-            ],
-            [
-                'id' => 3,
-                'title' => 'MLBB Legends Cup',
-                'organizer' => 'ArenaHub',
-                'package' => 'PREMIUM',
-                'slots' => '6/8',
-                'poolPrize' => 'Rp 3.000.000',
-                'status' => 'MENCARI PESERTA',
-            ],
-            [
-                'id' => 4,
-                'title' => 'eFootball Pro League',
-                'organizer' => 'Komunitas PES',
-                'package' => 'REGULER',
-                'slots' => '16/16',
-                'poolPrize' => 'Rp 600.000',
-                'status' => 'BERJALAN',
-                'currentRound' => 'Round 2 (Semifinal)',
-            ],
-            [
-                'id' => 5,
-                'title' => 'Turnamen Reguler 16 Tim',
-                'organizer' => 'ArenaHub',
-                'package' => 'REGULER',
-                'slots' => '16/16',
-                'poolPrize' => 'Rp 330.000',
-                'status' => 'DANA SIAP DICAIRKAN',
-            ],
-            [
-                'id' => 6,
-                'title' => 'MLBB Sultan Cup',
-                'organizer' => 'Sultan Esport',
-                'package' => 'PROMOSI',
-                'slots' => '8/8',
-                'poolPrize' => 'Rp 1.100.000',
-                'status' => 'SELESAI',
-            ],
-        ];
-
-        $tournamentCount = count($dummyTournaments);
-        $teamCount = array_sum(array_map(fn ($t) => (int) explode('/', $t['slots'])[0], $dummyTournaments));
-        $escrowTotal = array_sum(array_map(fn ($t) => (int) preg_replace('/\D/', '', $t['poolPrize']), $dummyTournaments));
-
-        $packageFees = [
-            'REGULER' => 50000,
-            'PROMOSI' => 500000,
-            'PREMIUM' => 2000000,
-        ];
-
-        $adminFeeRevenue = $teamCount * 5000;
-        $packageRevenue = array_sum(array_map(fn ($t) => $packageFees[$t['package']] ?? 0, $dummyTournaments));
-        $totalRevenue = $adminFeeRevenue + $packageRevenue;
-
-        $pending = count(array_filter($dummyTournaments, fn ($t) => $t['status'] === 'MENUNGGU VERIFIKASI'));
-    ?>
-
-    <div class="min-h-screen bg-[#F7F5F0] py-10 md:py-14">
-        <div class="mx-auto max-w-6xl px-5 md:px-8">
-            <div class="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <p class="eyebrow">Dashboard Admin</p>
-                    <h1 class="mt-2 text-[1.9rem] font-semibold tracking-[-0.03em] text-slate-900 md:text-[2.2rem]">Verifikasi &amp; escrow</h1>
-                    <p class="mt-2 text-[13px] text-slate-500"><span id="pending-count" data-base="<?php echo e($pending); ?>"><?php echo e($pending); ?></span> menunggu verifikasi · <?php echo e($tournamentCount); ?> turnamen terdaftar</p>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-thumb { background: #d8dae2; border-radius: 9999px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+    </style>
+</head>
+<body class="bg-[#F7F5F0] text-gray-900 antialiased">
+    <div class="flex h-screen bg-[#F7F5F0] font-sans overflow-hidden">
+        
+        <div class="w-[230px] bg-[#2A2522] text-white flex flex-col justify-between h-full flex-shrink-0 py-6">
+            <div>
+                <div class="px-6 flex items-center gap-3">
+                    <div class="w-8 h-8 bg-[#2A2522] rounded-xl flex items-center justify-center relative overflow-hidden ring-1 ring-white/10">
+                        <span class="text-white font-bold text-xl z-10">A</span>
+                        <div class="absolute w-6 h-1 bg-[#cc3333] bottom-1.5 transform -rotate-12"></div>
+                    </div>
+                    <div class="text-lg font-bold tracking-tight">
+                        <span class="text-white">arena</span><span class="text-[#cc3333]">hub</span>
+                    </div>
                 </div>
+
+                <nav class="flex flex-col gap-1 px-4 mt-8">
+                    <a href="#" class="flex items-center gap-3 bg-[#cc3333] text-white py-2.5 px-3.5 rounded-xl font-semibold text-[13px] focus:outline-none shadow-lg shadow-red-500/20">
+                        <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.8"><path d="m3 11 9-8 9 8"/><path d="M5 9.8V21h14V9.8"/></svg>
+                        Dashboard
+                    </a>
+
+                    <a href="#" class="flex items-center gap-3 text-gray-300 hover:text-white hover:bg-white/10 py-2.5 px-3.5 rounded-xl font-medium text-[13px] transition-colors focus:outline-none">
+                        <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.7"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3"/><path d="M12 13v4M9 20h6M10 20v-3h4v3"/></svg>
+                        Kelola Turnamen
+                    </a>
+
+                    <a href="#" class="flex items-center gap-3 text-gray-300 hover:text-white hover:bg-white/10 py-2.5 px-3.5 rounded-xl font-medium text-[13px] transition-colors focus:outline-none">
+                        <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.7"><path d="M16 19a4 4 0 0 0-8 0"/><circle cx="12" cy="9" r="3"/><path d="M5.5 19a3 3 0 0 1 2.8-2.9M18.5 19a3 3 0 0 0-2.8-2.9"/></svg>
+                        Peserta
+                    </a>
+
+                    <a href="#" class="flex items-center gap-3 text-gray-300 hover:text-white hover:bg-white/10 py-2.5 px-3.5 rounded-xl font-medium text-[13px] transition-colors focus:outline-none">
+                        <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+                        Tim
+                    </a>
+
+                    <a href="#" class="flex items-center gap-3 text-gray-300 hover:text-white hover:bg-white/10 py-2.5 px-3.5 rounded-xl font-medium text-[13px] transition-colors focus:outline-none">
+                        <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.7"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+                        Laporan
+                    </a>
+
+                    <a href="#" class="flex items-center gap-3 text-gray-300 hover:text-white hover:bg-white/10 py-2.5 px-3.5 rounded-xl font-medium text-[13px] transition-colors focus:outline-none">
+                        <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+                        Pengaturan
+                    </a>
+                </nav>
             </div>
 
-            <div class="flex flex-col lg:flex-row gap-6 mt-8 w-full">
-                <div class="w-full lg:w-1/3 flex flex-col gap-4">
-                    <div class="flex flex-col gap-4">
-                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow">
-                            <div class="flex justify-between items-end w-full">
-                                <div>
-                                    <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Total Turnamen</p>
-                                    <h3 class="text-3xl font-extrabold text-slate-900"><?php echo e($tournamentCount); ?></h3>
-                                </div>
-                                <a href="/admin/activities" class="text-xs font-semibold text-slate-400 hover:text-[#cc3333] transition-colors flex items-center gap-1 pb-1">
-                                    Detail <span class="text-sm">→</span>
-                                </a>
+            <div class="px-8 text-xs text-gray-500">ArenaHub v1.0.0</div>
+        </div>
+
+        
+        <div class="flex-1 flex flex-col h-full overflow-y-auto">
+            
+            <header class="flex justify-between items-center bg-[#F7F5F0] px-6 py-2.5 sticky top-0 z-10">
+                <div class="flex items-center gap-2 bg-white px-4 py-1.5 rounded-full w-80 text-xs text-gray-500 shadow-sm border border-slate-200">
+                    <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
+                    Cari turnamen, peserta, atau tim...
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <div class="relative">
+                        <svg viewBox="0 0 24 24" fill="none" class="h-6 w-6 text-gray-500" stroke="currentColor" stroke-width="1.7"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full">1</span>
+                    </div>
+                    <div class="flex items-center gap-3 border-l border-slate-200 pl-6">
+                        <img src="https://ui-avatars.com/api/?name=Super+Admin&background=13111c&color=fff" alt="Super Admin" class="w-8 h-8 rounded-full">
+                        <div>
+                            <p class="text-sm font-bold text-gray-900">Super Admin</p>
+                            <p class="text-xs text-gray-500">Admin Panel</p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="px-6 pb-6">
+                
+                <div class="flex justify-between items-end mb-5">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">Dashboard</h1>
+                        <p class="text-xs text-gray-500 mt-1">Selamat datang di panel Super Admin ArenaHub 👋</p>
+                    </div>
+                    <button class="flex items-center gap-2 bg-white border border-gray-200 px-4 py-2 rounded-lg text-sm font-medium shadow-sm hover:bg-gray-50">
+                        <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M8 3v3M16 3v3M3 9.5h18"/></svg>
+                        7 Hari Terakhir
+                    </button>
+                </div>
+
+                
+                <div class="grid grid-cols-4 gap-4 mb-5">
+                    
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                        <div class="flex items-center justify-between">
+                            <div class="w-9 h-9 rounded-xl bg-[#cc3333]/10 text-[#cc3333] flex items-center justify-center">
+                                <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5" stroke="currentColor" stroke-width="1.7"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3"/><path d="M12 13v4M9 20h6M10 20v-3h4v3"/></svg>
                             </div>
                         </div>
-                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow">
-                            <div class="flex justify-between items-end w-full">
-                                <div>
-                                    <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Total Tim</p>
-                                    <h3 class="text-3xl font-extrabold text-slate-900">50</h3>
-                                </div>
-                                <a href="/admin/activities" class="text-xs font-semibold text-slate-400 hover:text-[#cc3333] transition-colors flex items-center gap-1 pb-1">
-                                    Detail <span class="text-sm">→</span>
-                                </a>
+                        <p class="text-xs font-medium text-gray-500 mt-3">Total Turnamen</p>
+                        <p class="text-xl font-bold text-gray-900 mt-1">6</p>
+                        <p class="text-[10px] font-medium text-green-600 mt-1.5">↑ +1 dari periode lalu</p>
+                    </div>
+
+                    
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                        <div class="flex items-center justify-between">
+                            <div class="w-9 h-9 rounded-xl bg-[#cc3333]/10 text-[#cc3333] flex items-center justify-center">
+                                <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5" stroke="currentColor" stroke-width="1.7"><path d="M16 19a4 4 0 0 0-8 0"/><circle cx="12" cy="9" r="3"/><path d="M5.5 19a3 3 0 0 1 2.8-2.9M18.5 19a3 3 0 0 0-2.8-2.9"/></svg>
                             </div>
                         </div>
-                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow">
-                            <div class="flex justify-between items-end w-full">
-                                <div>
-                                    <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">Total Escrow</p>
-                                    <h3 class="text-3xl font-extrabold text-slate-900">Rp 22.280.000</h3>
-                                </div>
-                                <a href="/admin/activities" class="text-xs font-semibold text-slate-400 hover:text-[#cc3333] transition-colors flex items-center gap-1 pb-1">
-                                    Detail <span class="text-sm">→</span>
-                                </a>
+                        <p class="text-xs font-medium text-gray-500 mt-3">Total Peserta</p>
+                        <p class="text-xl font-bold text-gray-900 mt-1">8.750</p>
+                        <p class="text-[10px] font-medium text-green-600 mt-1.5">↑ +12%</p>
+                    </div>
+
+                    
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                        <div class="flex items-center justify-between">
+                            <div class="w-9 h-9 rounded-xl bg-[#cc3333]/10 text-[#cc3333] flex items-center justify-center">
+                                <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
                             </div>
                         </div>
-                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow">
-                            <div class="flex justify-between items-end w-full">
-                                <div>
-                                    <p class="text-xs font-bold tracking-widest text-slate-400 uppercase mb-1">TOTAL PENDAPATAN ADMIN</p>
-                                    <h3 class="text-3xl font-extrabold text-slate-900">Rp 5.760.000</h3>
-                                </div>
-                                <a href="/admin/activities" class="text-xs font-semibold text-slate-400 hover:text-[#cc3333] transition-colors flex items-center gap-1 pb-1">
-                                    Detail <span class="text-sm">→</span>
-                                </a>
+                        <p class="text-xs font-medium text-gray-500 mt-3">Total Tim</p>
+                        <p class="text-xl font-bold text-gray-900 mt-1">1.240</p>
+                        <p class="text-[10px] font-medium text-green-600 mt-1.5">↑ +8%</p>
+                    </div>
+
+                    
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                        <div class="flex items-center justify-between">
+                            <div class="w-9 h-9 rounded-xl bg-[#cc3333]/10 text-[#cc3333] flex items-center justify-center">
+                                <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5" stroke="currentColor" stroke-width="1.7"><path d="M3 7h18v12H3z"/><path d="M3 7l2-3h14l2 3M12 7v12"/></svg>
                             </div>
+                        </div>
+                        <p class="text-xs font-medium text-gray-500 mt-3">Total Pendapatan</p>
+                        <p class="text-lg font-bold text-gray-900 mt-1">Rp 45.250.000</p>
+                        <p class="text-[10px] font-medium text-green-600 mt-1.5">↑ +18%</p>
+                    </div>
+                </div>
+
+                
+                <div class="grid grid-cols-12 gap-4 mb-4 items-start">
+                    
+                    <div class="col-span-6 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-gray-800 mb-4 flex items-center gap-2">
+                            <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.8"><path d="M4 20V6M4 20h16"/><path d="M8 16v-3M12 16V9M16 16v-6"/></svg>
+                            Perkembangan Turnamen
+                        </h3>
+                        <div class="w-full h-40 relative">
+                            <svg viewBox="0 0 500 200" class="w-full h-full" preserveAspectRatio="none">
+                                <defs>
+                                    <linearGradient id="gradient" x1="0" x2="0" y1="0" y2="1">
+                                        <stop offset="0%" stop-color="#cc3333" stop-opacity="0.3"/>
+                                        <stop offset="100%" stop-color="#cc3333" stop-opacity="0"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M0,150 C50,150 100,100 150,100 C200,100 250,120 300,120 C350,120 400,50 500,50 L500,200 L0,200 Z" fill="url(#gradient)"/>
+                                <path d="M0,150 C50,150 100,100 150,100 C200,100 250,120 300,120 C350,120 400,50 500,50" fill="none" stroke="#cc3333" stroke-width="3"/>
+                            </svg>
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-400 mt-4 px-2">
+                            <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
                         </div>
                     </div>
 
-                    <div class="flex flex-col gap-2 w-full mt-4">
-                        <?php $__currentLoopData = $tabs; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $tab): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                            <button type="button" data-admin-filter="<?php echo e($tab); ?>"
-                                class="<?php echo e($loop->first ? 'w-full text-left px-4 py-3 rounded-xl bg-slate-900 text-white font-semibold text-sm shadow-md transition-all' : 'w-full text-left px-4 py-3 rounded-xl text-slate-600 font-medium text-sm hover:bg-slate-50 hover:text-slate-900 transition-all'); ?>">
-                                <?php echo e($tab); ?>
-
+                    
+                    <div class="col-span-3 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 h-fit">
+                        <h3 class="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
+                            <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
+                            Aksi Cepat
+                        </h3>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button class="flex flex-col items-center justify-center p-2 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors text-gray-700 font-medium text-[11px] gap-1.5">
+                                <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4 text-[#cc3333]" stroke="currentColor" stroke-width="1.7"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3"/><path d="M12 13v4M9 20h6M10 20v-3h4v3"/></svg>
+                                Buat Turnamen
                             </button>
-                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                            <button class="flex flex-col items-center justify-center p-2 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors text-gray-700 font-medium text-[11px] gap-1.5">
+                                <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4 text-[#cc3333]" stroke="currentColor" stroke-width="1.7"><path d="M16 19a4 4 0 0 0-8 0"/><circle cx="12" cy="9" r="3"/><path d="M5.5 19a3 3 0 0 1 2.8-2.9M18.5 19a3 3 0 0 0-2.8-2.9"/></svg>
+                                Kelola Peserta
+                            </button>
+                            <button class="flex flex-col items-center justify-center p-2 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors text-gray-700 font-medium text-[11px] gap-1.5">
+                                <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4 text-[#cc3333]" stroke="currentColor" stroke-width="1.7"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+                                Lihat Laporan
+                            </button>
+                            <button class="flex flex-col items-center justify-center p-2 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors text-gray-700 font-medium text-[11px] gap-1.5">
+                                <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4 text-[#cc3333]" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+                                Pengaturan
+                            </button>
+                        </div>
                     </div>
-                </div>
 
-                <div class="w-full lg:w-2/3 flex flex-col gap-4">
-                    <div id="admin-tournament-list" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden w-full">
-                <?php $__currentLoopData = $dummyTournaments; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $t): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                    <?php
-                        [$filled, $total] = array_map('intval', explode('/', $t['slots']));
-                        $progress = $total > 0 ? ($filled / $total) * 100 : 0;
-                        $statusBorder = match ($t['status']) {
-                            'BERJALAN' => 'border-l-[#cc3333]',
-                            'SELESAI' => 'border-l-slate-400',
-                            'MENUNGGU VERIFIKASI' => 'border-l-amber-400',
-                            'DANA SIAP DICAIRKAN' => 'border-l-[#cc3333]',
-                            default => 'border-l-blue-400',
-                        };
-                    ?>
-                    <div data-admin-row data-status="<?php echo e($t['status']); ?>" class="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 border-b border-slate-100 hover:bg-slate-50 transition-colors last:border-b-0 border-l-4 <?php echo e($statusBorder); ?>">
-                        <div class="min-w-0 flex-1">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <h2 class="text-lg font-bold text-slate-900"><?php echo e($t['title']); ?></h2>
-                                <span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-600"><?php echo e($t['package']); ?></span>
+                    
+                    <div class="col-span-3 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 h-fit">
+                        <h3 class="font-bold text-gray-800 mb-4">Status Turnamen</h3>
+                        <div class="flex flex-col items-center gap-4">
+                            <div class="relative w-24 h-24 flex-shrink-0">
+                                <svg viewBox="0 0 36 36" class="w-full h-full">
+                                    <circle cx="18" cy="18" r="15.9" fill="none" stroke="#f3f4f6" stroke-width="4"></circle>
+                                    <circle cx="18" cy="18" r="15.9" fill="none" stroke="#cc3333" stroke-width="4" stroke-dasharray="50 50" stroke-dashoffset="0"></circle>
+                                    <circle cx="18" cy="18" r="15.9" fill="none" stroke="#3b82f6" stroke-width="4" stroke-dasharray="30 70" stroke-dashoffset="-50"></circle>
+                                </svg>
+                                <div class="absolute inset-0 flex items-center justify-center flex-col">
+                                    <span class="text-lg font-bold text-gray-900">6</span>
+                                    <span class="text-xs text-gray-500">Total</span>
+                                </div>
                             </div>
-                            <p class="mt-1 text-sm text-slate-500"><?php echo e($t['organizer']); ?></p>
-                        </div>
-
-                        <div class="flex flex-col gap-1 md:w-1/3">
-                            <p class="text-xs text-slate-500">
-                                Slot <span class="font-semibold text-slate-900"><?php echo e($t['slots']); ?> tim</span>
-                                · Pool prize <span class="font-semibold text-slate-900"><?php echo e($t['poolPrize']); ?></span>
-                            </p>
-
-                            <?php if($t['status'] === 'MENUNGGU VERIFIKASI'): ?>
-                                <span class="inline-flex w-fit items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-600">
-                                    MENUNGGU VERIFIKASI
-                                </span>
-                            <?php elseif($t['status'] === 'MENCARI PESERTA'): ?>
-                                <div class="mt-1">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Kuota peserta</span>
-                                        <span class="font-mono text-[10px] font-bold text-slate-900"><?php echo e($t['slots']); ?></span>
-                                    </div>
-                                    <div class="mt-1 h-1.5 w-full rounded-full bg-slate-200">
-                                        <div class="h-1.5 rounded-full bg-[#cc3333] transition-all" style="width: <?php echo e($progress); ?>%"></div>
-                                    </div>
+                            <div class="flex flex-col gap-3 text-[11px] text-gray-600 w-full">
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-[#cc3333]"></div>Berlangsung</div>
+                                    <span class="font-bold">2</span>
                                 </div>
-                            <?php elseif($t['status'] === 'BERJALAN'): ?>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-100 px-2.5 py-0.5 text-[10px] font-bold text-red-600 animate-pulse">
-                                        <span class="h-1.5 w-1.5 rounded-full bg-red-600"></span>
-                                        LIVE NOW
-                                    </span>
-                                    <span class="text-[11px] text-slate-600">Sedang berjalan di: <?php echo e($t['currentRound']); ?></span>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-blue-500"></div>Akan Datang</div>
+                                    <span class="font-bold">2</span>
                                 </div>
-                            <?php elseif($t['status'] === 'DANA SIAP DICAIRKAN'): ?>
-                                <span class="inline-flex w-fit items-center rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[10px] font-bold text-red-600">
-                                    DANA SIAP DICAIRKAN
-                                </span>
-                                <p class="text-[11px] text-slate-600">Turnamen selesai. Menunggu pembagian dana Escrow.</p>
-                            <?php elseif($t['status'] === 'SELESAI'): ?>
-                                <span class="inline-flex w-fit items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-600">
-                                    SELESAI
-                                </span>
-                                <p class="text-[11px] text-slate-500">Turnamen telah selesai.</p>
-                            <?php endif; ?>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-gray-300"></div>Selesai</div>
+                                    <span class="font-bold">2</span>
+                                </div>
+                            </div>
                         </div>
-
-                        <div class="flex flex-wrap items-center gap-2 md:w-auto">
-                            <?php if($t['status'] === 'MENUNGGU VERIFIKASI'): ?>
-                                <button type="button" class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
-                                    Lihat Profil EO
-                                </button>
-                                <button type="button" class="rounded-lg bg-[#cc3333] px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700">
-                                    Setujui Turnamen
-                                </button>
-                            <?php elseif($t['status'] === 'MENCARI PESERTA'): ?>
-                                <button type="button" class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700">
-                                    Lihat Detail
-                                </button>
-                            <?php elseif($t['status'] === 'BERJALAN'): ?>
-                                <button type="button" class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700">
-                                    Lihat Detail Turnamen
-                                </button>
-                            <?php elseif($t['status'] === 'DANA SIAP DICAIRKAN'): ?>
-                                <button type="button" class="rounded-lg bg-[#cc3333] px-4 py-2 text-sm font-bold text-white transition hover:bg-red-700">
-                                    Bagi Dana &amp; Cairkan
-                                </button>
-                            <?php elseif($t['status'] === 'SELESAI'): ?>
-                                <button type="button" class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700">
-                                    Lihat Detail Turnamen
-                                </button>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                     </div>
                 </div>
-            </div>
+
+                
+                <div class="grid grid-cols-12 gap-4 pb-6">
+                    
+                    <div class="col-span-8 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-gray-800 flex items-center gap-2">
+                                <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.8"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3"/><path d="M12 13v4M9 20h6M10 20v-3h4v3"/></svg>
+                                Turnamen Terbaru
+                            </h3>
+                            <a href="#" class="text-sm text-[#cc3333] font-semibold hover:underline">Lihat Semua &rarr;</a>
+                        </div>
+
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-gray-100 text-xs font-bold text-gray-400 uppercase bg-gray-50">
+                                    <th class="py-2 px-4 rounded-l-lg">Nama Turnamen</th>
+                                    <th class="py-2 px-4">Game</th>
+                                    <th class="py-2 px-4">Tanggal</th>
+                                    <th class="py-2 px-4">Status</th>
+                                    <th class="py-2 px-4 rounded-r-lg text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b border-gray-50 hover:bg-gray-50">
+                                    <td class="py-2 px-4 font-bold text-xs text-gray-800">
+                                        <div class="flex items-center gap-3">
+                                            <img src="https://ui-avatars.com/api/?name=ML&background=random" alt="ML" class="w-8 h-8 rounded-lg">
+                                            MLBB Legends Cup
+                                        </div>
+                                    </td>
+                                    <td class="py-2 px-4 text-xs text-gray-500">Mobile Legends</td>
+                                    <td class="py-2 px-4 text-xs text-gray-500">15 - 16 Des 2025</td>
+                                    <td class="py-2 px-4"><span class="bg-green-100 text-green-700 text-xs font-bold px-3 py-1 rounded-full">Berlangsung</span></td>
+                                    <td class="py-2 px-4 text-right">
+                                        <button class="text-gray-400 hover:text-gray-800">
+                                            <svg viewBox="0 0 24 24" fill="currentColor" class="h-[18px] w-[18px] ml-auto"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr class="border-b border-gray-50 hover:bg-gray-50">
+                                    <td class="py-2 px-4 font-bold text-xs text-gray-800">
+                                        <div class="flex items-center gap-3">
+                                            <img src="https://ui-avatars.com/api/?name=EF&background=random" alt="EF" class="w-8 h-8 rounded-lg">
+                                            eFootball Pro League
+                                        </div>
+                                    </td>
+                                    <td class="py-2 px-4 text-xs text-gray-500">eFootball</td>
+                                    <td class="py-2 px-4 text-xs text-gray-500">20 - 21 Des 2025</td>
+                                    <td class="py-2 px-4"><span class="bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-full">Akan Datang</span></td>
+                                    <td class="py-2 px-4 text-right">
+                                        <button class="text-gray-400 hover:text-gray-800">
+                                            <svg viewBox="0 0 24 24" fill="currentColor" class="h-[18px] w-[18px] ml-auto"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    
+                    <div class="col-span-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-gray-800 flex items-center gap-2">
+                                <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                                Aktivitas Terbaru
+                            </h3>
+                            <a href="#" class="text-sm text-[#cc3333] font-semibold hover:underline">Lihat Semua &rarr;</a>
+                        </div>
+
+                        <div class="flex flex-col gap-3">
+                            <div class="flex gap-4 items-start">
+                                <div class="w-8 h-8 rounded-xl bg-[#cc3333]/10 flex items-center justify-center text-[#cc3333] flex-shrink-0">
+                                    <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.8"><path d="M16 19a4 4 0 0 0-8 0"/><circle cx="12" cy="9" r="3"/><path d="M19 8v6M22 11h-6"/></svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-800">Tim RRQ Official mendaftar di MLBB Legends Cup</p>
+                                    <p class="text-xs text-gray-400 mt-1">2 menit yang lalu</p>
+                                </div>
+                            </div>
+
+                            <div class="flex gap-4 items-start">
+                                <div class="w-8 h-8 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 flex-shrink-0">
+                                    <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.8"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3"/><path d="M12 13v4M9 20h6M10 20v-3h4v3"/></svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-800">Turnamen eFootball Pro League dibuat</p>
+                                    <p class="text-xs text-gray-400 mt-1">1 jam yang lalu</p>
+                                </div>
+                            </div>
+
+                            <div class="flex gap-4 items-start">
+                                <div class="w-8 h-8 rounded-xl bg-orange-50 flex items-center justify-center text-orange-600 flex-shrink-0">
+                                    <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-800">Laporan turnamen Free Fire Battle tersedia</p>
+                                    <p class="text-xs text-gray-400 mt-1">3 jam yang lalu</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
         </div>
     </div>
-<?php $__env->stopSection(); ?>
-
-<?php $__env->startPush('scripts'); ?>
-    <script>
-        (function () {
-            var listEl = document.getElementById('admin-tournament-list');
-            if (!listEl) return;
-
-            var key = 'tournaments';
-
-            function readStore() {
-                var list;
-                try {
-                    list = JSON.parse(localStorage.getItem(key) || '[]');
-                } catch (e) {
-                    list = [];
-                }
-                return Array.isArray(list) ? list : [];
-            }
-
-            function esc(value) {
-                return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
-                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-                });
-            }
-
-            function progressWidth(slots) {
-                var parts = String(slots || '').split('/');
-                var filled = parseInt(parts[0], 10) || 0;
-                var total = parseInt(parts[1], 10) || 0;
-                return total > 0 ? (filled / total) * 100 : 0;
-            }
-
-            function borderFor(status) {
-                if (status === 'BERJALAN' || status === 'DANA SIAP DICAIRKAN') return 'border-l-[#cc3333]';
-                if (status === 'SELESAI') return 'border-l-slate-400';
-                if (status === 'MENUNGGU VERIFIKASI') return 'border-l-amber-400';
-                return 'border-l-blue-400';
-            }
-
-            function statusBlock(t) {
-                var status = t.status;
-                var slots = esc(t.slots || '0/0');
-                if (status === 'MENUNGGU VERIFIKASI') {
-                    return '<span class="inline-flex w-fit items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-amber-600">MENUNGGU VERIFIKASI</span>';
-                }
-                if (status === 'MENCARI PESERTA') {
-                    return '<div class="mt-1"><div class="flex items-center justify-between gap-2"><span class="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Kuota peserta</span><span class="font-mono text-[10px] font-bold text-slate-900">' + slots + '</span></div><div class="mt-1 h-1.5 w-full rounded-full bg-slate-200"><div class="h-1.5 rounded-full bg-[#cc3333] transition-all" style="width: ' + progressWidth(t.slots) + '%"></div></div></div>';
-                }
-                return '<span class="inline-flex w-fit items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-600">' + esc(status || 'TURNEMEN') + '</span>';
-            }
-
-            function actionsBlock(t) {
-                var id = esc(t.id);
-                if (t.status === 'MENUNGGU VERIFIKASI') {
-                    return '<button type="button" class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Lihat Profil EO</button>'
-                        + '<button type="button" data-approve="' + id + '" class="rounded-lg bg-[#cc3333] px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700">Setujui Turnamen</button>';
-                }
-                return '<button type="button" class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700">Lihat Detail</button>';
-            }
-
-            function buildRow(t) {
-                return '<div data-admin-row data-status="' + esc(t.status) + '" class="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 border-b border-slate-100 hover:bg-slate-50 transition-colors last:border-b-0 border-l-4 ' + borderFor(t.status) + '">'
-                    + '<div class="min-w-0 flex-1">'
-                    + '<div class="flex flex-wrap items-center gap-2">'
-                    + '<h2 class="text-lg font-bold text-slate-900">' + esc(t.title || 'Tanpa judul') + '</h2>'
-                    + '<span class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-600">' + esc(t.package || 'REGULER') + '</span>'
-                    + '</div>'
-                    + '<p class="mt-1 text-sm text-slate-500">' + esc(t.organizer || 'ArenaHub') + '</p>'
-                    + '</div>'
-                    + '<div class="flex flex-col gap-1 md:w-1/3">'
-                    + '<p class="text-xs text-slate-500">Slot <span class="font-semibold text-slate-900">' + esc(t.slots || '0/0') + ' tim</span> · Pool prize <span class="font-semibold text-slate-900">' + esc(t.poolPrize || 'Rp 0') + '</span></p>'
-                    + statusBlock(t)
-                    + '</div>'
-                    + '<div class="flex flex-wrap items-center gap-2 md:w-auto">' + actionsBlock(t) + '</div>'
-                    + '</div>';
-            }
-
-            function updatePendingCount() {
-                var el = document.getElementById('pending-count');
-                if (!el) return;
-                var base = parseInt(el.getAttribute('data-base'), 10) || 0;
-                var local = readStore().filter(function (t) { return t && t.status === 'MENUNGGU VERIFIKASI'; }).length;
-                el.textContent = base + local;
-            }
-
-            function render() {
-                var stored = readStore().sort(function (a, b) {
-                    return (b.id || 0) - (a.id || 0);
-                });
-                if (stored.length) {
-                    listEl.insertAdjacentHTML('afterbegin', stored.map(buildRow).join(''));
-                }
-                updatePendingCount();
-            }
-
-            render();
-
-            listEl.addEventListener('click', function (event) {
-                var btn = event.target.closest('[data-approve]');
-                if (!btn) return;
-                var id = btn.getAttribute('data-approve');
-                var approved = null;
-                var list = readStore().map(function (t) {
-                    if (String(t.id) === String(id)) {
-                        t.status = 'MENCARI PESERTA';
-                        approved = t;
-                    }
-                    return t;
-                });
-                localStorage.setItem(key, JSON.stringify(list));
-
-                // Feedback loop: buat notifikasi untuk Penyelenggara
-                if (approved) {
-                    var notifs = [];
-                    try {
-                        notifs = JSON.parse(localStorage.getItem('notifications') || '[]');
-                    } catch (e) {
-                        notifs = [];
-                    }
-                    if (!Array.isArray(notifs)) notifs = [];
-
-                    notifs.push({
-                        id: Date.now(),
-                        role: 'PENYELENGGARA',
-                        title: 'Turnamen Disetujui',
-                        message: 'Selamat! Turnamen ' + (approved.title || 'Anda') + ' telah disetujui oleh Super Admin dan sekarang berstatus Mencari Peserta.',
-                        isRead: false,
-                        time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-                    });
-                    localStorage.setItem('notifications', JSON.stringify(notifs));
-                }
-
-                window.location.reload();
-            });
-        })();
-    </script>
-    <script>
-        (function () {
-            var buttons = Array.prototype.slice.call(document.querySelectorAll('[data-admin-filter]'));
-            var rows = Array.prototype.slice.call(document.querySelectorAll('[data-admin-row]'));
-            if (!buttons.length) return;
-
-            function setActive(target) {
-                buttons.forEach(function (btn) {
-                    var active = btn === target;
-                    btn.className = active
-                        ? 'w-full text-left px-4 py-3 rounded-xl bg-slate-900 text-white font-semibold text-sm shadow-md transition-all'
-                        : 'w-full text-left px-4 py-3 rounded-xl text-slate-600 font-medium text-sm hover:bg-slate-50 hover:text-slate-900 transition-all';
-                });
-            }
-
-            buttons.forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    var filter = btn.dataset.adminFilter;
-                    rows.forEach(function (row) {
-                        var show = filter === 'SEMUA' || row.dataset.status === filter;
-                        row.classList.toggle('hidden', !show);
-                    });
-                    setActive(btn);
-                });
-            });
-        })();
-    </script>
-<?php $__env->stopPush(); ?>
-
-<?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\Users\ASUS\Projects\turnamen-esport\project-semester-3-arena-hub\resources\views\pages\admin\dashboard.blade.php ENDPATH**/ ?>
+</body>
+</html>
+<?php /**PATH C:\Users\ASUS\Projects\turnamen-esport\project-semester-3-arena-hub\resources\views\pages\admin\dashboard.blade.php ENDPATH**/ ?>
