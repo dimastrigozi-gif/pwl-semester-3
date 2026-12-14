@@ -91,15 +91,19 @@
                             <p class="text-[11px] text-arena-mute"><?php echo e($user['email'] ?? ''); ?></p>
                         </div>
 
-                        <a href="<?php echo e(route('dashboard')); ?>" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">
+                        <a href="<?php echo e($isAdmin ? route('admin.dashboard') : route('dashboard')); ?>" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">
                             <span class="h-1.5 w-1.5 rounded-full bg-arena-terra"></span> Dashboard
                         </a>
 
                         <a href="<?php echo e(route('profil')); ?>" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">Pengaturan Akun</a>
 
-                        <form method="POST" action="<?php echo e(route('logout')); ?>">
+                        <div class="border-t border-slate-100 my-1"></div>
+                        <form method="POST" action="<?php echo e(route('logout')); ?>" onsubmit="localStorage.removeItem('user');localStorage.removeItem('role');localStorage.removeItem('token');">
                             <?php echo csrf_field(); ?>
-                            <button type="submit" class="flex w-full items-center gap-2.5 border-t border-arena-line px-4 py-2.5 text-left text-[13px] text-arena-terra transition-colors hover:bg-arena-terra/5">Keluar</button>
+                            <button type="submit" class="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors cursor-pointer w-full text-left">
+                                <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.8"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+                                Logout
+                            </button>
                         </form>
                     </div>
                 </div>
@@ -126,10 +130,7 @@
             <?php if(! $user): ?>
                 <a href="<?php echo e(route('signin')); ?>" class="mt-2 block rounded-lg bg-arena-ink px-3 py-2.5 text-center text-sm font-medium text-arena-cream">Masuk</a>
             <?php else: ?>
-                <form method="POST" action="<?php echo e(route('logout')); ?>">
-                    <?php echo csrf_field(); ?>
-                    <button type="submit" class="mt-2 flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-arena-terra hover:bg-white">Keluar</button>
-                </form>
+                <a href="<?php echo e(route('dashboard')); ?>" class="mt-2 block rounded-lg bg-arena-ink px-3 py-2.5 text-center text-sm font-medium text-arena-cream">Dashboard</a>
             <?php endif; ?>
         </div>
     </div>

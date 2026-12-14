@@ -66,7 +66,16 @@
                 </nav>
             </div>
 
-            <div class="px-8 text-xs text-gray-500">ArenaHub v1.0.0</div>
+            <div class="px-4">
+                <form method="POST" action="<?php echo e(route('logout')); ?>" onsubmit="localStorage.removeItem('user');localStorage.removeItem('role');localStorage.removeItem('token');">
+                    <?php echo csrf_field(); ?>
+                    <button type="submit" class="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm font-semibold text-red-400 hover:bg-red-500/15 hover:text-red-300 transition-all cursor-pointer mb-3 border border-red-500/20">
+                        <svg viewBox="0 0 24 24" fill="none" class="h-[18px] w-[18px]" stroke="currentColor" stroke-width="1.8"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+                        Logout
+                    </button>
+                </form>
+                <div class="px-4 text-xs text-gray-500">ArenaHub v1.0.0</div>
+            </div>
         </div>
 
         
@@ -83,11 +92,26 @@
                         <svg viewBox="0 0 24 24" fill="none" class="h-6 w-6 text-gray-500" stroke="currentColor" stroke-width="1.7"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
                         <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full">1</span>
                     </div>
-                    <div class="flex items-center gap-3 border-l border-slate-200 pl-6">
-                        <img src="https://ui-avatars.com/api/?name=Super+Admin&background=13111c&color=fff" alt="Super Admin" class="w-8 h-8 rounded-full">
-                        <div>
-                            <p class="text-sm font-bold text-gray-900">Super Admin</p>
-                            <p class="text-xs text-gray-500">Admin Panel</p>
+                    <div class="relative">
+                        <button type="button" data-admin-profile-toggle class="flex items-center gap-3 border-l border-slate-200 pl-6 transition-colors hover:text-gray-900">
+                            <img src="https://ui-avatars.com/api/?name=Super+Admin&background=13111c&color=fff" alt="Super Admin" class="w-8 h-8 rounded-full">
+                            <div class="text-left">
+                                <p class="text-sm font-bold text-gray-900">Super Admin</p>
+                                <p class="text-xs text-gray-500">Admin Panel</p>
+                            </div>
+                            <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4 text-gray-500" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                        </button>
+
+                        <div data-admin-profile-menu class="hidden absolute right-0 mt-2 w-56 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-lg z-20">
+                            <a href="<?php echo e(route('admin.dashboard')); ?>" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 transition-colors hover:bg-gray-50">
+                                <span class="h-1.5 w-1.5 rounded-full bg-[#cc3333]"></span> Dashboard
+                            </a>
+                            <a href="<?php echo e(route('profil')); ?>" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 transition-colors hover:bg-gray-50">Pengaturan Akun</a>
+                            <div class="border-t border-slate-100 my-1"></div>
+                            <a href="<?php echo e(route('home')); ?>" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-600 transition-colors hover:bg-red-50">
+                                <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.8"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+                                Keluar Halaman
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -333,6 +357,20 @@
             </main>
         </div>
     </div>
+    <script>
+        (function () {
+            var toggle = document.querySelector('[data-admin-profile-toggle]');
+            var menu = document.querySelector('[data-admin-profile-menu]');
+            if (!toggle || !menu) return;
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                menu.classList.toggle('hidden');
+            });
+            document.addEventListener('click', function (e) {
+                if (!menu.contains(e.target)) menu.classList.add('hidden');
+            });
+        })();
+    </script>
 </body>
 </html>
 <?php /**PATH C:\Users\ASUS\Projects\turnamen-esport\project-semester-3-arena-hub\resources\views/pages/admin/dashboard.blade.php ENDPATH**/ ?>
