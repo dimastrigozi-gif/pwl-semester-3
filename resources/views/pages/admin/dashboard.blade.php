@@ -34,22 +34,22 @@
                 </div>
 
                 <nav class="flex flex-col gap-1 px-4 mt-8">
-                    <a href="#" class="flex items-center gap-3 bg-[#cc3333] text-white py-2.5 px-3.5 rounded-xl font-semibold text-[13px] focus:outline-none shadow-lg shadow-red-500/20">
+                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 bg-[#cc3333] text-white py-2.5 px-3.5 rounded-xl font-semibold text-[13px] focus:outline-none shadow-lg shadow-red-500/20">
                         <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.8"><path d="m3 11 9-8 9 8"/><path d="M5 9.8V21h14V9.8"/></svg>
                         Dashboard
                     </a>
 
-                    <a href="#" class="flex items-center gap-3 text-gray-300 hover:text-white hover:bg-white/10 py-2.5 px-3.5 rounded-xl font-medium text-[13px] transition-colors focus:outline-none">
+                    <a href="{{ route('admin.tournaments') }}" class="flex items-center gap-3 text-gray-300 hover:text-white hover:bg-white/10 py-2.5 px-3.5 rounded-xl font-medium text-[13px] transition-colors focus:outline-none">
                         <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.7"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3"/><path d="M12 13v4M9 20h6M10 20v-3h4v3"/></svg>
                         Kelola Turnamen
                     </a>
 
-                    <a href="#" class="flex items-center gap-3 text-gray-300 hover:text-white hover:bg-white/10 py-2.5 px-3.5 rounded-xl font-medium text-[13px] transition-colors focus:outline-none">
+                    <a href="{{ route('admin.users') }}" class="flex items-center gap-3 text-gray-300 hover:text-white hover:bg-white/10 py-2.5 px-3.5 rounded-xl font-medium text-[13px] transition-colors focus:outline-none">
                         <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.7"><path d="M16 19a4 4 0 0 0-8 0"/><circle cx="12" cy="9" r="3"/><path d="M5.5 19a3 3 0 0 1 2.8-2.9M18.5 19a3 3 0 0 0-2.8-2.9"/></svg>
                         Kelola User
                     </a>
 
-                    <a href="#" class="flex items-center gap-3 text-gray-300 hover:text-white hover:bg-white/10 py-2.5 px-3.5 rounded-xl font-medium text-[13px] transition-colors focus:outline-none">
+                    <a href="{{ route('admin.activity') }}" class="flex items-center gap-3 text-gray-300 hover:text-white hover:bg-white/10 py-2.5 px-3.5 rounded-xl font-medium text-[13px] transition-colors focus:outline-none">
                         <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                         Aktivitas
                     </a>
@@ -213,14 +213,14 @@
                             Aksi Cepat
                         </h3>
                         <div class="grid grid-cols-2 grid-rows-2 gap-3 flex-1 h-full">
-                            <button class="flex flex-col items-center justify-center h-full px-2 py-2 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors text-gray-700 font-medium text-[11px] gap-2">
+                            <a href="{{ route('admin.tournaments') }}" class="flex flex-col items-center justify-center h-full px-2 py-2 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors text-gray-700 font-medium text-[11px] gap-2">
                                 <svg viewBox="0 0 24 24" fill="none" class="h-7 w-7 text-[#cc3333]" stroke="currentColor" stroke-width="1.7"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3"/><path d="M12 13v4M9 20h6M10 20v-3h4v3"/></svg>
                                 Kelola Turnamen
-                            </button>
-                            <button class="flex flex-col items-center justify-center h-full px-2 py-2 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors text-gray-700 font-medium text-[11px] gap-2">
+                            </a>
+                            <a href="{{ route('admin.users') }}" class="flex flex-col items-center justify-center h-full px-2 py-2 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors text-gray-700 font-medium text-[11px] gap-2">
                                 <svg viewBox="0 0 24 24" fill="none" class="h-7 w-7 text-[#cc3333]" stroke="currentColor" stroke-width="1.7"><path d="M16 19a4 4 0 0 0-8 0"/><circle cx="12" cy="9" r="3"/><path d="M5.5 19a3 3 0 0 1 2.8-2.9M18.5 19a3 3 0 0 0-2.8-2.9"/></svg>
                                 Kelola User
-                            </button>
+                            </a>
                             <button class="flex flex-col items-center justify-center h-full px-2 py-2 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors text-gray-700 font-medium text-[11px] gap-2">
                                 <svg viewBox="0 0 24 24" fill="none" class="h-7 w-7 text-[#cc3333]" stroke="currentColor" stroke-width="1.7"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
                                 Lihat Laporan

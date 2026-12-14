@@ -911,6 +911,57 @@ class PageController extends Controller
         ]);
     }
 
+    public function tournamentsAdmin()
+    {
+        return view('pages.admin.tournaments');
+    }
+
+    public function activityAdmin()
+    {
+        return view('pages.admin.activity');
+    }
+
+    public function usersAdmin()
+    {
+        $users = User::query()
+            ->orderBy('name')
+            ->get()
+            ->map(function (User $user) {
+                $roleKey = match (true) {
+                    $user->hasRole('super_admin') => 'super_admin',
+                    $user->hasRole('organizer'), $user->hasRole('penyelenggara') => 'penyelenggara',
+                    default => 'peserta',
+                };
+
+                $roleLabel = [
+                    'super_admin' => 'Super Admin',
+                    'penyelenggara' => 'Penyelenggara',
+                    'peserta' => 'Peserta',
+                ][$roleKey];
+
+                $name = $user->name ?: 'Pengguna ArenaHub';
+                $initials = collect(explode(' ', trim($name)))
+                    ->filter()
+                    ->map(fn ($part) => strtoupper(substr($part, 0, 1)))
+                    ->take(2)
+                    ->implode('') ?: 'AR';
+
+                return [
+                    'name' => $name,
+                    'email' => $user->email,
+                    'role_key' => $roleKey,
+                    'role_label' => $roleLabel,
+                    'initials' => $initials,
+                    'joined' => $user->created_at ? $user->created_at->format('d M Y') : '-',
+                ];
+            })
+            ->all();
+
+        return view('pages.admin.users', [
+            'users' => $users,
+        ]);
+    }
+
     public function verifikasiTurnamen($id)
     {
         $turnamen = Tournament::findOrFail($id);

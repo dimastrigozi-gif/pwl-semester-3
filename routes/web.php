@@ -241,6 +241,9 @@ Route::get('/dashboard', [PageController::class, 'dashboardUser'])->middleware('
 // dashboard demo (super admin & peserta)
 Route::middleware('role:super_admin')->group(function () {
     Route::get('/dashboard/admin', [PageController::class, 'dashboardAdmin'])->name('admin.dashboard');
+    Route::get('/dashboard/admin/turnamen', [PageController::class, 'tournamentsAdmin'])->name('admin.tournaments');
+    Route::get('/dashboard/admin/user', [PageController::class, 'usersAdmin'])->name('admin.users');
+    Route::get('/dashboard/admin/aktivitas', [PageController::class, 'activityAdmin'])->name('admin.activity');
     Route::post('/dashboard/admin/turnamen/{id}/verifikasi', [PageController::class, 'verifikasiTurnamen'])->name('admin.verifikasi-turnamen');
     Route::post('/dashboard/admin/pencairan/{id}/cairkan', [PageController::class, 'cairkanPencairan'])->name('admin.cairkan-pencairan');
 });
