@@ -85,4 +85,4 @@ unset($__defined_vars, $__key, $__value); ?>
         </span>
     </div>
 </a>
-<?php /**PATH C:\Users\ASUS\Projects\turnamen-esport\project-semester-3-arena-hub\resources\views\components\poster-card.blade.php ENDPATH**/ ?>
+<?php /**PATH C:\Users\ASUS\Projects\turnamen-esport\project-semester-3-arena-hub\resources\views/components/poster-card.blade.php ENDPATH**/ ?>

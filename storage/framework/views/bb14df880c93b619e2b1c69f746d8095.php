@@ -21,4 +21,4 @@
         </div>
     </div>
 </section>
-<?php /**PATH C:\Users\ASUS\Projects\turnamen-esport\project-semester-3-arena-hub\resources\views\components\cta.blade.php ENDPATH**/ ?>
+<?php /**PATH C:\Users\ASUS\Projects\turnamen-esport\project-semester-3-arena-hub\resources\views/components/cta.blade.php ENDPATH**/ ?>

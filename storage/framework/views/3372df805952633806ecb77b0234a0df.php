@@ -115,4 +115,4 @@ unset($__defined_vars, $__key, $__value); ?>
         </div>
     </div>
 </a>
-<?php /**PATH C:\Users\ASUS\Projects\turnamen-esport\project-semester-3-arena-hub\resources\views\components\grid-card.blade.php ENDPATH**/ ?>
+<?php /**PATH C:\Users\ASUS\Projects\turnamen-esport\project-semester-3-arena-hub\resources\views/components/grid-card.blade.php ENDPATH**/ ?>
