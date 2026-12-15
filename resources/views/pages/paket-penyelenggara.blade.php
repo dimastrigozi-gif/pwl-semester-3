@@ -16,7 +16,7 @@
                     'Poster vertikal 3:4 otomatis',
                     'Kantong escrow & verifikasi admin',
                     'Bracket otomatis upper / lower',
-                    'Pool prize 8 tim Rp 600.000 · 16 tim Rp 1.000.000',
+                    'Pool prize 8 tim Rp 1.100.000 · 16 tim Rp 1.500.000',
                 ],
                 'highlight' => false,
             ],
@@ -30,7 +30,7 @@
                     'Deskripsi brosur & referensi desain khusus',
                     'Prioritas verifikasi admin',
                     'Halaman turnamen tanpa branding penyelenggara lain',
-                    'Pool prize 8 tim Rp 1.200.000 · 16 tim Rp 2.000.000',
+                    'Pool prize 8 tim Rp 3.000.000 · 16 tim Rp 5.000.000',
                 ],
                 'highlight' => true,
             ],
@@ -88,7 +88,7 @@
                     <p class="mt-1.5 max-w-lg text-[12.5px] leading-relaxed text-arena-mute">
                         Tetap bisa menggelar turnamen tanpa biaya promosi. Tidak tampil di spotlight, tapi
                         escrow, verifikasi admin, dan bracket otomatis tetap berjalan. Pool prize 8 tim Rp
-                        300.000 · 12 tim Rp 750.000.
+                        250.000 · 16 tim Rp 330.000.
                     </p>
                 </div>
                 <a href="{{ route('organizer.buat-turnamen') }}" class="inline-flex shrink-0 items-center justify-center rounded-lg border border-arena-ink/15 px-5 py-3 text-[13px] font-medium transition-colors hover:border-arena-ink/35">

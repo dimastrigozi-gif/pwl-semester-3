@@ -8,6 +8,7 @@ use App\Models\Registration;
 use App\Models\Team;
 use App\Models\Tournament;
 use App\Models\User;
+use App\Support\TournamentPackage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -138,7 +139,6 @@ class PageController extends Controller
         $pemenang = [
             'juara_1' => 'Garuda Esport',
             'juara_2' => 'Nexus Five',
-            'juara_3' => 'Radiant Squad',
             'mvp' => 'Reza "Viper"',
         ];
 
@@ -201,7 +201,6 @@ class PageController extends Controller
         $pemenang = [
             'juara_1' => 'Garuda Esport',
             'juara_2' => 'Nexus Five',
-            'juara_3' => 'Radiant Squad',
             'mvp' => 'Reza "Viper"',
         ];
 
@@ -214,6 +213,7 @@ class PageController extends Controller
             ->map(function (Tournament $t) use ($games, $statusLabels, $pemenang) {
                 $date = $t->start_date ? $t->start_date->copy() : Carbon::today();
                 $finished = $t->status === 'selesai';
+                $breakdown = TournamentPackage::breakdown($t->package ?? 'reguler', (int) $t->quota);
 
                 return [
                     'id' => $t->id,
@@ -233,8 +233,8 @@ class PageController extends Controller
                     'location' => 'Online - Server ArenaHub',
                     'participants' => $t->paid_registrations_count,
                     'quota' => $t->quota,
-                    'price' => (int) ($t->price ?? 0),
-                    'prize_pool' => (int) ($t->pool_prize ?? 0),
+                    'price' => $breakdown['biaya_pendaftaran'],
+                    'prize_pool' => $breakdown['pool_prize'],
                     'status' => $finished ? 'selesai' : 'upcoming',
                     'status_label' => $statusLabels[$t->status] ?? 'Akan Datang',
                     'description' => $t->description ?: 'Turnamen '.($games[$t->game] ?? $t->game).' online yang dikelola ArenaHub dengan escrow dan verifikasi admin.',
@@ -245,7 +245,7 @@ class PageController extends Controller
                         'Dana hadiah dikunci di escrow ArenaHub sampai turnamen selesai.',
                         'Keputusan panitia bersifat final.',
                     ],
-                    'prizes' => $this->rincianHadiah((int) ($t->pool_prize ?? 0), $finished ? $pemenang : []),
+                    'prizes' => $this->rincianHadiah($breakdown['pool_prize'], $finished ? $pemenang : []),
                 ];
             })
             ->values()
@@ -270,13 +270,13 @@ class PageController extends Controller
         $pemenang = [
             'juara_1' => 'Garuda Esport',
             'juara_2' => 'Nexus Five',
-            'juara_3' => 'Radiant Squad',
             'mvp' => 'Reza "Viper"',
         ];
 
         $status = $t->status ?? 'upcoming';
         $finished = $status === 'selesai';
         $date = $t->start_date ? $t->start_date->copy() : Carbon::today();
+        $breakdown = TournamentPackage::breakdown($t->package ?? 'reguler', (int) $t->quota);
 
         return [
             'id' => $t->id,
@@ -294,8 +294,8 @@ class PageController extends Controller
             'location' => 'Online - Server ArenaHub',
             'participants' => $t->paid_registrations_count,
             'quota' => $t->quota,
-            'price' => (int) ($t->price ?? 0),
-            'prize_pool' => (int) ($t->pool_prize ?? 0),
+            'price' => $breakdown['biaya_pendaftaran'],
+            'prize_pool' => $breakdown['pool_prize'],
             'status' => $status,
             'status_label' => $statusLabels[$status] ?? 'Akan Datang',
             'description' => $t->description ?: 'Turnamen '.($games[$t->game] ?? $t->game).' online yang dikelola ArenaHub dengan escrow dan verifikasi admin.',
@@ -306,15 +306,15 @@ class PageController extends Controller
                 'Dana hadiah dikunci di escrow ArenaHub sampai turnamen selesai.',
                 'Keputusan panitia bersifat final.',
             ],
-            'prizes' => $this->rincianHadiah((int) ($t->pool_prize ?? 0), $finished ? $pemenang : []),
+            'prizes' => $this->rincianHadiah($breakdown['pool_prize'], $finished ? $pemenang : []),
             'package' => $t->package ?? 'reguler',
             'is_spotlight' => ($t->package ?? 'reguler') !== 'reguler',
             'organizer_name' => $t->organizer_name ?: 'ArenaHub',
             'organizer_email' => $t->organizer_email,
-            'prize_1' => $t->prize_1,
-            'prize_2' => $t->prize_2,
-            'prize_mvp' => $t->prize_mvp,
-            'commission' => $t->commission,
+            'prize_1' => $breakdown['prizes'][0]['amount'],
+            'prize_2' => $breakdown['prizes'][1]['amount'],
+            'prize_mvp' => $breakdown['prizes'][2]['amount'],
+            'commission' => $breakdown['komisi'],
         ];
     }
 
@@ -344,21 +344,14 @@ class PageController extends Controller
     // rincian hadiah escrow, nama pemenang kosong sampai turnamen selesai
     private function rincianHadiah(int $pool, array $pemenang = []): array
     {
-        $komponen = [
-            ['key' => 'juara_1', 'label' => 'Juara 1', 'percent' => 50],
-            ['key' => 'juara_2', 'label' => 'Juara 2', 'percent' => 22],
-            ['key' => 'juara_3', 'label' => 'Juara 3', 'percent' => 12],
-            ['key' => 'mvp', 'label' => 'MVP', 'percent' => 6],
-            ['key' => 'komisi', 'label' => 'Komisi', 'percent' => 5],
-            ['key' => 'admin', 'label' => 'Admin', 'percent' => 5],
-        ];
+        $komponen = TournamentPackage::prizeRows($pool);
 
         return array_map(function ($item) use ($pool, $pemenang) {
             return [
                 'key' => $item['key'],
                 'label' => $item['label'],
                 'percent' => $item['percent'],
-                'amount' => (int) round($pool * $item['percent'] / 100),
+                'amount' => (int) ($item['amount'] ?? round($pool * $item['percent'] / 100)),
                 'winner' => $pemenang[$item['key']] ?? null,
             ];
         }, $komponen);

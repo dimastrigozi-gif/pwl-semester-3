@@ -7,6 +7,7 @@ use App\Models\Registration;
 use App\Models\Team;
 use App\Models\Tournament;
 use App\Models\User;
+use App\Support\TournamentPackage;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 
@@ -164,6 +165,19 @@ class DatabaseSeeder extends Seeder
             'Neon Wolves',
             'Solar Flare',
         ];
+
+        foreach ($tournaments as &$data) {
+            $breakdown = TournamentPackage::breakdown($data['package'], (int) $data['quota']);
+            $data['price'] = $breakdown['biaya_pendaftaran'];
+            $data['platform_fee'] = $breakdown['biaya_paket'];
+            $data['pool_prize'] = $breakdown['pool_prize'];
+            $data['commission'] = $breakdown['komisi'];
+            $prizes = $breakdown['prizes'];
+            $data['prize_1'] = $prizes[0]['amount'];
+            $data['prize_2'] = $prizes[1]['amount'];
+            $data['prize_mvp'] = $prizes[2]['amount'];
+        }
+        unset($data);
 
         foreach ($tournaments as $data) {
             $tournament = Tournament::updateOrCreate(

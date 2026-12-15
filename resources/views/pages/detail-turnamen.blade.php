@@ -22,10 +22,11 @@
         $isFinished = ($t['status'] ?? null) === 'selesai';
         $open = in_array($t['status'], ['mencari_peserta', 'upcoming'], true) && ! $full;
         $pool = (int) $t['prize_pool'];
+        $breakdown = \App\Support\TournamentPackage::breakdown($t['package'] ?? 'reguler', (int) ($t['quota'] ?? 16));
         $prizeRows = [
-            ['label' => 'Juara 1', 'icon' => '🏆', 'amount' => (int) ($t['prize_1'] ?? round($pool * 0.5))],
-            ['label' => 'Juara 2', 'icon' => '🥈', 'amount' => (int) ($t['prize_2'] ?? round($pool * 0.3))],
-            ['label' => 'MVP', 'icon' => '⭐', 'amount' => (int) ($t['prize_mvp'] ?? $pool - round($pool * 0.5) - round($pool * 0.3))],
+            ['label' => 'Juara 1', 'icon' => 'dY?+', 'amount' => (int) ($t['prize_1'] ?? $breakdown['prizes'][0]['amount'])],
+            ['label' => 'Juara 2', 'icon' => 'dY&#65533;^', 'amount' => (int) ($t['prize_2'] ?? $breakdown['prizes'][1]['amount'])],
+            ['label' => 'MVP', 'icon' => '&#65533;-?', 'amount' => (int) ($t['prize_mvp'] ?? $breakdown['prizes'][2]['amount'])],
         ];
         $organizerName = $t['organizer_name'] ?? 'ArenaHub';
         $currentRound = $t['current_round'] ?? 'Round 2 (Semifinal)';

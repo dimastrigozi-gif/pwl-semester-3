@@ -303,20 +303,7 @@
             };
 
             // Konfigurasi harga otomatis berdasarkan paket & jumlah slot tim.
-            var PRIZE_CONFIG = {
-                PREMIUM: {
-                    16: { tiket: 500000, pool: 5000000, j1: 3000000, j2: 1500000, mvp: 500000 },
-                    8:  { tiket: 750000, pool: 3000000, j1: 1800000, j2: 900000, mvp: 300000 }
-                },
-                PROMOSI: {
-                    16: { tiket: 150000, pool: 1500000, j1: 900000, j2: 450000, mvp: 150000 },
-                    8:  { tiket: 250000, pool: 1100000, j1: 660000, j2: 330000, mvp: 110000 }
-                },
-                REGULER: {
-                    16: { tiket: 30000, pool: 330000, j1: 198000, j2: 99000, mvp: 33000 },
-                    8:  { tiket: 50000, pool: 250000, j1: 150000, j2: 75000, mvp: 25000 }
-                }
-            };
+            var PRIZE_CONFIG = @json(\App\Support\TournamentPackage::frontendConfig());
 
             var params = new URLSearchParams(window.location.search);
             var paketParam = (params.get('paket') || '').toUpperCase();

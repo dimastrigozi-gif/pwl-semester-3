@@ -8,6 +8,7 @@ use App\Models\Registration;
 use App\Models\Team;
 use App\Models\Tournament;
 use App\Models\TournamentMatch;
+use App\Support\TournamentPackage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -84,26 +85,17 @@ class OrganizerController extends Controller
 
     private function paketData(string $paket, int $quota): array
     {
-        $pool = [
-            'reguler' => [8 => 300000, 16 => 1500000],
-            'promosi' => [8 => 600000, 16 => 1000000],
-            'premium' => [8 => 1200000, 16 => 2000000],
-        ][$paket][$quota] ?? 0;
+        $breakdown = TournamentPackage::breakdown($paket, $quota);
 
-        $fee = [
-            'reguler' => 50000,
-            'promosi' => 500000,
-            'premium' => 2000000,
-        ][$paket] ?? 50000;
-
-        return [$pool, $fee];
+        return [$breakdown['pool_prize'], $breakdown['biaya_paket'], $breakdown];
     }
 
     private function base44Fields(array $data, $organizer): array
     {
         $pool = (int) $data['pool_prize'];
-        $prize1 = (int) round($pool * 0.5);
-        $prize2 = (int) round($pool * 0.3);
+        $prizes = TournamentPackage::prizeRows($pool);
+        $prize1 = (int) $prizes[0]['amount'];
+        $prize2 = (int) $prizes[1]['amount'];
 
         return [
             'organizer_id' => $organizer?->id,
@@ -112,8 +104,8 @@ class OrganizerController extends Controller
             'is_spotlight' => ($data['paket'] ?? 'reguler') !== 'reguler',
             'prize_1' => $prize1,
             'prize_2' => $prize2,
-            'prize_mvp' => $pool - $prize1 - $prize2,
-            'commission' => max(0, ((int) ($data['price'] ?? 0) * (int) $data['quota']) - $pool),
+            'prize_mvp' => (int) $prizes[2]['amount'],
+            'commission' => (int) ($data['komisi'] ?? 0),
             'payout_account_type' => $data['payment_method'] ?? null,
             'payout_account_number' => $data['payment_account'] ?? null,
             'brochure_description' => $data['custom_banner_description'] ?? null,
@@ -141,7 +133,9 @@ class OrganizerController extends Controller
 
         $data['paket'] = $data['paket'] ?? 'reguler';
         $data['quota'] = (int) $data['quota'];
-        [$data['pool_prize'], $data['platform_fee']] = $this->paketData($data['paket'], $data['quota']);
+        [$data['pool_prize'], $data['platform_fee'], $breakdown] = $this->paketData($data['paket'], $data['quota']);
+        $data['price'] = $breakdown['biaya_pendaftaran'];
+        $data['komisi'] = $breakdown['komisi'];
 
         if ($request->hasFile('custom_banner_reference')) {
             $data['custom_banner_reference'] = $request->file('custom_banner_reference')->store('custom-banners', 'public');
