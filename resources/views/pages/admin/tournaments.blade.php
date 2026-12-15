@@ -163,7 +163,9 @@
                                 @endif
                             </div>
                         </div>
-                        <span class="flex-shrink-0 text-lg leading-none text-slate-400 transition-colors group-hover:text-slate-700" aria-hidden="true">↗</span>
+                        <a href="{{ route('admin.turnamen-detail', ['id' => $tournament['id'], 'status' => $tournament['filter']]) }}"
+                           class="flex-shrink-0 rounded-lg p-1 text-lg leading-none text-slate-400 transition-colors hover:bg-slate-100 hover:text-[#cc3333] group-hover:text-slate-700"
+                           aria-label="Buka detail turnamen {{ $tournament['title'] }}">↗</a>
                     </div>
 
                     <p class="mt-3 flex items-center gap-1.5 text-[11px] text-slate-500">

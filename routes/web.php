@@ -242,6 +242,7 @@ Route::get('/dashboard', [PageController::class, 'dashboardUser'])->middleware('
 Route::middleware('role:super_admin')->group(function () {
     Route::get('/dashboard/admin', [PageController::class, 'dashboardAdmin'])->name('admin.dashboard');
     Route::get('/dashboard/admin/turnamen', [PageController::class, 'tournamentsAdmin'])->name('admin.tournaments');
+    Route::get('/dashboard/admin/turnamen/{id}', [PageController::class, 'turnamenDetailAdmin'])->name('admin.turnamen-detail');
     Route::get('/dashboard/admin/user', [PageController::class, 'usersAdmin'])->name('admin.users');
     Route::get('/dashboard/admin/aktivitas', [PageController::class, 'activityAdmin'])->name('admin.activity');
     Route::post('/dashboard/admin/turnamen/{id}/verifikasi', [PageController::class, 'verifikasiTurnamen'])->name('admin.verifikasi-turnamen');

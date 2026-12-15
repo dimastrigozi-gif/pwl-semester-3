@@ -916,6 +916,13 @@ class PageController extends Controller
         return view('pages.admin.tournaments');
     }
 
+    public function turnamenDetailAdmin($id)
+    {
+        return view('pages.admin.turnamen-detail', [
+            'id' => (int) $id,
+        ]);
+    }
+
     public function activityAdmin()
     {
         return view('pages.admin.activity');

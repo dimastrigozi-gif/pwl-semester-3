@@ -32,7 +32,7 @@
 
         $navItems = [
             ['label' => 'Dashboard', 'href' => route('admin.dashboard'), 'active' => request()->routeIs('admin.dashboard'), 'icon' => 'dashboard'],
-            ['label' => 'Kelola Turnamen', 'href' => route('admin.tournaments'), 'active' => request()->routeIs('admin.tournaments'), 'icon' => 'trophy'],
+            ['label' => 'Kelola Turnamen', 'href' => route('admin.tournaments'), 'active' => request()->routeIs('admin.tournaments', 'admin.turnamen-detail'), 'icon' => 'trophy'],
             ['label' => 'Kelola User', 'href' => route('admin.users'), 'active' => request()->routeIs('admin.users'), 'icon' => 'users'],
             ['label' => 'Aktivitas', 'href' => route('admin.activity'), 'active' => request()->routeIs('admin.activity'), 'icon' => 'clock'],
             ['label' => 'Laporan', 'href' => '#', 'active' => false, 'icon' => 'document'],
