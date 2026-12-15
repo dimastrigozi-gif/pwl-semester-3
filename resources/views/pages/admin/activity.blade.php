@@ -1,301 +1,296 @@
 @extends('layouts.admin-panel')
 
 @section('title', 'Aktivitas — ArenaHub')
-@section('description', 'Riwayat aktivitas dan transaksi turnamen ArenaHub.')
+@section('description', 'Audit trail semua kejadian di platform ArenaHub.')
 
 @section('content')
     @php
-        $items = [
+        $auditLogs = [
             [
                 'id' => 1,
+                'group' => 'HARI INI · 20 DES 2026',
+                'category' => 'Turnamen',
+                'iconType' => 'dana',
                 'title' => 'MLBB Legends Cup — Premium 16 Team',
-                'mark' => 'ML',
-                'mark_class' => 'bg-pink-50 text-pink-600',
-                'category' => 'PREMIUM',
-                'date_label' => 'Sabtu, 20 Desember 2026',
-                'date_short' => '20 Des 2026',
+                'subtitle' => 'Buka Pendaftaran · Sisa 1 Slot (15/16 tim) · Escrow Rp 5.000.000',
                 'time' => '16:36',
-                'month' => 'Desember',
-                'status' => 'Buka Pendaftaran · Sisa 1 Slot (15/16 tim)',
-                'status_color' => 'text-emerald-600',
-                'amount' => 'Rp 5.000.000',
-                'method' => 'Escrow ArenaHub (SmartPay)',
-                'detail_status' => 'Buka Pendaftaran',
-                'team_info' => '15/16 tim terdaftar',
+                'date' => '20 Des 2026',
+                'paket' => 'PREMIUM',
+                'status' => 'Buka Pendaftaran',
+                'peserta' => '15/16 tim terdaftar',
+                'poolPrize' => 'Rp 5.000.000',
+                'totalBayar' => 'Rp 5.000.000',
+                'metode' => 'Escrow ArenaHub (SmartPay)',
+                'idTransaksi' => 'ID ARENAHUB •••• 8001',
             ],
             [
                 'id' => 2,
+                'group' => 'HARI INI · 21 DES 2026',
+                'category' => 'Turnamen',
+                'iconType' => 'turnamen',
                 'title' => 'MLBB Legends Cup — Premium 8 Team',
-                'mark' => 'ML',
-                'mark_class' => 'bg-pink-50 text-pink-600',
-                'category' => 'PREMIUM',
-                'date_label' => 'Minggu, 21 Desember 2026',
-                'date_short' => '21 Des 2026',
+                'subtitle' => 'Sedang berjalan di: Round 2 (Semifinal) · Live Now (8/8 tim)',
                 'time' => '14:10',
-                'month' => 'Desember',
-                'status' => 'Sedang berjalan di: Round 2 (Semifinal) · Live Now (8/8 tim)',
-                'status_color' => 'text-red-500',
-                'amount' => 'Rp 3.000.000',
-                'method' => 'Escrow ArenaHub (SmartPay)',
-                'detail_status' => 'Berjalan',
-                'team_info' => '8/8 tim (penuh)',
+                'date' => '21 Des 2026',
+                'paket' => 'PREMIUM',
+                'status' => 'Sedang Berjalan (Round 2 Semifinal)',
+                'peserta' => '8/8 tim terdaftar',
+                'poolPrize' => 'Rp 3.000.000',
+                'totalBayar' => 'Rp 3.000.000',
+                'metode' => 'Escrow ArenaHub (SmartPay)',
+                'idTransaksi' => 'ID ARENAHUB •••• 8002',
             ],
             [
                 'id' => 3,
+                'group' => 'KEMARIN · 27 DES 2026',
+                'category' => 'Turnamen',
+                'iconType' => 'turnamen',
                 'title' => 'TURNAMEN UKM RPB CUP EFOOTBALL',
-                'mark' => 'EFB',
-                'mark_class' => 'bg-amber-50 text-amber-700',
-                'category' => 'PROMOSI',
-                'date_label' => 'Sabtu, 27 Desember 2026',
-                'date_short' => '27 Des 2026',
+                'subtitle' => 'Buka Pendaftaran · Sisa 1 Slot (15/16 tim)',
                 'time' => '10:05',
-                'month' => 'Desember',
-                'status' => 'Buka Pendaftaran · Sisa 1 Slot (15/16 tim)',
-                'status_color' => 'text-emerald-600',
-                'amount' => 'Rp 1.500.000',
-                'method' => 'Escrow ArenaHub (SmartPay)',
-                'detail_status' => 'Buka Pendaftaran',
-                'team_info' => '15/16 tim terdaftar',
+                'date' => '27 Des 2026',
+                'paket' => 'PROMOSI',
+                'status' => 'Buka Pendaftaran',
+                'peserta' => '15/16 tim terdaftar',
+                'poolPrize' => 'Rp 1.500.000',
+                'totalBayar' => 'Rp 1.500.000',
+                'metode' => 'Escrow ArenaHub (SmartPay)',
+                'idTransaksi' => 'ID ARENAHUB •••• 8003',
             ],
             [
                 'id' => 4,
-                'title' => 'TURNAMEN MLBB POLIWANGI CUP',
-                'mark' => 'ML',
-                'mark_class' => 'bg-pink-50 text-pink-600',
-                'category' => 'PROMOSI',
-                'date_label' => 'Minggu, 28 Desember 2026',
-                'date_short' => '28 Des 2026',
-                'time' => '09:30',
-                'month' => 'Desember',
-                'status' => 'Buka Pendaftaran (4/8 tim)',
-                'status_color' => 'text-emerald-600',
-                'amount' => 'Rp 1.100.000',
-                'method' => 'Escrow ArenaHub (SmartPay)',
-                'detail_status' => 'Buka Pendaftaran',
-                'team_info' => '4/8 tim terdaftar',
+                'group' => 'KEMARIN · 27 DES 2026',
+                'category' => 'User',
+                'iconType' => 'user',
+                'title' => 'Verifikasi penyelenggara UKM Poliwangi disetujui',
+                'subtitle' => 'Super Admin menyetujui pengajuan penyelenggara turnamen.',
+                'time' => '09:20',
+                'date' => '27 Des 2026',
+                'paket' => 'PROMOSI',
+                'status' => 'Terverifikasi',
+                'peserta' => 'Penyelenggara',
+                'poolPrize' => '-',
+                'totalBayar' => 'Rp 500.000',
+                'metode' => 'Escrow ArenaHub (SmartPay)',
+                'idTransaksi' => 'ID ARENAHUB •••• 8004',
             ],
-            [
-                'id' => 5,
-                'title' => 'Turnamen Reguler 16 Tim',
-                'mark' => 'ML',
-                'mark_class' => 'bg-pink-50 text-pink-600',
-                'category' => 'REGULER',
-                'date_label' => 'Sabtu, 3 Januari 2027',
-                'date_short' => '3 Jan 2027',
-                'time' => '13:45',
-                'month' => 'Januari',
-                'status' => 'Sedang berjalan di: Round 2 (Semifinal) · Live Now (16/16 tim)',
-                'status_color' => 'text-red-500',
-                'amount' => 'Rp 330.000',
-                'method' => 'Escrow ArenaHub (SmartPay)',
-                'detail_status' => 'Berjalan',
-                'team_info' => '16/16 tim (penuh)',
-            ],
-            [
-                'id' => 6,
-                'title' => 'Turnamen Reguler 8 Tim',
-                'mark' => 'ML',
-                'mark_class' => 'bg-pink-50 text-pink-600',
-                'category' => 'REGULER',
-                'date_label' => 'Minggu, 4 Januari 2027',
-                'date_short' => '4 Jan 2027',
-                'time' => '16:36',
-                'month' => 'Januari',
-                'status' => 'Selesai (8/8 tim)',
-                'status_color' => 'text-slate-500',
-                'amount' => 'Rp 250.000',
-                'method' => 'Escrow ArenaHub (SmartPay)',
-                'detail_status' => 'Selesai',
-                'team_info' => '8/8 tim (selesai)',
-            ],
+        ];
+
+        $iconStyles = [
+            'dana' => ['mark' => 'Rp', 'class' => 'bg-emerald-50 text-emerald-600'],
+            'turnamen' => ['mark' => 'TR', 'class' => 'bg-amber-50 text-amber-600'],
+            'user' => ['mark' => 'US', 'class' => 'bg-blue-50 text-blue-600'],
+            'keamanan' => ['mark' => 'SK', 'class' => 'bg-red-50 text-red-600'],
+        ];
+
+        $grouped = [];
+        foreach ($auditLogs as $log) {
+            $grouped[$log['group']][] = $log;
+        }
+
+        $filters = ['Semua', 'Dana', 'Turnamen', 'User', 'Keamanan'];
+        $dates = ['20 Des 2026', '21 Des 2026', '27 Des 2026'];
+
+        $summary = [
+            ['label' => 'Turnamen', 'count' => 128, 'bar' => 'bg-[#cc3333]', 'width' => '85%'],
+            ['label' => 'User', 'count' => 96, 'bar' => 'bg-emerald-500', 'width' => '65%'],
+            ['label' => 'Dana', 'count' => 41, 'bar' => 'bg-amber-400', 'width' => '40%'],
+            ['label' => 'Keamanan', 'count' => 9, 'bar' => 'bg-slate-600', 'width' => '15%'],
         ];
     @endphp
 
     <div>
-        {{-- Header (admin theme) --}}
-        <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+        {{-- HEADER --}}
+        <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900">Aktivitas</h1>
-                <p class="mt-1 text-xs text-gray-500">Riwayat aktivitas dan transaksi turnamen ArenaHub.</p>
+                <p class="text-xs font-bold tracking-widest text-[#cc3333] uppercase mb-1">AUDIT TRAIL</p>
+                <h1 class="text-3xl font-bold text-slate-900">Aktivitas</h1>
+                <p class="text-sm text-slate-500 mt-1">Jejak semua kejadian di platform, dari pendaftaran sampai pencairan dana.</p>
             </div>
-            <button type="button" id="activity-export" class="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 bg-white text-gray-500 shadow-sm transition-colors hover:bg-slate-50 hover:text-gray-800" aria-label="Ekspor aktivitas" title="Ekspor">
-                <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5" stroke="currentColor" stroke-width="1.8">
-                    <path d="M12 3v12"/>
-                    <path d="m7 11 5 5 5-5"/>
-                    <path d="M5 19h14"/>
-                </svg>
-            </button>
-        </div>
-
-        {{-- Search + filter --}}
-        <div class="mb-5 flex items-center gap-3">
-            <label class="flex flex-1 items-center gap-3 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm text-gray-500 shadow-sm">
-                <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4 flex-shrink-0 text-gray-400" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
-                <input type="search" id="activity-search" placeholder="Cari turnamen atau aktivitas..." class="w-full bg-transparent text-sm text-gray-700 placeholder:text-gray-400 focus:outline-none">
-            </label>
-            <button type="button" id="activity-filter-btn" class="grid h-10 w-10 flex-shrink-0 place-items-center rounded-full border border-slate-200 bg-white text-gray-500 shadow-sm transition-colors hover:bg-slate-50 hover:text-gray-800" aria-label="Filter" title="Filter">
-                <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5" stroke="currentColor" stroke-width="1.8">
-                    <path d="M4 5h16M7 12h10M10 19h4"/>
-                </svg>
-            </button>
-        </div>
-
-        {{-- List --}}
-        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm ">
-            <div id="activity-list">
-                @foreach ($items as $item)
-                    <article class="activity-item border-b border-slate-100"
-                            
-                             data-search="{{ strtolower($item['title'].' '.$item['category'].' '.$item['status'].' '.$item['amount'].' '.$item['date_label']) }}">
-                        <div class="px-4 md:px-6 py-4 flex items-start gap-3 sm:gap-4">
-                            <div class="grid h-11 w-11 flex-shrink-0 place-items-center rounded-xl {{ $item['mark_class'] }} text-[12px] font-extrabold tracking-tight">
-                                {{ $item['mark'] }}
-                            </div>
-
-                            <div class="min-w-0 flex-1">
-                                <div class="flex items-start justify-between gap-3">
-                                    <div class="min-w-0">
-                                        <h2 class="text-[14px] sm:text-[15px] font-bold text-slate-900 leading-snug">{{ $item['title'] }}</h2>
-                                        <p class="mt-1 text-[11px] text-slate-500">{{ $item['date_short'] }} &bull; {{ $item['time'] }}</p>
-                                    </div>
-                                    <div class="flex-shrink-0 text-right">
-                                        <p class="text-[13px] sm:text-sm font-bold text-slate-900 whitespace-nowrap">{{ $item['amount'] }}</p>
-                                        <p class="mt-1 text-[10px] font-semibold {{ $item['status_color'] }}">{{ $item['category'] }}</p>
-                                    </div>
-                                </div>
-
-                                <p class="mt-2 text-[11px] text-slate-500 leading-relaxed">{{ $item['status'] }}</p>
-
-                                <button type="button"
-                                        class="activity-detail-btn mt-3 flex w-full items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-left transition-colors hover:bg-slate-100"
-                                        data-detail='@json($item)'>
-                                    <span class="text-[12px] font-semibold text-[#cc3333]">Lihat detail</span>
-                                    <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4 text-slate-400" stroke="currentColor" stroke-width="1.8"><path d="m9 6 6 6-6 6"/></svg>
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-                @endforeach
-            </div>
-
-            <div id="activity-empty" class="hidden px-6 py-14 text-center">
-                <div class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-slate-100 text-slate-400">
-                    <svg viewBox="0 0 24 24" fill="none" class="h-6 w-6" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
+            <div class="flex items-center gap-2">
+                <div class="relative">
+                    <button type="button" id="date-picker-btn"
+                            class="bg-white border border-slate-200 px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+                        Pilih tanggal
+                    </button>
+                    <div id="date-menu" class="hidden absolute right-0 z-20 mt-2 w-44 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+                        <button type="button" class="date-option block w-full px-4 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50" data-date="all">Semua tanggal</button>
+                        @foreach ($dates as $date)
+                            <button type="button" class="date-option block w-full px-4 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50" data-date="{{ $date }}">{{ $date }}</button>
+                        @endforeach
+                    </div>
                 </div>
-                <p class="mt-3 text-sm font-semibold text-slate-600">Aktivitas tidak ditemukan.</p>
-                <p class="mt-1 text-xs text-slate-400">Coba bulan lain atau ubah kata kunci pencarian.</p>
+                <button type="button" id="export-log-btn"
+                        class="bg-white border border-slate-200 px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+                    Ekspor log
+                </button>
+            </div>
+        </div>
+
+        {{-- LAYOUT 2 KOLOM --}}
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+            {{-- KIRI: FEED AUDIT TRAIL --}}
+            <div class="lg:col-span-8">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                    {{-- FILTER PILL TABS --}}
+                    <div id="filter-tabs" class="flex flex-wrap gap-2 mb-2">
+                        @foreach ($filters as $filter)
+                            <button type="button"
+                                    class="filter-pill {{ $loop->first ? 'bg-slate-900 text-white px-4 py-1.5 rounded-full text-xs font-bold' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 px-4 py-1.5 rounded-full text-xs font-semibold' }}"
+                                    data-filter="{{ $filter }}">{{ $filter }}</button>
+                        @endforeach
+                    </div>
+
+                    {{-- FEED --}}
+                    <div id="audit-feed">
+                        @foreach ($grouped as $group => $logs)
+                            <div data-group>
+                                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mt-5 mb-3">{{ $group }}</p>
+                                @foreach ($logs as $log)
+                                    @php $style = $iconStyles[$log['iconType']] ?? $iconStyles['turnamen']; @endphp
+                                    <div class="activity-item flex items-center justify-between gap-4 py-3.5 border-b border-slate-100 hover:bg-slate-50/60 transition-colors rounded-xl px-2"
+                                         data-category="{{ $log['category'] }}"
+                                         data-date="{{ $log['date'] }}">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold flex-shrink-0 {{ $style['class'] }}">
+                                                {{ $style['mark'] }}
+                                            </div>
+                                            <div class="min-w-0">
+                                                <p class="text-sm font-bold text-slate-900 truncate">{{ $log['title'] }}</p>
+                                                <p class="text-xs text-slate-500 mt-0.5 truncate">{{ $log['subtitle'] }}</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex flex-col items-end gap-1.5 flex-shrink-0">
+                                            <span class="text-xs font-mono text-slate-400">{{ $log['time'] }}</span>
+                                            <button type="button"
+                                                    class="activity-detail-btn bg-slate-100 hover:bg-[#cc3333] hover:text-white text-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                                                    data-detail='@json($log)'>
+                                                Detail aktivitas
+                                            </button>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endforeach
+                    </div>
+
+                    {{-- EMPTY STATE --}}
+                    <div id="audit-empty" class="hidden py-14 text-center">
+                        <p class="text-sm font-semibold text-slate-600">Tidak ada aktivitas pada filter ini.</p>
+                        <p class="mt-1 text-xs text-slate-400">Coba pilih kategori atau tanggal lain.</p>
+                    </div>
+                </div>
+            </div>
+
+            {{-- KANAN: RINGKASAN & PERHATIAN --}}
+            <div class="lg:col-span-4 flex flex-col gap-4">
+                {{-- CARD GELAP --}}
+                <div class="bg-[#1F1A17] text-white p-6 rounded-2xl shadow-md">
+                    <p class="text-[10px] font-bold tracking-widest text-red-400 uppercase">PERLU PERHATIAN</p>
+                    <p class="text-4xl font-extrabold mt-2">3</p>
+                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">kejadian butuh tindakan; 1 verifikasi, 1 login mencurigakan, 1 laporan peserta.</p>
+                </div>
+
+                {{-- CARD PUTIH --}}
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">RINGKASAN 7 HARI</p>
+                    <h2 class="text-base font-bold text-slate-900 mb-4">Jenis aktivitas</h2>
+                    <div class="flex flex-col gap-3">
+                        @foreach ($summary as $row)
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-xs font-semibold text-slate-700">{{ $row['label'] }}</span>
+                                    <span class="text-xs font-mono font-bold text-slate-900">{{ $row['count'] }}</span>
+                                </div>
+                                <div class="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                                    <div class="h-2 rounded-full {{ $row['bar'] }}" style="width: {{ $row['width'] }}"></div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    {{-- Detail modal (DANA-style receipt) --}}
-    <div id="activity-modal" class="fixed inset-0 z-50 hidden" aria-hidden="true">
-        <div id="activity-modal-backdrop" class="absolute inset-0 bg-slate-900/45"></div>
-        <div class="relative flex min-h-full items-end sm:items-center justify-center p-0 sm:p-4">
-            <div class="relative w-full sm:max-w-[460px] bg-[#F3F6FA] sm:rounded-2xl rounded-t-2xl shadow-2xl max-h-[92vh] overflow-y-auto">
-                {{-- modal header --}}
-                <div class="sticky top-0 z-10 flex items-center justify-between bg-[#F3F6FA]/95 px-5 py-4 backdrop-blur sm:rounded-t-2xl">
-                    <div class="w-9"></div>
-                    <p class="text-sm font-semibold text-slate-700">Detail Aktivitas</p>
-                    <button type="button" id="activity-modal-close" class="grid h-9 w-9 place-items-center rounded-full text-slate-500 hover:bg-slate-200/70 transition-colors" aria-label="Tutup">
-                        <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18"/></svg>
-                    </button>
-                </div>
+    {{-- MODAL DETAIL AKTIVITAS --}}
+    <div id="activity-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" aria-hidden="true">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            {{-- Header --}}
+            <div class="p-5 border-b border-slate-100 flex justify-between items-center">
+                <span class="w-6"></span>
+                <h2 class="text-base font-bold text-slate-900">Detail Aktivitas</h2>
+                <button type="button" id="activity-modal-close" class="text-slate-400 hover:text-slate-800 transition-colors" aria-label="Tutup">
+                    <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+            </div>
 
-                <div class="px-5 pb-6">
-                    {{-- receipt card --}}
-                    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                        <div class="px-5 pt-5 pb-4">
-                            {{-- QRIS / category frame --}}
-                            <div class="flex items-start justify-between gap-4">
-                                <div class="relative grid h-14 w-14 place-items-center rounded-xl border-2 border-slate-200 bg-slate-50">
-                                    <span class="absolute -top-1 -left-1 h-3 w-3 border-t-2 border-l-2 border-[#cc3333] rounded-tl-sm"></span>
-                                    <span class="absolute -top-1 -right-1 h-3 w-3 border-t-2 border-r-2 border-[#cc3333] rounded-tr-sm"></span>
-                                    <span class="absolute -bottom-1 -left-1 h-3 w-3 border-b-2 border-l-2 border-[#cc3333] rounded-bl-sm"></span>
-                                    <span class="absolute -bottom-1 -right-1 h-3 w-3 border-b-2 border-r-2 border-[#cc3333] rounded-br-sm"></span>
-                                    <span class="text-[10px] font-extrabold tracking-wide text-[#cc3333]">QRIS</span>
-                                </div>
-                                <div class="text-right">
-                                    <p id="detail-date" class="text-[11px] text-slate-500">-</p>
-                                    <p id="detail-id" class="mt-1 text-[11px] font-medium text-slate-400">ID ARENAHUB ••••0000</p>
-                                </div>
-                            </div>
-
-                            <div class="mt-5 flex items-start gap-3">
-                                <span class="mt-0.5 grid h-7 w-7 flex-shrink-0 place-items-center rounded-full bg-emerald-500 text-white">
-                                    <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4 10-10"/></svg>
-                                </span>
-                                <div>
-                                    <p class="text-[15px] font-bold text-emerald-600">Transaksi berhasil!</p>
-                                    <p id="detail-subtitle" class="mt-1 text-[13px] text-slate-600">Pembayaran turnamen ke -</p>
-                                </div>
-                            </div>
-
-                            {{-- Total bayar highlight --}}
-                            <div class="mt-4 flex items-center justify-between gap-3 rounded-xl border border-red-100 bg-red-50/60 px-4 py-3">
-                                <span class="text-sm font-medium text-slate-700">Total Bayar</span>
-                                <span class="flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
-                                    <span id="detail-amount">Rp 0</span>
-                                    <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4 text-slate-400" stroke="currentColor" stroke-width="1.8"><path d="m9 6 6 6-6 6"/></svg>
-                                </span>
-                            </div>
-
-                            <div class="mt-4 flex items-center justify-between gap-3 py-2">
-                                <span class="text-[13px] text-slate-500">Metode Pembayaran</span>
-                                <span id="detail-method" class="text-[13px] font-semibold text-slate-800 text-right">-</span>
-                            </div>
-
-                            <div class="border-t border-dashed border-slate-200"></div>
-
-                            {{-- Expandable detail --}}
-                            <button type="button" id="detail-toggle" class="flex w-full items-center justify-between gap-3 py-3 text-left">
-                                <span class="text-[13px] font-semibold text-slate-800">Detail Transaksi</span>
-                                <svg id="detail-toggle-icon" viewBox="0 0 24 24" fill="none" class="h-4 w-4 text-slate-400 transition-transform" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg>
-                            </button>
-                            <div id="detail-extra" class="hidden pb-3">
-                                <div class="space-y-2.5 rounded-xl bg-slate-50 px-4 py-3 text-[12px]">
-                                    <div class="flex items-start justify-between gap-3">
-                                        <span class="text-slate-500">Nama Turnamen</span>
-                                        <span id="detail-name" class="font-medium text-slate-800 text-right">-</span>
-                                    </div>
-                                    <div class="flex items-start justify-between gap-3">
-                                        <span class="text-slate-500">Kategori</span>
-                                        <span id="detail-category" class="font-medium text-slate-800 text-right">-</span>
-                                    </div>
-                                    <div class="flex items-start justify-between gap-3">
-                                        <span class="text-slate-500">Status</span>
-                                        <span id="detail-status" class="font-medium text-slate-800 text-right">-</span>
-                                    </div>
-                                    <div class="flex items-start justify-between gap-3">
-                                        <span class="text-slate-500">Tim / Peserta</span>
-                                        <span id="detail-team" class="font-medium text-slate-800 text-right">-</span>
-                                    </div>
-                                    <div class="flex items-start justify-between gap-3">
-                                        <span class="text-slate-500">Pool Prize</span>
-                                        <span id="detail-pool" class="font-semibold text-slate-900 text-right">-</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <button type="button" id="detail-view-tournament" class="mt-2 flex w-full items-center justify-center rounded-xl bg-[#cc3333] px-4 py-3 text-sm font-bold tracking-wide text-white shadow-sm hover:bg-[#b52d2d] transition-colors">
-                                LIHAT TURNAMEN
-                            </button>
-                        </div>
-
-                        {{-- jagged receipt edge --}}
-                        <div class="relative h-5 bg-white">
-                            <div class="absolute inset-x-0 bottom-0 h-5" style="background: radial-gradient(circle at 10px -5px, transparent 12px, #F3F6FA 13px); background-size: 20px 20px; background-position: 0 0;"></div>
-                        </div>
-                    </div>
-
-                    {{-- receipt preview strip --}}
-                    <div class="mx-4 -mt-1 rounded-b-xl border border-t-0 border-slate-200 bg-white/80 px-4 py-3">
-                        <div class="flex items-center justify-between text-[10px] text-slate-400">
-                            <span>ArenaHub &bull; Bukti aktivitas turnamen</span>
-                            <span id="detail-receipt-id">#AH-0000</span>
-                        </div>
+            {{-- Konten --}}
+            <div class="p-6 overflow-y-auto flex flex-col gap-4">
+                {{-- Baris atas --}}
+                <div class="flex items-start justify-between gap-4">
+                    <div class="w-12 h-12 border-2 border-dashed border-red-300 rounded-xl flex items-center justify-center text-[9px] font-bold text-[#cc3333]">QRIS</div>
+                    <div class="text-right">
+                        <p id="detail-date" class="text-xs text-slate-500">-</p>
+                        <p id="detail-id" class="text-xs text-slate-400 mt-0.5">-</p>
                     </div>
                 </div>
+
+                {{-- Status sukses --}}
+                <div class="flex items-start gap-3">
+                    <span class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center flex-shrink-0">
+                        <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="2.2"><path d="m5 12 4 4 10-10"/></svg>
+                    </span>
+                    <div>
+                        <p class="text-base font-bold text-emerald-600">Transaksi berhasil!</p>
+                        <p id="detail-subtitle" class="text-xs text-slate-600 mt-0.5">-</p>
+                    </div>
+                </div>
+
+                {{-- Total bayar --}}
+                <div class="bg-red-50/70 border border-red-100 rounded-xl p-4 flex justify-between items-center">
+                    <span class="text-sm font-semibold text-slate-700">Total Bayar</span>
+                    <span id="detail-amount" class="text-lg font-extrabold text-slate-900">-</span>
+                </div>
+
+                {{-- Metode --}}
+                <div class="flex justify-between text-xs py-2 border-b border-slate-100">
+                    <span class="text-slate-500">Metode Pembayaran</span>
+                    <span id="detail-method" class="font-semibold text-slate-800 text-right">Escrow ArenaHub (SmartPay)</span>
+                </div>
+
+                {{-- Detail transaksi --}}
+                <div class="bg-slate-50 rounded-2xl p-4 flex flex-col gap-2.5 text-xs">
+                    <p class="font-bold text-slate-700 mb-1">Detail Transaksi</p>
+                    <div class="flex items-start justify-between gap-3">
+                        <span class="text-slate-500">Nama Turnamen</span>
+                        <span id="detail-name" class="font-medium text-slate-800 text-right">-</span>
+                    </div>
+                    <div class="flex items-start justify-between gap-3">
+                        <span class="text-slate-500">Kategori</span>
+                        <span id="detail-category" class="font-medium text-slate-800 text-right">-</span>
+                    </div>
+                    <div class="flex items-start justify-between gap-3">
+                        <span class="text-slate-500">Status</span>
+                        <span id="detail-status" class="font-medium text-slate-800 text-right">-</span>
+                    </div>
+                    <div class="flex items-start justify-between gap-3">
+                        <span class="text-slate-500">Tim / Peserta</span>
+                        <span id="detail-team" class="font-medium text-slate-800 text-right">-</span>
+                    </div>
+                    <div class="flex items-start justify-between gap-3">
+                        <span class="text-slate-500">Pool Prize</span>
+                        <span id="detail-pool" class="font-semibold text-slate-900 text-right">-</span>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Footer --}}
+            <div class="p-5 border-t border-slate-100">
+                <button type="button" id="detail-view-tournament"
+                        class="w-full bg-[#cc3333] hover:bg-red-700 text-white font-bold py-3 rounded-xl text-sm uppercase tracking-wide transition-colors">
+                    LIHAT TURNAMEN
+                </button>
             </div>
         </div>
     </div>
@@ -305,42 +300,84 @@
     <script>
         (function () {
             var items = Array.prototype.slice.call(document.querySelectorAll('.activity-item'));
-            var search = document.getElementById('activity-search');
-            var empty = document.getElementById('activity-empty');
+            var groups = Array.prototype.slice.call(document.querySelectorAll('[data-group]'));
+            var empty = document.getElementById('audit-empty');
+            var activeCategory = 'Semua';
+            var activeDate = 'all';
 
-            function applyFilter() {
-                var query = (search && search.value ? search.value : '').trim().toLowerCase();
-                var visible = 0;
-                items.forEach(function (item) {
-                    var haystack = (item.getAttribute('data-search') || '').toLowerCase();
-                    var show = query === '' || haystack.indexOf(query) !== -1;
-                    item.classList.toggle('hidden', !show);
-                    if (show) visible++;
+            var activePill = 'bg-slate-900 text-white px-4 py-1.5 rounded-full text-xs font-bold';
+            var idlePill = 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 px-4 py-1.5 rounded-full text-xs font-semibold';
+
+            function applyFilters() {
+                var total = 0;
+                groups.forEach(function (group) {
+                    var visible = 0;
+                    group.querySelectorAll('.activity-item').forEach(function (item) {
+                        var catOk = activeCategory === 'Semua' || item.getAttribute('data-category') === activeCategory;
+                        var dateOk = activeDate === 'all' || item.getAttribute('data-date') === activeDate;
+                        var show = catOk && dateOk;
+                        item.classList.toggle('hidden', !show);
+                        if (show) visible++;
+                    });
+                    group.classList.toggle('hidden', visible === 0);
+                    total += visible;
                 });
-                if (empty) empty.classList.toggle('hidden', visible !== 0);
+                if (empty) empty.classList.toggle('hidden', total !== 0);
             }
 
-            if (search) search.addEventListener('input', applyFilter);
+            // Category pills
+            document.querySelectorAll('.filter-pill').forEach(function (pill) {
+                pill.addEventListener('click', function () {
+                    activeCategory = pill.getAttribute('data-filter');
+                    document.querySelectorAll('.filter-pill').forEach(function (other) {
+                        other.className = 'filter-pill ' + (other === pill ? activePill : idlePill);
+                    });
+                    applyFilters();
+                });
+            });
 
-            // Export (download visible list as plain text)
-            var exportBtn = document.getElementById('activity-export');
+            // Date picker
+            var dateBtn = document.getElementById('date-picker-btn');
+            var dateMenu = document.getElementById('date-menu');
+            if (dateBtn && dateMenu) {
+                dateBtn.addEventListener('click', function (event) {
+                    event.stopPropagation();
+                    dateMenu.classList.toggle('hidden');
+                });
+                document.addEventListener('click', function (event) {
+                    if (!dateMenu.contains(event.target) && !dateBtn.contains(event.target)) {
+                        dateMenu.classList.add('hidden');
+                    }
+                });
+                document.querySelectorAll('.date-option').forEach(function (option) {
+                    option.addEventListener('click', function () {
+                        activeDate = option.getAttribute('data-date');
+                        dateBtn.textContent = option.textContent;
+                        dateMenu.classList.add('hidden');
+                        applyFilters();
+                    });
+                });
+            }
+
+            // Export visible log
+            var exportBtn = document.getElementById('export-log-btn');
             if (exportBtn) {
                 exportBtn.addEventListener('click', function () {
-                    var lines = ['Aktivitas ArenaHub'];
+                    var lines = ['Audit Trail ArenaHub'];
                     items.forEach(function (item) {
                         if (item.classList.contains('hidden')) return;
                         var btn = item.querySelector('.activity-detail-btn');
                         if (!btn) return;
                         try {
                             var d = JSON.parse(btn.getAttribute('data-detail'));
-                            lines.push([d.date_label, d.time, d.title, d.status, d.amount].join(' | '));
+                            lines.push([d.date, d.time, d.title, d.subtitle].join(' | '));
                         } catch (e) {}
                     });
                     var blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
                     var url = URL.createObjectURL(blob);
                     var a = document.createElement('a');
                     a.href = url;
-                    a.download = 'aktivitas-arenahub.txt';
+                    a.download = 'audit-trail-arenahub.txt';
                     document.body.appendChild(a);
                     a.click();
                     document.body.removeChild(a);
@@ -350,11 +387,7 @@
 
             // Modal
             var modal = document.getElementById('activity-modal');
-            var backdrop = document.getElementById('activity-modal-backdrop');
             var closeBtn = document.getElementById('activity-modal-close');
-            var detailToggle = document.getElementById('detail-toggle');
-            var detailExtra = document.getElementById('detail-extra');
-            var detailToggleIcon = document.getElementById('detail-toggle-icon');
 
             function setText(id, value) {
                 var el = document.getElementById(id);
@@ -362,19 +395,16 @@
             }
 
             function openModal(data) {
-                setText('detail-date', (data.date_short || data.date_label) + ' • ' + data.time);
-                setText('detail-id', 'ID ARENAHUB ••••' + String(8000 + Number(data.id || 0)).slice(-4));
+                setText('detail-date', data.date + ' • ' + data.time);
+                setText('detail-id', data.idTransaksi);
                 setText('detail-subtitle', 'Pembayaran turnamen ke ' + data.title + '.');
-                setText('detail-amount', data.amount);
-                setText('detail-method', data.method);
+                setText('detail-amount', data.totalBayar);
+                setText('detail-method', data.metode);
                 setText('detail-name', data.title);
-                setText('detail-category', data.category);
-                setText('detail-status', data.detail_status);
-                setText('detail-team', data.team_info);
-                setText('detail-pool', data.amount);
-                setText('detail-receipt-id', '#AH-' + String(data.id || 0).padStart(4, '0'));
-                if (detailExtra) detailExtra.classList.add('hidden');
-                if (detailToggleIcon) detailToggleIcon.style.transform = '';
+                setText('detail-category', data.paket);
+                setText('detail-status', data.status);
+                setText('detail-team', data.peserta);
+                setText('detail-pool', data.poolPrize);
                 if (modal) {
                     modal.classList.remove('hidden');
                     modal.setAttribute('aria-hidden', 'false');
@@ -399,18 +429,14 @@
             });
 
             if (closeBtn) closeBtn.addEventListener('click', closeModal);
-            if (backdrop) backdrop.addEventListener('click', closeModal);
-            document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) closeModal();
-            });
-
-            if (detailToggle && detailExtra) {
-                detailToggle.addEventListener('click', function () {
-                    var willOpen = detailExtra.classList.contains('hidden');
-                    detailExtra.classList.toggle('hidden');
-                    if (detailToggleIcon) detailToggleIcon.style.transform = willOpen ? 'rotate(180deg)' : '';
+            if (modal) {
+                modal.addEventListener('click', function (event) {
+                    if (event.target === modal) closeModal();
                 });
             }
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && modal && !modal.classList.contains('hidden')) closeModal();
+            });
 
             var viewBtn = document.getElementById('detail-view-tournament');
             if (viewBtn) {
@@ -419,7 +445,7 @@
                 });
             }
 
-            applyFilter();
+            applyFilters();
         })();
     </script>
 @endpush
