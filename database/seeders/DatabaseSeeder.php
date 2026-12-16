@@ -5,11 +5,12 @@ namespace Database\Seeders;
 use App\Models\EscrowTransaction;
 use App\Models\Registration;
 use App\Models\Team;
-use App\Models\Tournament;
 use App\Models\User;
 use App\Support\TournamentPackage;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use Hash;
+use App\Models\Tournament;
 
 class DatabaseSeeder extends Seeder
 {
@@ -20,7 +21,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Super Admin',
                 'username' => 'admin',
-                'password' => 'admin123',
+                'password' => Hash::make('password'),
                 'role' => 'super_admin',
                 'roles' => ['super_admin'],
             ]
@@ -31,7 +32,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Organizer Demo',
                 'username' => 'organizer',
-                'password' => 'organizer123',
+                'password' => Hash::make('password'),
                 'role' => 'organizer',
                 'roles' => ['organizer', 'peserta'],
             ]
@@ -42,7 +43,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Budi Santoso',
                 'username' => 'budisantoso',
-                'password' => 'user123',
+                'password' => Hash::make('password'),
                 'role' => 'peserta',
                 'roles' => ['peserta', 'organizer'],
                 'phone' => '081234567899',
@@ -57,9 +58,32 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Peserta Demo',
                 'username' => 'pesertademo',
-                'password' => 'user123',
+                'password' => Hash::make('password'),
                 'role' => 'peserta',
                 'roles' => ['peserta'],
+            ]
+        );
+
+        // Additional demo users per task requirements
+        $user1 = User::updateOrCreate(
+            ['email' => 'user@arenahub.id'],
+            [
+                'name' => 'User Satu',
+                'username' => 'user1',
+                'password' => Hash::make('password'),
+                'role' => 'peserta',
+                'roles' => ['peserta', 'organizer'],
+            ]
+        );
+
+        $user2 = User::updateOrCreate(
+            ['email' => 'user2@arenahub.id'],
+            [
+                'name' => 'User Dua',
+                'username' => 'user2',
+                'password' => Hash::make('password'),
+                'role' => 'peserta',
+                'roles' => ['peserta', 'organizer'],
             ]
         );
 

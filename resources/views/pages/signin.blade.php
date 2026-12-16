@@ -43,7 +43,7 @@
             <p class="mt-1.5 text-[11.5px] text-arena-mute">Klik salah satu akun untuk langsung masuk.</p>
 
             <div class="mt-3 space-y-2">
-                <button type="button" data-demo-email="admin@arenahub.id" data-demo-password="admin123"
+                <button type="button" data-demo-email="admin@arenahub.id" data-demo-password="password"
                     class="flex w-full items-center gap-3 rounded-lg border border-arena-line bg-arena-cream/40 px-3 py-2.5 text-left transition-colors hover:border-arena-ink/25">
                     <span class="grid h-9 w-9 place-items-center rounded-lg bg-arena-terra text-xs font-bold text-white">SA</span>
                     <span class="flex-1">
@@ -52,7 +52,7 @@
                     </span>
                 </button>
 
-                <button type="button" data-demo-email="budi.santoso@email.com" data-demo-password="user123"
+                <button type="button" data-demo-email="budi.santoso@email.com" data-demo-password="password"
                     class="flex w-full items-center gap-3 rounded-lg border border-arena-line bg-arena-cream/40 px-3 py-2.5 text-left transition-colors hover:border-arena-ink/25">
                     <span class="grid h-9 w-9 place-items-center rounded-lg bg-arena-sage text-xs font-bold text-white">BS</span>
                     <span class="flex-1">
@@ -61,7 +61,7 @@
                     </span>
                 </button>
 
-                <button type="button" data-demo-email="budi.santoso@email.com" data-demo-password="user123"
+                <button type="button" data-demo-email="budi.santoso@email.com" data-demo-password="password"
                     class="flex w-full items-center gap-3 rounded-lg border border-arena-line bg-arena-cream/40 px-3 py-2.5 text-left transition-colors hover:border-arena-ink/25">
                     <span class="grid h-9 w-9 place-items-center rounded-lg bg-blue-600 text-xs font-bold text-white">US</span>
                     <span class="flex-1">

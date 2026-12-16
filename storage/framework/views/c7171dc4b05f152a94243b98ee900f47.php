@@ -20,16 +20,16 @@
         <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
 
             <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+
                 <div>
                     <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-slate-500">Dashboard Peserta</p>
-                    <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-[#18181B] sm:text-4xl">Halo, <?php echo e($p['first_name']); ?></h1>
-                    <p class="mt-2 text-sm text-slate-600">
-                        <span class="font-semibold text-[#18181B] tabular-nums"><?php echo e($stats['joined']); ?></span> turnamen diikuti
-                        <span class="mx-2 text-slate-300">·</span>
-                        total biaya <span class="font-semibold text-[#18181B] tabular-nums">Rp <?php echo e(number_format($stats['total_spent'], 0, ',', '.')); ?></span>
-                    </p>
+                    <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Halo, Budi Santoso!</h1>
+                    <p class="mt-2 text-sm text-slate-500">Kelola turnamen, cari lawan, dan pantau status kamu di sini.</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-3">
+
+            </div>
+
+            <div class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
                     <a href="<?php echo e(route('profil')); ?>" class="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-4 py-2.5 text-xs font-semibold text-stone-700 transition-all duration-200 hover:-translate-y-0.5 hover:bg-stone-50">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.1a7.5 7.5 0 0 1 15 0"/></svg>
                         Edit Profil
@@ -41,7 +41,7 @@
                 </div>
             </div>
 
-            <?php if(!$hasFeatured && !$hasNext): ?>
+            <div class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
                 <div class="mt-6 flex flex-col gap-3 rounded-2xl border border-amber-200/80 bg-amber-50/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex items-start gap-3">
                         <div class="mt-0.5 grid h-9 w-9 flex-shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-700">
@@ -57,8 +57,6 @@
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
                     </a>
                 </div>
-            <?php endif; ?>
-
             <div class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
                 <div class="group rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
                     <div class="flex items-start justify-between gap-3">
@@ -446,16 +444,33 @@
                             <h2 class="text-base font-bold text-[#18181B]">Profil & biodata</h2>
                             <p class="mt-0.5 text-xs text-slate-500">Informasi akun dan identitas pemain.</p>
                         </div>
-                        <a href="<?php echo e(route('profil')); ?>" class="rounded-lg border border-stone-200 px-3 py-1.5 text-[11px] font-semibold text-stone-700 transition hover:bg-stone-50">Ubah Profil</a>
+                        <div class="flex items-center gap-2">
+                            <a href="<?php echo e(route('profil')); ?>" class="rounded-lg border border-stone-200 px-3 py-1.5 text-[11px] font-semibold text-stone-700 transition hover:bg-stone-50">Ubah Profil</a>
+                            <button type="button" class="edit-biodata inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold transition-colors cursor-pointer">
+                                <svg viewBox="0 0 24 24" fill="none"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4M2 6l9.06 9.06a2.25 2.25 0 0 1 0 3.18l-2.06-2.06a2.25 2.25 0 0 1-3.18 0L2 6"/></svg> Edit Biodata
+                            </button>
+                        </div>
                     </div>
+
+                    <!-- Total Pendapatan Hadiah -->
+                    <div class="mt-4 bg-gradient-to-br from-slate-50 to-amber-50/40 border border-amber-200/70 rounded-2xl p-4 mt-4">
+                        <div class="flex items-center gap-2">
+                            <Trophy size={16} className="text-amber-600" />
+                            <span class="text-[10px] font-bold tracking-widest text-slate-500 uppercase">TOTAL PENDAPATAN</span>
+                        </div>
+                        <p class="mt-1 text-2xl font-extrabold text-slate-900 tracking-tight">Rp 1.800.000</p>
+                        <p class="mt-1 text-xs text-slate-500 leading-relaxed">Akumulasi hadiah juara dari turnamen yang telah kamu menangkan.</p>
+                    </div>
+
                     <div class="mt-5 flex items-center gap-4">
                         <div class="grid h-14 w-14 flex-shrink-0 place-items-center rounded-2xl bg-[#18181B] text-sm font-extrabold text-white"><?php echo e($p['initials']); ?></div>
-                        <div class="min-w-0">
+                        <div>
                             <p class="truncate text-base font-bold text-stone-900"><?php echo e($p['name']); ?></p>
                             <p class="mt-0.5 truncate text-xs text-slate-500"><?php echo e($p['handle']); ?> · Kapten <?php echo e($p['team'] !== 'Belum bergabung tim' ? explode(' (', $p['team'])[0] : 'Tim'); ?></p>
                         </div>
                     </div>
-                    <div class="mt-5 space-y-0 divide-y divide-stone-100 text-sm">
+
+<div class="mt-5 space-y-0 divide-y divide-stone-100 text-sm">
                         <div class="flex items-center justify-between gap-4 py-3"><span class="text-slate-500">Email</span><span class="truncate text-right font-medium text-stone-900"><?php echo e($p['email']); ?></span></div>
                         <div class="flex items-center justify-between gap-4 py-3"><span class="text-slate-500">Nomor telepon</span><span class="font-medium tabular-nums text-stone-900"><?php echo e($p['phone_masked']); ?></span></div>
                         <div class="flex items-center justify-between gap-4 py-3"><span class="text-slate-500">Role akun</span><span class="font-medium text-stone-900"><?php echo e($p['role_label']); ?></span></div>
@@ -467,9 +482,7 @@
                                     <button type="button" data-copy="<?php echo e($p['game_id']); ?>" data-copy-label="ID game" class="rounded-md border border-stone-200 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 hover:bg-stone-50">Copy</button>
                                 <?php endif; ?>
                             </span>
-                        </div>
-                        <div class="flex items-center justify-between gap-4 py-3"><span class="text-slate-500">Nickname · Posisi</span><span class="text-right font-medium text-stone-900"><?php echo e($p['nickname']); ?></span></div>
-                        <div class="flex items-center justify-between gap-4 py-3"><span class="text-slate-500">Tim</span><span class="text-right font-medium text-stone-900"><?php echo e($p['team']); ?></span></div>
+                        </span>
                     </div>
                 </section>
 

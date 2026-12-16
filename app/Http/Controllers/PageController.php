@@ -738,11 +738,11 @@ class PageController extends Controller
                 return redirect()->route('admin.dashboard');
             }
 
-            if ($user->role === 'organizer') {
-                return redirect()->route('organizer.dashboard');
+            if ($user->hasAnyRole(['organizer'])) {
+                return redirect()->route('penyelenggara.dashboard');
             }
 
-            return redirect()->route('home');
+            return redirect()->route('peserta.dashboard');
         }
 
         return back()->withErrors(['email' => 'Email atau password salah.'])->withInput();
@@ -794,6 +794,11 @@ class PageController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('home');
+    }
+
+    public function dashboardUser()
+    {
+        return view('pages.dashboard');
     }
 
     public function dashboardAdmin()
