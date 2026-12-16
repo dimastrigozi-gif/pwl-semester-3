@@ -2,7 +2,7 @@
 
 @php
     $menu = collect([
-        ['label' => 'Dashboard Peserta', 'note' => 'Turnamen yang kamu ikuti', 'route' => 'peserta.dashboard'],
+        ['label' => 'Dashboard Peserta', 'note' => 'Turnamen yang kamu ikuti', 'route' => 'profil'],
         ['label' => 'Dashboard Penyelenggara', 'note' => 'Kelola turnamen & bracket', 'route' => 'organizer.dashboard'],
         ['label' => 'Gelar Turnamen', 'note' => 'Buat turnamen baru', 'route' => 'organizer.buat-turnamen'],
         ['label' => 'Daftar Turnamen', 'note' => 'Cari turnamen terbuka', 'route' => 'daftar-turnamen'],

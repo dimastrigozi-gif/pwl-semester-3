@@ -91,7 +91,7 @@
                             <p class="text-[11px] text-arena-mute">{{ $user['email'] ?? '' }}</p>
                         </div>
 
-                        <a href="{{ $user['role'] === 'super_admin' ? route('admin.dashboard') : ($user['role'] === 'organizer' ? route('penyelenggara.dashboard') : route('dashboard')) }}" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">
+                        <a href="{{ $user['role'] === 'super_admin' ? route('admin.dashboard') : (in_array($user['role'], ['organizer', 'penyelenggara'], true) ? route('penyelenggara.dashboard') : route('profil')) }}" class="flex items-center gap-2.5 px-4 py-2.5 text-[13px] transition-colors hover:bg-arena-cream">
                             <span class="h-1.5 w-1.5 rounded-full bg-arena-terra"></span> Dashboard
                         </a>
 
@@ -108,7 +108,7 @@
                     </div>
                 </div>
             @else
-                <a href="{{ route('signin') }}" class="ml-1 hidden rounded-lg bg-arena-ink px-4 py-2 text-[13px] font-medium text-arena-cream transition-colors hover:bg-arena-ink/90 sm:inline-flex">Masuk</a>
+                <a href="{{ route('login') }}" class="ml-1 hidden rounded-lg bg-arena-ink px-4 py-2 text-[13px] font-medium text-arena-cream transition-colors hover:bg-arena-ink/90 sm:inline-flex">Masuk</a>
             @endif
 
             {{-- Tombol menu mobile --}}
@@ -128,9 +128,9 @@
             <a href="{{ route('tentang') }}" class="block rounded-lg px-3 py-2.5 text-sm text-arena-ink/80 hover:bg-white">Tentang</a>
             <a href="{{ route('paket-penyelenggara') }}" class="block rounded-lg px-3 py-2.5 text-sm text-arena-ink/80 hover:bg-white">Paket Penyelenggara</a>
             @if(! $user)
-                <a href="{{ route('signin') }}" class="mt-2 block rounded-lg bg-arena-ink px-3 py-2.5 text-center text-sm font-medium text-arena-cream">Masuk</a>
+                <a href="{{ route('login') }}" class="mt-2 block rounded-lg bg-arena-ink px-3 py-2.5 text-center text-sm font-medium text-arena-cream">Masuk</a>
             @else
-                <a href="{{ route('dashboard') }}" class="mt-2 block rounded-lg bg-arena-ink px-3 py-2.5 text-center text-sm font-medium text-arena-cream">Dashboard</a>
+                <a href="{{ $user['role'] === 'super_admin' ? route('admin.dashboard') : (in_array($user['role'], ['organizer', 'penyelenggara'], true) ? route('penyelenggara.dashboard') : route('profil')) }}" class="mt-2 block rounded-lg bg-arena-ink px-3 py-2.5 text-center text-sm font-medium text-arena-cream">Dashboard</a>
             @endif
         </div>
     </div>

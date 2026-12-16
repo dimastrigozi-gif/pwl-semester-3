@@ -13,7 +13,7 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
             {{-- Dashboard Peserta --}}
-            <a href="{{ route('peserta.dashboard') }}"
+            <a href="{{ route('profil') }}"
                 class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 cursor-pointer group">
                 <div class="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center mb-4 text-2xl">👤</div>
                 <h2 class="text-lg font-bold text-slate-900 mb-2 group-hover:text-[#cc3333] transition-colors">Dashboard Peserta</h2>

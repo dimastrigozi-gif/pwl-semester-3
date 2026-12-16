@@ -23,7 +23,7 @@
 
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                    <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-slate-500">Dashboard Peserta</p>
+                    <a href="{{ route('profil') }}" class="text-[11px] font-bold uppercase tracking-[0.22em] text-slate-500 hover:underline">Dashboard Peserta</a>
                     <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Halo, Budi Santoso!</h1>
                 </div>
                 <div class="flex items-center gap-3">
@@ -84,8 +84,8 @@
                 </div>
             </div>
 
-            <div class="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-12">
-                <section class="relative overflow-hidden rounded-3xl bg-[#18181B] p-6 text-white shadow-sm lg:col-span-7 md:p-7">
+            <div class="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-3">
+                <section class="relative overflow-hidden rounded-3xl bg-[#18181B] p-6 text-white shadow-sm lg:col-span-2 md:p-7">
                     <div class="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#DC2626]/20 blur-3xl"></div>
                     <div class="pointer-events-none absolute right-10 top-24 h-40 w-40 rounded-full bg-[#F59E0B]/10 blur-3xl"></div>
                     @if($hasNext)
@@ -197,8 +197,8 @@
                 </section>
             </div>
 
-            <div class="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-12">
-                <section class="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm lg:col-span-5 md:p-6">
+            <div class="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-3">
+                <section class="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm lg:col-span-1 md:p-6">
                     <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Turnamen yang Diikuti</p>
                     @if($hasFeatured)
                         <div class="mt-2 flex flex-wrap items-start justify-between gap-3">

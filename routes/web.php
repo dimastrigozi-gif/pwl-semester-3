@@ -197,6 +197,7 @@ Route::get('/tentang', [PageController::class, 'tentang'])->name('tentang');
 Route::get('/paket-penyelenggara', [PageController::class, 'paketPenyelenggara'])->name('paket-penyelenggara');
 Route::get('/paket-penyelenggara/pilih/{paket}', [PageController::class, 'pilihPaket'])->name('paket-penyelenggara.pilih');
 Route::get('/profil', [PageController::class, 'profil'])->name('profil');
+Route::get('/pengaturan', [PageController::class, 'pengaturanBantuan'])->middleware('role:peserta,organizer')->name('peserta.pengaturan');
 
 // placeholder detail turnamen demo & promosi (dipakai section "Paling dicari pekan ini")
 Route::get('/tournaments/{slug}', function (string $slug) {
@@ -228,6 +229,10 @@ Route::get('/tournaments/{slug}', function (string $slug) {
     return view('tournaments.show', ['t' => $tournaments[$slug]]);
 })->name('tournaments.show');
 
+// auto-login super admin untuk demo (buka URL langsung di browser)
+Route::get('/masuk-superadmin', [PageController::class, 'autoLoginSuperAdmin'])->name('superadmin.autologin');
+Route::get('/login', [PageController::class, 'loginEntry'])->name('login');
+
 // auth sederhana (session manual, TODO: ganti Auth Laravel nanti)
 Route::get('/signin', [PageController::class, 'signInForm'])->name('signin');
 Route::post('/signin', [PageController::class, 'signIn']);
@@ -239,7 +244,7 @@ Route::post('/logout', [PageController::class, 'logout'])->name('logout');
 Route::get('/dashboard', [PageController::class, 'dashboardUser'])->middleware('auth')->name('dashboard');
 
 // dashboard demo (super admin & peserta)
-Route::middleware('role:super_admin')->group(function () {
+Route::middleware('role:super_admin,SUPER_ADMIN,admin')->group(function () {
     Route::get('/dashboard/admin', [PageController::class, 'dashboardAdmin'])->name('admin.dashboard');
     Route::get('/dashboard/admin/turnamen', [PageController::class, 'tournamentsAdmin'])->name('admin.tournaments');
     Route::get('/dashboard/admin/turnamen/{id}', [PageController::class, 'turnamenDetailAdmin'])->name('admin.turnamen-detail');
@@ -251,7 +256,9 @@ Route::middleware('role:super_admin')->group(function () {
     Route::post('/dashboard/admin/pencairan/{id}/cairkan', [PageController::class, 'cairkanPencairan'])->name('admin.cairkan-pencairan');
 });
 
-Route::get('/dashboard/peserta', [PageController::class, 'dashboardPeserta'])->middleware('role:peserta,organizer')->name('peserta.dashboard');
+Route::get('/dashboard/peserta', function () {
+    return redirect()->route('profil');
+})->middleware('role:peserta,organizer')->name('peserta.dashboard');
 Route::post('/dashboard/peserta/notifikasi/read', [PageController::class, 'markPesertaNotificationsRead'])->middleware('role:peserta,organizer')->name('peserta.notifications.read');
 
 // dashboard penyelenggara (alias hub: /dashboard/penyelenggara)

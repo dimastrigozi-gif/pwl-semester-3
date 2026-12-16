@@ -63,7 +63,7 @@
                 <p class="mt-2 text-[13px] text-arena-mute">Pilih turnamen, daftarkan tim, dan biaya masuk otomatis ke escrow.</p>
             </div>
             @if($user)
-                <a href="{{ route('peserta.dashboard') }}" class="inline-flex items-center gap-2 rounded-lg border border-arena-line bg-white px-4 py-2.5 text-[12.5px] font-medium transition-colors hover:border-arena-ink/25">
+                <a href="{{ route('profil') }}" class="inline-flex items-center gap-2 rounded-lg border border-arena-line bg-white px-4 py-2.5 text-[12.5px] font-medium transition-colors hover:border-arena-ink/25">
                     Dashboard Peserta
                 </a>
             @endif

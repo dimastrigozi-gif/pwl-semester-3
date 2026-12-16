@@ -37,55 +37,5 @@
                 Belum punya akun? <a href="{{ route('signup') }}" class="font-medium text-arena-terra hover:underline">Daftar</a>
             </p>
         </form>
-
-        <div class="mt-6 rounded-xl border border-arena-line bg-white p-5">
-            <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-arena-mute">Login Demo</p>
-            <p class="mt-1.5 text-[11.5px] text-arena-mute">Klik salah satu akun untuk langsung masuk.</p>
-
-            <div class="mt-3 space-y-2">
-                <button type="button" data-demo-email="admin@arenahub.id" data-demo-password="password"
-                    class="flex w-full items-center gap-3 rounded-lg border border-arena-line bg-arena-cream/40 px-3 py-2.5 text-left transition-colors hover:border-arena-ink/25">
-                    <span class="grid h-9 w-9 place-items-center rounded-lg bg-arena-terra text-xs font-bold text-white">SA</span>
-                    <span class="flex-1">
-                        <span class="block text-[12.5px] font-medium">Super Admin</span>
-                        <span class="block text-[10.5px] text-arena-mute">admin@arenahub.id · wadah dana</span>
-                    </span>
-                </button>
-
-                <button type="button" data-demo-email="budi.santoso@email.com" data-demo-password="password"
-                    class="flex w-full items-center gap-3 rounded-lg border border-arena-line bg-arena-cream/40 px-3 py-2.5 text-left transition-colors hover:border-arena-ink/25">
-                    <span class="grid h-9 w-9 place-items-center rounded-lg bg-arena-sage text-xs font-bold text-white">BS</span>
-                    <span class="flex-1">
-                        <span class="block text-[12.5px] font-medium">User Biasa</span>
-                        <span class="block text-[10.5px] text-arena-mute">budi.santoso@email.com · peserta &amp; penyelenggara</span>
-                    </span>
-                </button>
-
-                <button type="button" data-demo-email="budi.santoso@email.com" data-demo-password="password"
-                    class="flex w-full items-center gap-3 rounded-lg border border-arena-line bg-arena-cream/40 px-3 py-2.5 text-left transition-colors hover:border-arena-ink/25">
-                    <span class="grid h-9 w-9 place-items-center rounded-lg bg-blue-600 text-xs font-bold text-white">US</span>
-                    <span class="flex-1">
-                        <span class="block text-[12.5px] font-medium">User (Multi-Role)</span>
-                        <span class="block text-[10.5px] text-arena-mute">budi.santoso@email.com · peserta &amp; penyelenggara</span>
-                    </span>
-                </button>
-            </div>
-        </div>
     </div>
 @endsection
-
-@push('scripts')
-    <script>
-        (function () {
-            var form = document.getElementById('signin-form');
-            if (!form) return;
-            document.querySelectorAll('[data-demo-email]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    document.getElementById('email').value = btn.dataset.demoEmail;
-                    document.getElementById('password').value = btn.dataset.demoPassword;
-                    form.submit();
-                });
-            });
-        })();
-    </script>
-@endpush

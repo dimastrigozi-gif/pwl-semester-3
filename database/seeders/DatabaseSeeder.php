@@ -53,40 +53,6 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $demoPeserta = User::updateOrCreate(
-            ['email' => 'peserta@arenahub.id'],
-            [
-                'name' => 'Peserta Demo',
-                'username' => 'pesertademo',
-                'password' => Hash::make('password'),
-                'role' => 'peserta',
-                'roles' => ['peserta'],
-            ]
-        );
-
-        // Additional demo users per task requirements
-        $user1 = User::updateOrCreate(
-            ['email' => 'user@arenahub.id'],
-            [
-                'name' => 'User Satu',
-                'username' => 'user1',
-                'password' => Hash::make('password'),
-                'role' => 'peserta',
-                'roles' => ['peserta', 'organizer'],
-            ]
-        );
-
-        $user2 = User::updateOrCreate(
-            ['email' => 'user2@arenahub.id'],
-            [
-                'name' => 'User Dua',
-                'username' => 'user2',
-                'password' => Hash::make('password'),
-                'role' => 'peserta',
-                'roles' => ['peserta', 'organizer'],
-            ]
-        );
-
         $now = Carbon::now()->startOfDay();
 
         $tournaments = [
@@ -246,7 +212,7 @@ class DatabaseSeeder extends Seeder
                     'tournament_id' => $tournament->id,
                     'team_name' => $team->name,
                 ], [
-                    'user_id' => $demoPeserta->id,
+                    'user_id' => $peserta->id,
                     'team_id' => $team->id,
                     'captain_name' => 'Captain '.$team->name,
                     'game_id' => 'ID-'.strtoupper(substr(md5($team->name), 0, 6)),
@@ -261,7 +227,7 @@ class DatabaseSeeder extends Seeder
                     'type' => 'registration',
                 ], [
                     'tournament_id' => $tournament->id,
-                    'user_id' => $demoPeserta->id,
+                    'user_id' => $peserta->id,
                     'amount' => $tournament->price,
                     'status' => 'held',
                     'description' => 'Biaya pendaftaran '.$team->name.' untuk '.$tournament->title,
