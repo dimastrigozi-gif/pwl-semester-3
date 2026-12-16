@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
     <title><?php echo $__env->yieldContent('title', 'ArenaHub — Turnamen esports yang dikelola rapi'); ?></title>
     <meta name="description" content="<?php echo $__env->yieldContent('description', 'ArenaHub adalah platform turnamen esports Indonesia: gelar turnamen Mobile Legends, Valorant, dan eFootball dengan escrow aman dan bracket otomatis.'); ?>">
 
