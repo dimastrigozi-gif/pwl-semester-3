@@ -13,7 +13,18 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     // field yang boleh diisi waktu register
-    protected $fillable = ['name', 'username', 'email', 'password', 'role', 'roles'];
+    protected $fillable = [
+        'name',
+        'username',
+        'email',
+        'password',
+        'role',
+        'roles',
+        'phone',
+        'game_id',
+        'nickname',
+        'position',
+    ];
 
     // password jangan ditampilkan
     protected $hidden = ['password'];
@@ -52,5 +63,25 @@ class User extends Authenticatable
     public function hasAnyRole(array $roles): bool
     {
         return (bool) array_intersect($roles, $this->allRoles());
+    }
+
+    public function registrations()
+    {
+        return $this->hasMany(Registration::class);
+    }
+
+    public function notifications()
+    {
+        return $this->hasMany(AppNotification::class);
+    }
+
+    public function activities()
+    {
+        return $this->hasMany(ActivityLog::class);
+    }
+
+    public function wallet()
+    {
+        return $this->hasOne(Wallet::class)->latest();
     }
 }

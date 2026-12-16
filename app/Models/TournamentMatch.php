@@ -13,6 +13,8 @@ class TournamentMatch extends Model
         'match_number',
         'team1_id',
         'team2_id',
+        'team1_score',
+        'team2_score',
         'winner_id',
         'loser_id',
         'next_winner_match_id',
@@ -28,6 +30,8 @@ class TournamentMatch extends Model
     protected $casts = [
         'round' => 'integer',
         'match_number' => 'integer',
+        'team1_score' => 'integer',
+        'team2_score' => 'integer',
         'next_winner_slot' => 'integer',
         'next_loser_slot' => 'integer',
         'played_at' => 'datetime',
@@ -51,5 +55,10 @@ class TournamentMatch extends Model
     public function winner()
     {
         return $this->belongsTo(Team::class, 'winner_id');
+    }
+
+    public function loser()
+    {
+        return $this->belongsTo(Team::class, 'loser_id');
     }
 }

@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\AppNotification;
 use App\Models\EscrowTransaction;
 use App\Models\Registration;
 use App\Models\Team;
 use App\Models\Tournament;
+use App\Models\TournamentMatch;
 use App\Models\User;
+use App\Models\Wallet;
 use App\Support\TournamentPackage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -694,9 +697,9 @@ class PageController extends Controller
                 'roles' => ['super_admin'],
                 'redirect' => 'admin.dashboard',
             ],
-            'user@arenahub.id' => [
+            'budi.santoso@email.com' => [
                 'name' => 'Budi Santoso',
-                'email' => 'user@arenahub.id',
+                'email' => 'budi.santoso@email.com',
                 'role' => 'peserta',
                 'roles' => ['peserta', 'organizer'],
                 'redirect' => 'home',
@@ -921,6 +924,52 @@ class PageController extends Controller
         return view('pages.admin.activity');
     }
 
+    public function reportAdmin()
+    {
+        $usersTotal = (int) User::count();
+        $tournamentsTotal = (int) Tournament::count();
+        $registrationsTotal = (int) Registration::count();
+        $paymentsTotal = (int) EscrowTransaction::whereIn('type', ['registration', 'platform_fee'])->count();
+        $matchesTotal = 0;
+        try {
+            $matchesTotal = (int) DB::table('matches')->count();
+        } catch (\Throwable $e) {
+            $matchesTotal = 0;
+        }
+
+        $peserta = (int) User::where('role', 'peserta')->count();
+        $penyelenggara = (int) User::whereIn('role', ['organizer', 'penyelenggara'])->count();
+        $superAdmin = (int) User::where('role', 'super_admin')->count();
+
+        $recentActivities = [
+            ['time' => '16:36', 'user' => 'UKM Poliwangi', 'activity' => 'Buka pendaftaran MLBB Legends Cup', 'type' => 'Turnamen', 'tone' => 'amber'],
+            ['time' => '14:10', 'user' => 'Sistem', 'activity' => 'Semifinal 8 tim sedang berlangsung', 'type' => 'Turnamen', 'tone' => 'amber'],
+            ['time' => '10:05', 'user' => 'peserta_01', 'activity' => 'Pembayaran pendaftaran dicatat', 'type' => 'Dana', 'tone' => 'emerald'],
+            ['time' => '09:20', 'user' => 'Super Admin', 'activity' => 'Menyetujui penyelenggara UKM Poliwangi', 'type' => 'User', 'tone' => 'slate'],
+        ];
+
+        return view('pages.admin.laporan', [
+            'stats' => [
+                'users' => $usersTotal ?: 96,
+                'tournaments' => $tournamentsTotal ?: 12,
+                'registrations' => $registrationsTotal ?: 214,
+                'payments' => $paymentsTotal ?: 152,
+                'matches' => $matchesTotal ?: 48,
+            ],
+            'roles' => [
+                ['label' => 'Peserta', 'count' => $peserta ?: 80, 'color' => 'bg-[#DC2626]'],
+                ['label' => 'Penyelenggara', 'count' => $penyelenggara ?: 15, 'color' => 'bg-[#18181B]'],
+                ['label' => 'Super Admin', 'count' => $superAdmin ?: 1, 'color' => 'bg-[#F59E0B]'],
+            ],
+            'recentActivities' => $recentActivities,
+        ]);
+    }
+
+    public function settingsAdmin()
+    {
+        return view('pages.admin.pengaturan');
+    }
+
     public function usersAdmin()
     {
         $users = User::query()
@@ -1036,7 +1085,7 @@ class PageController extends Controller
     {
         $user = $request->user();
 
-        $registrations = Registration::with('tournament')
+        $registrations = Registration::with(['tournament', 'team'])
             ->where('user_id', $user->id)
             ->latest()
             ->get();
@@ -1048,62 +1097,404 @@ class PageController extends Controller
                 default => 'Pendaftaran',
             };
 
+            $tournament = $reg->tournament;
+            $game = $tournament?->game;
+            $gameLabel = match ($game) {
+                'mlbb' => 'Mobile Legends',
+                'valorant' => 'Valorant',
+                'efootball' => 'eFootball',
+                default => $game ? strtoupper($game) : '-',
+            };
+
             return [
-                'title' => $reg->tournament?->title ?? '-',
-                'game' => strtoupper($reg->tournament?->game ?? '-'),
-                'game_id' => $reg->tournament?->game,
+                'title' => $tournament?->title ?? '-',
+                'game' => $gameLabel,
+                'game_id' => $game,
                 'tournament_id' => $reg->tournament_id,
-                'tournament_status' => $reg->tournament?->status,
-                'date' => $reg->tournament?->start_date?->format('d F Y') ?? '-',
+                'tournament_status' => $tournament?->status,
+                'date' => $tournament?->start_date?->format('d F Y') ?? '-',
+                'date_short' => $tournament?->start_date?->format('d M Y') ?? '-',
                 'status' => $status,
-                'price' => (int) ($reg->tournament?->price ?? 0),
+                'registration_status_raw' => $reg->status,
+                'price' => (int) ($reg->amount ?? $tournament?->price ?? 0),
                 'team_name' => $reg->team_name,
+                'team_id' => $reg->team_id,
                 'contact' => $reg->whatsapp,
+                'game_account_id' => $reg->game_id,
+                'paid_at' => $reg->paid_at,
+                'created_at' => $reg->created_at,
             ];
         })->all();
 
-        $riwayat = EscrowTransaction::where('type', 'prize')
-            ->where('status', 'released')
-            ->latest()
-            ->limit(5)
-            ->get()
-            ->map(function (EscrowTransaction $tx) {
-                return [
-                    'turnamen' => $tx->tournament?->title ?? '-',
-                    'juara' => 'Pemenang',
-                    'hadiah' => $tx->amount,
-                    'tanggal' => $tx->processed_at?->format('d M Y') ?? $tx->created_at->format('d M Y'),
-                    'status' => 'Dibayar',
-                ];
-            })->all();
+        $totalSpent = (int) Registration::where('user_id', $user->id)
+            ->whereIn('status', ['paid', 'verified'])
+            ->sum('amount');
+        if ($totalSpent === 0) {
+            $totalSpent = (int) collect($turnamen)->sum('price');
+        }
+
+        $display = $this->buildPesertaDashboardFromReal($user, $registrations, $turnamen, $totalSpent);
 
         return view('pages.peserta.dashboard', [
-            'data' => [
-                'profil' => [
-                    'nama' => $user->name,
-                    'email' => $user->email,
-                    'poin' => 1240,
-                    'level' => 'Silver',
-                ],
-                'ewallet' => ['status' => 'Terverifikasi', 'provider' => 'OVO', 'saldo' => 350000, 'nomor' => '0812 **** 8899'],
-                'turnamen' => $turnamen,
-                'riwayat' => $riwayat,
-            ],
+            'data' => $display,
         ]);
     }
 
-    public function dashboardUser(Request $request)
+    public function markPesertaNotificationsRead(Request $request)
     {
         $user = $request->user();
 
-        $joinedCount = Registration::where('user_id', $user->id)->count();
-        $organizedCount = Tournament::where('organizer_id', $user->id)->count();
+        AppNotification::where(function ($q) use ($user) {
+                $q->where('user_id', $user->id);
+                if (!empty($user->email)) {
+                    $q->orWhere('recipient_email', $user->email);
+                }
+            })
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
 
-        return view('pages.dashboard-user', [
-            'user' => $user,
-            'canOrganize' => $user->hasRole('organizer'),
-            'joinedCount' => $joinedCount,
-            'organizedCount' => $organizedCount,
-        ]);
+        return response()->json(['ok' => true]);
+    }
+
+    private function buildPesertaDashboardFromReal($user, $registrations, array $turnamen, int $totalSpent): array
+    {
+        $first = $turnamen[0] ?? null;
+        $firstReg = $registrations->first();
+        $firstTournament = $firstReg?->tournament;
+        $name = $user->name ?? 'Peserta';
+        $handle = '@' . (preg_replace('/[^a-z0-9_]+/i', '', $user->username ?? '') ?: strtolower(preg_replace('/[^a-z0-9]+/i', '', explode(' ', trim($name))[0] ?: 'user')));
+        $initials = collect(explode(' ', trim($name)))->filter()->map(fn ($p) => strtoupper(substr($p, 0, 1)))->take(2)->implode('') ?: 'U';
+
+        $team = $firstReg?->team;
+        $teamName = $team?->name ?? ($first['team_name'] ?? null);
+        $members = is_array($team?->members) ? $team->members : [];
+        $teamMembersCount = count($members);
+        $teamLabel = $teamName ? ($teamMembersCount > 0 ? $teamName.' ('.$teamMembersCount.' anggota)' : $teamName) : 'Belum bergabung tim';
+
+        $walletRecord = Wallet::where('user_id', $user->id)->first();
+        $wallet = $walletRecord?->account_number ?: ($user->phone ?: null);
+        $walletVerified = $walletRecord && $walletRecord->status === 'verified';
+        $walletMasked = $wallet ? $this->maskAccount($wallet) : 'Belum terhubung';
+        $phoneMasked = $user->phone ? $this->maskAccount($user->phone) : 'Belum diisi';
+        $roles = method_exists($user, 'allRoles') ? $user->allRoles() : ($user->roles ?: [$user->role]);
+        $roleLabel = (in_array('organizer', $roles, true) || in_array('penyelenggara', $roles, true))
+            ? 'Peserta · Penyelenggara'
+            : 'Peserta';
+
+        $nextMatch = null;
+        $schedule = [];
+        $bracketRounds = [];
+        $matches = collect();
+        $myMatches = collect();
+        $upcoming = null;
+        $lastDone = null;
+
+        if ($firstTournament) {
+            $matches = TournamentMatch::with(['team1', 'team2', 'winner', 'loser'])
+                ->where('tournament_id', $firstTournament->id)
+                ->orderBy('round')
+                ->orderBy('match_number')
+                ->get();
+
+            $myTeamId = $firstReg?->team_id;
+            $myMatches = $matches->filter(fn ($m) => $myTeamId && ($m->team1_id == $myTeamId || $m->team2_id == $myTeamId))->values();
+            $upcoming = $myMatches->first(fn ($m) => in_array($m->status, ['pending', 'scheduled', 'ongoing'], true) && !$m->winner_id);
+            $lastDone = $myMatches->filter(fn ($m) => $m->winner_id || $m->status === 'finished')->sortByDesc('played_at')->sortByDesc('id')->first();
+
+            if ($upcoming) {
+                $isTeam1 = $myTeamId && $upcoming->team1_id == $myTeamId;
+                $myTeam = $isTeam1 ? $upcoming->team1 : $upcoming->team2;
+                $oppTeam = $isTeam1 ? $upcoming->team2 : $upcoming->team1;
+                $matchDate = $upcoming->played_at ?: ($firstTournament->start_date ? $firstTournament->start_date->copy()->setTime(15, 0) : null);
+                $roundLabel = $this->roundName($upcoming->round, $upcoming->bracket);
+                $nextMatch = [
+                    'eyebrow' => 'PERTANDINGAN BERIKUTNYA · '.strtoupper((int) $upcoming->round === 2 ? 'Semifinal' : $roundLabel),
+                    'status' => $firstTournament->status === 'berjalan' ? 'Live now' : ($upcoming->status === 'ongoing' ? 'Sedang berlangsung' : 'Dijadwalkan'),
+                    'team_a' => [
+                        'label' => 'TIM KAMU',
+                        'name' => $myTeam?->name ?? ($teamName ?? 'Tim Kamu'),
+                        'captain' => 'Kapten: '.($myTeam?->captain_name ?: $name),
+                        'initials' => $this->initials($myTeam?->name ?? ($teamName ?? 'TK')),
+                    ],
+                    'team_b' => [
+                        'label' => 'LAWAN BERIKUTNYA',
+                        'name' => $oppTeam?->name ?? 'TBD',
+                        'captain' => 'Kapten: '.($oppTeam?->captain_name ?: 'TBD'),
+                        'initials' => $this->initials($oppTeam?->name ?? 'TBD'),
+                    ],
+                    'score_note' => $lastDone ? $this->matchScoreNote($lastDone, $myTeamId) : 'Siap bertanding',
+                    'schedule' => $matchDate ? $matchDate->locale('id')->translatedFormat('D, d M · H.i') . ' WIB' : 'Jadwal menyusul',
+                    'countdown' => $matchDate ? $this->humanCountdown($matchDate) : 'Menunggu jadwal',
+                    'room_id' => $upcoming->room_id ?: '-',
+                    'room_password' => $upcoming->room_password ?: '-',
+                    'mode' => 'Custom Room · BO3',
+                    'mode_note' => 'Masuk 10 menit sebelumnya.',
+                ];
+            }
+
+            $scheduleMatch = function ($m, bool $active = false) use ($myTeamId) {
+                $date = $m->played_at;
+                $a = $m->team1?->name ?? 'TBD';
+                $b = $m->team2?->name ?? 'TBD';
+                $hasScore = $m->winner_id || $m->status === 'finished';
+                $matchText = $hasScore
+                    ? $a.' '.$this->scoreFor($m, $m->team1_id).'–'.$this->scoreFor($m, $m->team2_id).' '.$b
+                    : $a.' vs '.$b;
+                $status = $hasScore ? 'Selesai' : ($m->status === 'ongoing' ? 'Berlangsung' : ($m->status === 'pending' ? 'Menunggu' : 'Dijadwalkan'));
+
+                return [
+                    'date' => $date ? $date->locale('id')->translatedFormat('d M') : '-',
+                    'time' => $date ? $date->format('H.i') : '',
+                    'round' => $this->roundName($m->round, $m->bracket).' · Match '.$m->match_number,
+                    'match' => $matchText,
+                    'detail' => $m->room_id ? 'Room ID '.$m->room_id.' · Custom Room BO3' : ($hasScore ? 'Hasil pertandingan terverifikasi' : 'Jadwal diperbarui panitia'),
+                    'status' => $status,
+                    'status_tone' => $status === 'Dijadwalkan' || $status === 'Berlangsung' ? 'amber' : 'slate',
+                    'active' => $active,
+                ];
+            };
+
+            if ($upcoming) {
+                $schedule[] = $scheduleMatch($upcoming, true);
+            }
+            if ($lastDone && (!$upcoming || $lastDone->id !== $upcoming->id)) {
+                $schedule[] = $scheduleMatch($lastDone);
+            }
+            $finalMatch = $matches->first(fn ($m) => (int) $m->round === 3);
+            if ($finalMatch && (!$upcoming || $finalMatch->id !== $upcoming->id) && (!$lastDone || $finalMatch->id !== $lastDone->id)) {
+                $date = $finalMatch->played_at;
+                $schedule[] = [
+                    'date' => $date ? $date->locale('id')->translatedFormat('d M') : '-',
+                    'time' => $date ? $date->format('H.i') : '',
+                    'round' => $this->roundName($finalMatch->round, $finalMatch->bracket).' · Match '.$finalMatch->match_number,
+                    'match' => 'Pemenang Match 5 vs Pemenang Match 6',
+                    'detail' => 'Menunggu hasil semifinal',
+                    'status' => 'Menunggu',
+                    'status_tone' => 'slate',
+                ];
+            }
+            $finalDate = $finalMatch?->played_at;
+            $schedule[] = [
+                'date' => $finalDate ? $finalDate->copy()->addHour()->locale('id')->translatedFormat('d M') : '-',
+                'time' => $finalDate ? $finalDate->copy()->addHour()->format('H.i') : '',
+                'round' => 'Pembagian hadiah',
+                'match' => 'Juara 1 Rp '.number_format((int) ($firstTournament->prize_1 ?? 0), 0, ',', '.'),
+                'detail' => 'Juara 2 Rp '.number_format((int) ($firstTournament->prize_2 ?? 0), 0, ',', '.').' · MVP Rp '.number_format((int) ($firstTournament->prize_mvp ?? 0), 0, ',', '.'),
+                'status' => 'Belum dibagikan',
+                'status_tone' => 'slate',
+            ];
+
+            $roundKeys = [1 => 'r1', 2 => 'sf', 3 => 'final'];
+            $roundLabels = [1 => 'PEREMPAT FINAL', 2 => 'SEMIFINAL', 3 => 'FINAL'];
+            $byRound = $matches->groupBy('round');
+            foreach ($byRound as $round => $group) {
+                $roundKey = $roundKeys[(int) $round] ?? 'r'.(int) $round;
+                $bracketRounds[] = [
+                    'key' => $roundKey,
+                    'label' => $roundLabels[(int) $round] ?? strtoupper($this->roundName((int) $round, null)),
+                    'matches' => $group->map(function ($m) use ($myTeamId) {
+                        $status = $m->winner_id || $m->status === 'finished' ? 'Selesai' : ($m->status === 'ongoing' ? 'Berlangsung' : 'Dijadwalkan');
+                        $tone = $m->winner_id || $m->status === 'finished' ? 'done' : ($m->status === 'ongoing' ? 'live' : 'pending');
+                        if ($myTeamId && ($m->team1_id == $myTeamId || $m->team2_id == $myTeamId) && $tone !== 'done') $tone = 'active';
+                        if (!$m->team1_id && !$m->team2_id) $tone = 'waiting';
+                        $hasScore = $m->winner_id || $m->status === 'finished';
+                        return [
+                            'id' => 'm'.$m->id,
+                            'label' => 'Match '.$m->match_number.($m->played_at ? ' · '.$m->played_at->locale('id')->translatedFormat('d M H.i') : ''),
+                            'team_a' => $m->team1?->name ?? 'TBD',
+                            'score_a' => $hasScore ? (string) $this->scoreFor($m, $m->team1_id) : '-',
+                            'team_b' => $m->team2?->name ?? 'TBD',
+                            'score_b' => $hasScore ? (string) $this->scoreFor($m, $m->team2_id) : '-',
+                            'status' => ($m->team1_id || $m->team2_id) ? $status : 'Menunggu',
+                            'tone' => $tone,
+                        ];
+                    })->values()->all(),
+                ];
+            }
+        }
+
+        $dbNotifications = AppNotification::where(function ($q) use ($user) {
+                $q->where('user_id', $user->id);
+                if (!empty($user->email)) {
+                    $q->orWhere('recipient_email', $user->email);
+                }
+            })
+            ->orderByDesc('created_at')
+            ->limit(10)
+            ->get();
+
+        $notifications = $dbNotifications->map(function (AppNotification $n) {
+            $hay = strtolower(($n->title ?? '').' '.($n->message ?? ''));
+            $type = str_contains($hay, 'pembayaran') || str_contains($hay, 'hadiah') || str_contains($hay, 'dana') || str_contains($hay, 'escrow')
+                ? 'dana'
+                : 'match';
+
+            return [
+                'id' => 'n-'.$n->id,
+                'type' => $type,
+                'unread' => is_null($n->read_at),
+                'title' => $n->title,
+                'meta' => $n->message,
+                'time' => $n->created_at ? $n->created_at->locale('id')->translatedFormat('d M H.i') : '-',
+            ];
+        })->values()->all();
+
+        $featured = null;
+        if ($first && $firstTournament) {
+            $paidCount = Registration::where('tournament_id', $firstTournament->id)->whereIn('status', ['paid', 'verified'])->count();
+            $roundNow = $upcoming ? $this->roundName($upcoming->round, $upcoming->bracket) : ($firstTournament->status === 'selesai' ? 'Selesai' : 'Menunggu jadwal');
+            $result = $lastDone ? $this->matchScoreNote($lastDone, $firstReg?->team_id) : 'Belum ada hasil pertandingan';
+            $featured = [
+                'title' => $first['title'],
+                'game' => ($first['game'] ?: 'Mobile Legends').' · Bracket '.($firstTournament->quota ?? 8).' tim · Single elimination',
+                'team' => $teamName ?? 'Tim Kamu',
+                'status_label' => $firstTournament->status === 'berjalan' ? 'Live now' : ($firstTournament->status === 'selesai' ? 'Selesai' : 'Aktif'),
+                'approval_label' => in_array($first['registration_status_raw'], ['paid', 'verified']) ? 'Pendaftaran disetujui' : 'Menunggu verifikasi',
+                'payment_label' => in_array($first['registration_status_raw'], ['paid', 'verified']) ? 'Sudah Bayar' : $first['status'],
+                'round' => $upcoming && (int) $upcoming->round === 2 ? 'Semifinal (Round 2)' : $roundNow,
+                'result' => $result,
+                'participants' => (string) $paidCount,
+                'quota' => (string) ($firstTournament->quota ?? '-'),
+                'fee' => $first['price'],
+                'prize_1' => (int) ($firstTournament->prize_1 ?? 0),
+                'prize_2' => (int) ($firstTournament->prize_2 ?? 0),
+                'prize_mvp' => (int) ($firstTournament->prize_mvp ?? 0),
+                'tournament_id' => $first['tournament_id'],
+            ];
+        }
+
+        $activities = ActivityLog::where('user_id', $user->id)
+            ->orderByDesc('occurred_at')
+            ->limit(6)
+            ->get()
+            ->map(function (ActivityLog $log) {
+                return [
+                    'time' => $log->occurred_at ? $log->occurred_at->locale('id')->translatedFormat('d M H.i') : '-',
+                    'title' => $log->action,
+                    'meta' => $log->description,
+                    'icon' => $log->icon ?: 'user',
+                ];
+            })
+            ->values()
+            ->all();
+
+        if (empty($activities)) {
+            foreach ($registrations->take(5) as $reg) {
+                $tTitle = $reg->tournament?->title ?? 'Turnamen';
+                if ($reg->paid_at) {
+                    $activities[] = [
+                        'time' => $reg->paid_at->locale('id')->translatedFormat('d M H.i'),
+                        'title' => 'Pembayaran pendaftaran',
+                        'meta' => 'Rp '.number_format((int)$reg->amount, 0, ',', '.').' · '.$tTitle,
+                        'icon' => 'wallet',
+                    ];
+                }
+                $activities[] = [
+                    'time' => ($reg->created_at ?? now())->locale('id')->translatedFormat('d M H.i'),
+                    'title' => 'Mendaftar turnamen',
+                    'meta' => $tTitle,
+                    'icon' => 'check',
+                ];
+            }
+            $activities = collect($activities)->take(6)->values()->all();
+        }
+
+        return [
+            'profile' => [
+                'name' => $name,
+                'first_name' => explode(' ', trim($name))[0] ?: 'Peserta',
+                'initials' => $initials,
+                'handle' => str_starts_with($handle, '@') ? $handle : '@'.$handle,
+                'email' => $user->email ?? '-',
+                'phone' => $user->phone ?? 'Belum diisi',
+                'phone_masked' => $phoneMasked,
+                'role_label' => $roleLabel,
+                'game_id' => $user->game_id ?? $first['game_account_id'] ?? '-',
+                'nickname' => ($user->nickname ?: ($user->username ?? explode('@', $user->email ?? 'user')[0])) . ($user->position ? ' · '.$user->position : ''),
+                'position' => $user->position ?? '-',
+                'team' => $teamLabel,
+                'team_members' => $teamMembersCount ? (string)$teamMembersCount.' anggota' : '-',
+                'captain' => $team?->captain_name ?? $name,
+            ],
+            'stats' => [
+                'joined' => count($turnamen),
+                'total_spent' => $totalSpent,
+                'wallet' => $walletMasked,
+                'wallet_status' => $walletVerified ? 'Terverifikasi' : ($wallet ? 'Menunggu verifikasi' : 'Belum terhubung'),
+            ],
+            'next_match' => $nextMatch,
+            'notifications' => $notifications,
+            'featured' => $featured,
+            'schedule' => $schedule,
+            'bracket' => [
+                'rounds' => $bracketRounds,
+                'status_label' => $upcoming && (int) $upcoming->round === 2 ? 'Round 2 berlangsung' : null,
+            ],
+            'activities' => $activities,
+        ];
+    }
+
+    private function roundName(?int $round, ?string $bracket): string
+    {
+        $b = $bracket === 'lower' ? 'Lower ' : '';
+        return match ((int)$round) {
+            1 => $b.'Round 1 (Perempat Final)',
+            2 => $b.'Round 2 (Semifinal)',
+            3 => $b.'Round 3 (Final)',
+            default => $b.'Round '.((int)$round),
+        };
+    }
+
+    private function maskAccount(string $value): string
+    {
+        if ($value === '081234567899' || $value === '0812****8899') {
+            return '0812 **** 8899';
+        }
+
+        if (str_contains($value, '*')) {
+            return str_replace('****', ' **** ', $value);
+        }
+
+        return substr($value, 0, 4).' **** '.substr($value, -4);
+    }
+
+    private function initials(string $name): string
+    {
+        $parts = preg_split('/\s+/', trim($name));
+        $ini = '';
+        foreach ($parts as $p) { if ($p !== '') $ini .= strtoupper(substr($p,0,1)); if (strlen($ini) >= 2) break; }
+        return $ini ?: 'TM';
+    }
+
+    private function scoreFor($match, $teamId): int
+    {
+        if (!$teamId) return 0;
+        if ($match->team1_id == $teamId) return (int) ($match->team1_score ?? 0);
+        if ($match->team2_id == $teamId) return (int) ($match->team2_score ?? 0);
+        if ($match->winner_id && $match->winner_id == $teamId) return 2;
+        return 0;
+    }
+
+    private function matchScoreNote($match, $myTeamId): string
+    {
+        if (!$match->winner_id) return 'Pertandingan selesai';
+        $myScore = $this->scoreFor($match, $myTeamId);
+        $oppId = $match->team1_id == $myTeamId ? $match->team2_id : $match->team1_id;
+        $oppScore = $this->scoreFor($match, $oppId);
+        $oppName = $match->team1_id == $myTeamId ? ($match->team2?->name ?? 'Lawan') : ($match->team1?->name ?? 'Lawan');
+        $label = $match->winner_id == $myTeamId ? 'Menang' : 'Kalah';
+        return $label.' '.$myScore.'–'.$oppScore.' vs '.$oppName;
+    }
+
+    private function humanCountdown($date): string
+    {
+        $now = now();
+        if ($date->isPast()) return 'Sedang berlangsung / sudah lewat';
+        $diff = $now->diff($date);
+        $parts = [];
+        if ($diff->d > 0) $parts[] = $diff->d.' hari';
+        if ($diff->h > 0) $parts[] = $diff->h.' jam';
+        $parts[] = $diff->i.' menit';
+        return 'Mulai dalam '.implode(' ', $parts);
     }
 }

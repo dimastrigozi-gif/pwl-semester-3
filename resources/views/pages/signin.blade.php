@@ -52,21 +52,21 @@
                     </span>
                 </button>
 
-                <button type="button" data-demo-email="user@arenahub.id" data-demo-password="user123"
+                <button type="button" data-demo-email="budi.santoso@email.com" data-demo-password="user123"
                     class="flex w-full items-center gap-3 rounded-lg border border-arena-line bg-arena-cream/40 px-3 py-2.5 text-left transition-colors hover:border-arena-ink/25">
                     <span class="grid h-9 w-9 place-items-center rounded-lg bg-arena-sage text-xs font-bold text-white">BS</span>
                     <span class="flex-1">
                         <span class="block text-[12.5px] font-medium">User Biasa</span>
-                        <span class="block text-[10.5px] text-arena-mute">user@arenahub.id · peserta &amp; penyelenggara</span>
+                        <span class="block text-[10.5px] text-arena-mute">budi.santoso@email.com · peserta &amp; penyelenggara</span>
                     </span>
                 </button>
 
-                <button type="button" data-demo-email="user@arenahub.id" data-demo-password="user123"
+                <button type="button" data-demo-email="budi.santoso@email.com" data-demo-password="user123"
                     class="flex w-full items-center gap-3 rounded-lg border border-arena-line bg-arena-cream/40 px-3 py-2.5 text-left transition-colors hover:border-arena-ink/25">
                     <span class="grid h-9 w-9 place-items-center rounded-lg bg-blue-600 text-xs font-bold text-white">US</span>
                     <span class="flex-1">
                         <span class="block text-[12.5px] font-medium">User (Multi-Role)</span>
-                        <span class="block text-[10.5px] text-arena-mute">user@arenahub.id · peserta &amp; penyelenggara</span>
+                        <span class="block text-[10.5px] text-arena-mute">budi.santoso@email.com · peserta &amp; penyelenggara</span>
                     </span>
                 </button>
             </div>

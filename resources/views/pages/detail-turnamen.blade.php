@@ -24,9 +24,9 @@
         $pool = (int) $t['prize_pool'];
         $breakdown = \App\Support\TournamentPackage::breakdown($t['package'] ?? 'reguler', (int) ($t['quota'] ?? 16));
         $prizeRows = [
-            ['label' => 'Juara 1', 'icon' => 'dY?+', 'amount' => (int) ($t['prize_1'] ?? $breakdown['prizes'][0]['amount'])],
-            ['label' => 'Juara 2', 'icon' => 'dY&#65533;^', 'amount' => (int) ($t['prize_2'] ?? $breakdown['prizes'][1]['amount'])],
-            ['label' => 'MVP', 'icon' => '&#65533;-?', 'amount' => (int) ($t['prize_mvp'] ?? $breakdown['prizes'][2]['amount'])],
+            ['label' => 'Juara 1', 'icon' => 'trophy', 'amount' => (int) ($t['prize_1'] ?? $breakdown['prizes'][0]['amount'])],
+            ['label' => 'Juara 2', 'icon' => 'medal', 'amount' => (int) ($t['prize_2'] ?? $breakdown['prizes'][1]['amount'])],
+            ['label' => 'MVP', 'icon' => 'star', 'amount' => (int) ($t['prize_mvp'] ?? $breakdown['prizes'][2]['amount'])],
         ];
         $organizerName = $t['organizer_name'] ?? 'ArenaHub';
         $currentRound = $t['current_round'] ?? 'Round 2 (Semifinal)';
@@ -271,7 +271,15 @@
                                 <div>
                                     <div class="flex items-center justify-between gap-3">
                                         <span class="flex items-center gap-2 text-[12.5px] font-medium text-slate-700">
-                                            <span class="text-base leading-none">{{ $prize['icon'] }}</span>
+                                            <span class="inline-flex h-5 w-5 flex-shrink-0 items-center justify-center text-[#C99A3C]" aria-hidden="true">
+                                                @if ($prize['icon'] === 'medal')
+                                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 19a4 4 0 0 0-8 0"/><circle cx="12" cy="9" r="3"/><path d="M5.5 19a3 3 0 0 1 2.8-2.9M18.5 19a3 3 0 0 0-2.8-2.9"/></svg>
+                                                @elseif ($prize['icon'] === 'star')
+                                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 3 1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6l-5 3.6 1.9-5.8L4 8.8h6.1L12 3Z"/></svg>
+                                                @else
+                                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3"/><path d="M12 13v4M9 20h6M10 20v-3h4v3"/></svg>
+                                                @endif
+                                            </span>
                                             {{ $prize['label'] }}
                                         </span>
                                         <span class="font-mono text-[10px] uppercase tracking-[0.12em] text-slate-500">{{ $share }}%</span>

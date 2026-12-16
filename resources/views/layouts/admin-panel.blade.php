@@ -35,8 +35,8 @@
             ['label' => 'Kelola Turnamen', 'href' => route('admin.tournaments'), 'active' => request()->routeIs('admin.tournaments', 'admin.turnamen-detail'), 'icon' => 'trophy'],
             ['label' => 'Kelola User', 'href' => route('admin.users'), 'active' => request()->routeIs('admin.users'), 'icon' => 'users'],
             ['label' => 'Aktivitas', 'href' => route('admin.activity'), 'active' => request()->routeIs('admin.activity'), 'icon' => 'clock'],
-            ['label' => 'Laporan', 'href' => '#', 'active' => false, 'icon' => 'document'],
-            ['label' => 'Pengaturan', 'href' => '#', 'active' => false, 'icon' => 'gear'],
+            ['label' => 'Laporan', 'href' => route('admin.laporan'), 'active' => request()->routeIs('admin.laporan'), 'icon' => 'document'],
+            ['label' => 'Pengaturan', 'href' => route('admin.settings'), 'active' => request()->routeIs('admin.settings'), 'icon' => 'gear'],
         ];
     @endphp
 
@@ -142,6 +142,7 @@
                             </a>
                             <a href="{{ route('admin.tournaments') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 transition-colors hover:bg-gray-50">Kelola Turnamen</a>
                             <a href="{{ route('admin.users') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 transition-colors hover:bg-gray-50">Kelola User</a>
+                            <a href="{{ route('admin.laporan') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 transition-colors hover:bg-gray-50">Laporan</a>
                             <div class="my-1 border-t border-slate-100"></div>
                             <a href="{{ route('home') }}" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-600 transition-colors hover:bg-red-50">
                                 <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.8"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>

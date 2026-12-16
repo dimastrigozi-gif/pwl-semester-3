@@ -10,7 +10,7 @@
 
         $catalog = [
             1 => [
-                'title' => 'MLBB Legends Cup � Premium 16 Team',
+                'title' => 'MLBB Legends Cup — Premium 16 Team',
                 'organizer' => 'UKM Poliwangi',
                 'game' => 'Mobile Legends',
                 'teams' => 16,
@@ -22,7 +22,7 @@
                 'status' => 'mencari_peserta',
             ],
             2 => [
-                'title' => 'MLBB Legends Cup � Premium 8 Team',
+                'title' => 'MLBB Legends Cup — Premium 8 Team',
                 'organizer' => 'UKM Poliwangi',
                 'game' => 'Mobile Legends',
                 'teams' => 8,
@@ -164,7 +164,7 @@
 
 
         $teamPool = [
-            ['name' => 'Garuda Esports', 'captain' => 'Rizky Pratama', 'game_id' => 'ML-889201', 'handle' => 'rizkyp', 'email' => 'rizkyp@example.com', 'phone' => '0812-����-4471', 'bio' => 'Mahasiswa dan pemain MLBB, aktif mengikuti turnamen komunitas sejak 2024.'],
+            ['name' => 'Garuda Esports', 'captain' => 'Rizky Pratama', 'game_id' => 'ML-889201', 'handle' => 'rizkyp', 'email' => 'rizkyp@example.com', 'phone' => '0812-****-4471', 'bio' => 'Mahasiswa dan pemain MLBB, aktif mengikuti turnamen komunitas sejak 2024.'],
             ['name' => 'Blambangan Squad', 'captain' => 'Dimas Saputra', 'game_id' => 'ML-771204', 'handle' => 'dimassap', 'domisili' => 'Jember'],
             ['name' => 'Phoenix ID', 'captain' => 'Bagas Pratama', 'game_id' => 'ML-662871', 'handle' => 'bagasp', 'domisili' => 'Surabaya'],
             ['name' => 'Ijen Warriors', 'captain' => 'Fajar Nugroho', 'game_id' => 'ML-551190', 'handle' => 'fajarn', 'domisili' => 'Bondowoso'],
@@ -187,7 +187,7 @@
                 'handle' => 'kapten'.($index + 1),
                 'bio' => 'Mahasiswa dan pemain MLBB, aktif mengikuti turnamen komunitas sejak 2024.',
                 'email' => 'kapten'.($index + 1).'@example.com',
-                'phone' => '0812-����-'.str_pad((string) (4400 + $index), 4, '0', STR_PAD_LEFT),
+                'phone' => '0812-****-'.str_pad((string) (4400 + $index), 4, '0', STR_PAD_LEFT),
                 'domisili' => 'Banyuwangi',
                 'payment' => 'PAY-AH-2612-'.str_pad((string) (41 + $index), 4, '0', STR_PAD_LEFT),
                 'method' => $index % 2 === 0 ? 'QRIS' : 'VA BCA',
@@ -257,11 +257,11 @@
         $slotSub = $sisaSlot === 0 ? 'Slot penuh, semua sudah bayar' : 'Sisa '.$sisaSlot.' slot, peserta lama bayar';
 
         $roundLabel = [
-            'mencari_peserta' => '�',
+            'mencari_peserta' => '-',
             'berjalan' => 'Semifinal',
             'dana_siap' => 'Final selesai',
             'selesai' => 'Turnamen selesai',
-            'menunggu' => '�',
+            'menunggu' => '-',
         ][$status];
         $roundSub = [
             'mencari_peserta' => 'Belum dimulai',
@@ -292,7 +292,7 @@
                 <span aria-hidden="true">&larr;</span> Kelola Turnamen
             </a>
             <h1 class="truncate text-2xl font-bold text-stone-900">{{ $data['title'] }}</h1>
-            <p class="mt-1 text-xs text-slate-500">Penyelenggara: {{ $data['organizer'] }} � {{ $data['game'] }} / {{ $data['teams'] }} tim</p>
+            <p class="mt-1 text-xs text-slate-500">Penyelenggara: {{ $data['organizer'] }} · {{ $data['game'] }} / {{ $data['teams'] }} tim</p>
         </div>
         <span class="inline-flex items-center rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.06em] {{ $statusClass }}">
             {{ $statusLabel }}
@@ -605,7 +605,7 @@
             <div class="flex flex-wrap items-start justify-between gap-4">
                 <div class="min-w-0">
                     <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-red-600">Pencairan Dana</p>
-                    <h2 class="mt-1.5 text-lg font-bold text-stone-900">Pencairan Dana � {{ $data['title'] }}</h2>
+                    <h2 class="mt-1.5 text-lg font-bold text-stone-900">Pencairan Dana — {{ $data['title'] }}</h2>
                     <p class="mt-1.5 text-xs leading-relaxed text-slate-500">Turnamen sudah dimainkan. Periksa dana penerima, lalu cairkan satu per satu.</p>
                 </div>
                 <span class="inline-flex flex-shrink-0 items-center rounded-full bg-emerald-100 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-emerald-700">
@@ -714,7 +714,7 @@
 
         <div class="mb-6">
             <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-                <h3 class="text-sm font-bold text-stone-900">Penerima hadiah � peserta</h3>
+                <h3 class="text-sm font-bold text-stone-900">Penerima hadiah · peserta</h3>
                 <span class="text-[11px] text-slate-500">Pencairan dilakukan satu per satu ke akun penerima.</span>
             </div>
             <div class="grid grid-cols-1 gap-5 md:grid-cols-3">

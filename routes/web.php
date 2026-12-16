@@ -245,11 +245,14 @@ Route::middleware('role:super_admin')->group(function () {
     Route::get('/dashboard/admin/turnamen/{id}', [PageController::class, 'turnamenDetailAdmin'])->name('admin.turnamen-detail');
     Route::get('/dashboard/admin/user', [PageController::class, 'usersAdmin'])->name('admin.users');
     Route::get('/dashboard/admin/aktivitas', [PageController::class, 'activityAdmin'])->name('admin.activity');
+    Route::get('/dashboard/admin/laporan', [PageController::class, 'reportAdmin'])->name('admin.laporan');
+    Route::get('/dashboard/admin/pengaturan', [PageController::class, 'settingsAdmin'])->name('admin.settings');
     Route::post('/dashboard/admin/turnamen/{id}/verifikasi', [PageController::class, 'verifikasiTurnamen'])->name('admin.verifikasi-turnamen');
     Route::post('/dashboard/admin/pencairan/{id}/cairkan', [PageController::class, 'cairkanPencairan'])->name('admin.cairkan-pencairan');
 });
 
 Route::get('/dashboard/peserta', [PageController::class, 'dashboardPeserta'])->middleware('role:peserta,organizer')->name('peserta.dashboard');
+Route::post('/dashboard/peserta/notifikasi/read', [PageController::class, 'markPesertaNotificationsRead'])->middleware('role:peserta,organizer')->name('peserta.notifications.read');
 
 // dashboard penyelenggara (alias hub: /dashboard/penyelenggara)
 Route::get('/dashboard/penyelenggara', [OrganizerController::class, 'dashboard'])->middleware('role:organizer')->name('penyelenggara.dashboard');

@@ -38,13 +38,28 @@ class DatabaseSeeder extends Seeder
         );
 
         $peserta = User::updateOrCreate(
-            ['email' => 'user@arenahub.id'],
+            ['email' => 'budi.santoso@email.com'],
             [
                 'name' => 'Budi Santoso',
-                'username' => 'budi',
+                'username' => 'budisantoso',
                 'password' => 'user123',
                 'role' => 'peserta',
                 'roles' => ['peserta', 'organizer'],
+                'phone' => '081234567899',
+                'game_id' => '21948 3317 (2204)',
+                'nickname' => 'WolfBudi',
+                'position' => 'Jungler',
+            ]
+        );
+
+        $demoPeserta = User::updateOrCreate(
+            ['email' => 'peserta@arenahub.id'],
+            [
+                'name' => 'Peserta Demo',
+                'username' => 'pesertademo',
+                'password' => 'user123',
+                'role' => 'peserta',
+                'roles' => ['peserta'],
             ]
         );
 
@@ -207,7 +222,7 @@ class DatabaseSeeder extends Seeder
                     'tournament_id' => $tournament->id,
                     'team_name' => $team->name,
                 ], [
-                    'user_id' => $peserta->id,
+                    'user_id' => $demoPeserta->id,
                     'team_id' => $team->id,
                     'captain_name' => 'Captain '.$team->name,
                     'game_id' => 'ID-'.strtoupper(substr(md5($team->name), 0, 6)),
@@ -222,7 +237,7 @@ class DatabaseSeeder extends Seeder
                     'type' => 'registration',
                 ], [
                     'tournament_id' => $tournament->id,
-                    'user_id' => $peserta->id,
+                    'user_id' => $demoPeserta->id,
                     'amount' => $tournament->price,
                     'status' => 'held',
                     'description' => 'Biaya pendaftaran '.$team->name.' untuk '.$tournament->title,
@@ -268,5 +283,7 @@ class DatabaseSeeder extends Seeder
                 'processed_at' => $status === 'released' ? $now->copy()->subDay() : null,
             ]);
         }
+
+        $this->call(PesertaDashboardSeeder::class);
     }
 }
