@@ -1,107 +1,140 @@
-# Pemetaan File Refactoring Modular
+# Pemetaan File Refactoring Tahap 2
 
-Checkpoint Git sebelum refactoring: tag `pre-modular-refactor`.
+Checkpoint awal tahap 2: commit `checkpoint sebelum refactoring tahap 2` di branch `refactor-tahap-2`.
 
-## A. File PHP Dipindahkan
+## A. File Controller Lama yang Dipecah / Dihapus
 
-| File lama | Lokasi baru | Alasan | Perubahan namespace | Status |
-|---|---|---|---|---|
-| `app/Models/User.php` | `app/Modules/Authentication/Models/User.php` | Model autentikasi | `App\Models\User` → `App\Modules\Authentication\Models\User` | Selesai |
-| `app/Models/Tournament.php` | `app/Modules/Tournaments/Models/Tournament.php` | Domain turnamen | `App\Models\Tournament` → `App\Modules\Tournaments\Models\Tournament` | Selesai |
-| `app/Models/Registration.php` | `app/Modules/Registrations/Models/Registration.php` | Domain pendaftaran | `App\Models\Registration` → `App\Modules\Registrations\Models\Registration` | Selesai |
-| `app/Models/Team.php` | `app/Modules/Teams/Models/Team.php` | Domain tim | `App\Models\Team` → `App\Modules\Teams\Models\Team` | Selesai |
-| `app/Models/TournamentMatch.php` | `app/Modules/Matches/Models/TournamentMatch.php` | Domain pertandingan | `App\Models\TournamentMatch` → `App\Modules\Matches\Models\TournamentMatch` | Selesai |
-| `app/Models/EscrowTransaction.php` | `app/Modules/Payments/Models/EscrowTransaction.php` | Domain pembayaran | `App\Models\EscrowTransaction` → `App\Modules\Payments\Models\EscrowTransaction` | Selesai |
-| `app/Models/Wallet.php` | `app/Modules/Payments/Models/Wallet.php` | Domain pembayaran | `App\Models\Wallet` → `App\Modules\Payments\Models\Wallet` | Selesai |
-| `app/Models/AppNotification.php` | `app/Modules/Notifications/Models/AppNotification.php` | Domain notifikasi | `App\Models\AppNotification` → `App\Modules\Notifications\Models\AppNotification` | Selesai |
-| `app/Models/ActivityLog.php` | `app/Modules/ActivityLogs/Models/ActivityLog.php` | Domain log aktivitas | `App\Models\ActivityLog` → `App\Modules\ActivityLogs\Models\ActivityLog` | Selesai |
-| `app/Http/Middleware/EnsureRole.php` | `app/Shared/Middleware/EnsureRole.php` | Middleware lintas role | `App\Http\Middleware` → `App\Shared\Middleware` | Selesai |
-| `app/Support/TournamentPackage.php` | `app/Modules/Tournaments/Services/TournamentPackage.php` | Business logic turnamen | `App\Support` → `App\Modules\Tournaments\Services` | Selesai |
-| `app/Support/UnicodeSanitizer.php` | `app/Shared/Helpers/UnicodeSanitizer.php` | Helper lintas module | `App\Support` → `App\Shared\Helpers` | Selesai |
-| `app/Http/Controllers/OrganizerController.php` | `app/Modules/Organizers/Controllers/OrganizerController.php` | Controller role organizer | `App\Http\Controllers` → `App\Modules\Organizers\Controllers` | Selesai |
-| `app/Http/Controllers/PageController.php` | `app/Modules/Participants/Controllers/PageController.php` | Controller participant/public | `App\Http\Controllers` → `App\Modules\Participants\Controllers` | Selesai |
+| File lama | Isi awal | Pengganti | Status |
+|---|---|---|---|
+| `app/Modules/Participants/Controllers/PageController.php` | Halaman publik + auth + admin + peserta (~1.129 baris) | `PublicPages/Controllers/*`, `Authentication/Controllers/*`, `Admin/Controllers/*`, `Participants/Controllers/*` | Dihapus |
+| `app/Modules/Organizers/Controllers/OrganizerController.php` | Dashboard, turnamen, bracket, match (~345 baris) | `OrganizerDashboardController`, `OrganizerTournamentController`, `OrganizerBracketController`, `OrganizerMatchController`, `OrganizerPackageController` | Dihapus |
+| `app/Modules/Admin/Controllers/AdminController.php` | Dashboard, turnamen, user, laporan, verifikasi, pencairan (~299 baris) | `AdminDashboardController`, `AdminTournamentController`, `AdminUserController`, `AdminPayoutController`, `AdminReportController`, `AdminActivityController`, `AdminSettingsController` | Dihapus |
+| `app/Modules/Authentication/Controllers/AuthController.php` | Login + register + logout + auto-login Super Admin | Dipecah menjadi `AuthController` (login/logout), `SignUpController`, `DemoSuperAdminController` | Ditulis ulang |
+| `app/Modules/Tournaments/Routes/web.php` | Route publik + dua closure data statis besar | `app/Modules/PublicPages/Routes/web.php` + `StaticTournamentCatalogService` | Dihapus |
 
-## B. Controller Baru dari Pemisahan PageController
+## B. File Baru Modul PublicPages
 
-| File baru | Isi | Sumber |
-|---|---|---|
-| `app/Modules/Authentication/Controllers/AuthController.php` | `autoLoginSuperAdmin`, `loginEntry`, `signIn*`, `signUp*`, `logout` | Metode auth dari PageController |
-| `app/Modules/Admin/Controllers/AdminController.php` | Dashboard admin, users, tournaments, activity, laporan, pengaturan, verifikasi, pencairan | Metode admin dari PageController |
-| `app/Modules/Participants/Controllers/PageController.php` | Halaman publik, pendaftaran, pembayaran, profil, pengaturan, dashboard peserta | Sisa metode PageController |
-
-## C. Service Baru
-
-| File baru | Isi |
+| File | Fungsi |
 |---|---|
-| `app/Modules/Matches/Services/BracketService.php` | Pembangunan bracket double elimination (dipindah dari OrganizerController) |
-| `app/Modules/Matches/Services/MatchService.php` | Simpan room dan laporan pemenang (dipindah dari OrganizerController) |
-| `app/Modules/Registrations/Services/RegistrationService.php` | Pembuatan data pendaftaran (dipindah dari PageController) |
-| `app/Modules/Payments/Services/PaymentService.php` | Pencatatan pembayaran + escrow + notifikasi (dipindah dari PageController) |
-| `app/Modules/Tournaments/Services/TournamentPackage.php` | Hitungan paket turnamen (dipindah dari App\Support) |
+| `app/Modules/PublicPages/Controllers/PublicHomeController.php` | Landing page `/` |
+| `app/Modules/PublicPages/Controllers/PublicTournamentController.php` | Daftar, cari, detail turnamen, detail premium slug, spotlight demo |
+| `app/Modules/PublicPages/Controllers/PublicPageController.php` | Halaman `/tentang` |
+| `app/Modules/PublicPages/Routes/web.php` | Definisi route publik dengan nama route lama |
 
-## D. Request Baru
+## C. File Baru Modul Authentication
 
-| File baru | Validasi |
+| File | Fungsi |
 |---|---|
-| `app/Modules/Registrations/Requests/StoreRegistrationRequest.php` | Validasi pendaftaran turnamen |
-| `app/Modules/Payments/Requests/ProcessPaymentRequest.php` | Validasi pembayaran pendaftaran |
+| `app/Modules/Authentication/Requests/SignInRequest.php` | Validasi login |
+| `app/Modules/Authentication/Requests/SignUpRequest.php` | Validasi registrasi |
+| `app/Modules/Authentication/Services/AuthService.php` | Logika login, registrasi, logout, session user, auto-login Super Admin |
+| `app/Modules/Authentication/Controllers/SignUpController.php` | Form & proses registrasi |
+| `app/Modules/Authentication/Controllers/DemoSuperAdminController.php` | Auto-login Super Admin demo |
+| `app/Modules/Authentication/Controllers/AuthController.php` | Login entry, form signin, proses signin, logout |
 
-## E. Route
+## D. File Baru Modul Admin
 
-| File lama | Lokasi baru |
+| File | Fungsi |
 |---|---|
-| Isi `routes/web.php` (public/tournament) | `app/Modules/Tournaments/Routes/web.php` |
-| Isi `routes/web.php` (auth) | `app/Modules/Authentication/Routes/web.php` |
-| Isi `routes/web.php` (participant) | `app/Modules/Participants/Routes/web.php` |
-| Isi `routes/web.php` (pendaftaran) | `app/Modules/Registrations/Routes/web.php` |
-| Isi `routes/web.php` (pembayaran) | `app/Modules/Payments/Routes/web.php` |
-| Isi `routes/web.php` (admin) | `app/Modules/Admin/Routes/web.php` |
-| Isi `routes/web.php` (organizer) | `app/Modules/Organizers/Routes/web.php` |
-| Isi `routes/web.php` (match room/winner) | `app/Modules/Matches/Routes/web.php` |
-| `routes/web.php` | Hanya file gabung module + fallback |
-| `routes/api.php` | `app/Modules/Tournaments/Routes/api.php` + `TournamentApiController` |
+| `app/Modules/Admin/Controllers/AdminDashboardController.php` | Dashboard admin |
+| `app/Modules/Admin/Controllers/AdminTournamentController.php` | Daftar/detail/verifikasi turnamen |
+| `app/Modules/Admin/Controllers/AdminUserController.php` | Daftar user |
+| `app/Modules/Admin/Controllers/AdminPayoutController.php` | Pencairan hadiah |
+| `app/Modules/Admin/Controllers/AdminReportController.php` | Laporan statistik |
+| `app/Modules/Admin/Controllers/AdminActivityController.php` | Halaman aktivitas |
+| `app/Modules/Admin/Controllers/AdminSettingsController.php` | Halaman pengaturan |
+| `app/Modules/Admin/Services/AdminDashboardService.php` | Hitungan escrow, pencairan, komisi, turnamen |
+| `app/Modules/Admin/Services/AdminTournamentService.php` | Verifikasi turnamen + escrow + notifikasi |
+| `app/Modules/Admin/Services/AdminUserService.php` | Mapping daftar user |
+| `app/Modules/Admin/Services/AdminPayoutService.php` | Pencairan hadiah escrow |
+| `app/Modules/Admin/Services/AdminReportService.php` | Statistik laporan admin |
 
-Nama route lama, method HTTP, dan middleware role dipertahankan.
+## E. File Baru Modul Organizers
 
-## F. View Dipindahkan
-
-| File lama | Lokasi baru |
+| File | Fungsi |
 |---|---|
-| `resources/views/pages/signin.blade.php` | `resources/views/pages/auth/signin.blade.php` |
-| `resources/views/pages/signup.blade.php` | `resources/views/pages/auth/signup.blade.php` |
-| `resources/views/pages/home.blade.php` | `resources/views/pages/public/home.blade.php` |
-| `resources/views/pages/tentang.blade.php` | `resources/views/pages/public/tentang.blade.php` |
-| `resources/views/pages/cari-turnamen.blade.php` | `resources/views/pages/public/cari-turnamen.blade.php` |
-| `resources/views/pages/detail-turnamen.blade.php` | `resources/views/pages/public/detail-turnamen.blade.php` |
-| `resources/views/pages/paket-penyelenggara.blade.php` | `resources/views/pages/public/paket-penyelenggara.blade.php` |
-| `resources/views/pages/404.blade.php` | `resources/views/pages/public/404.blade.php` |
-| `resources/views/pages/tournaments/index.blade.php` | `resources/views/pages/public/tournaments/index.blade.php` |
-| `resources/views/tournaments/show.blade.php` | `resources/views/pages/public/tournaments/show.blade.php` |
-| `resources/views/pages/pendaftaran.blade.php` | `resources/views/pages/peserta/pendaftaran.blade.php` |
-| `resources/views/pages/pembayaran.blade.php` | `resources/views/pages/peserta/pembayaran.blade.php` |
-| `resources/views/pages/turnamen-saya.blade.php` | `resources/views/pages/peserta/turnamen-saya.blade.php` |
-| `resources/views/pages/jadwal.blade.php` | `resources/views/pages/peserta/jadwal.blade.php` |
-| `resources/views/pages/profil.blade.php` | `resources/views/pages/peserta/profil.blade.php` |
-| `resources/views/pages/dashboard.blade.php` | `resources/views/pages/peserta/dashboard-hub.blade.php` |
-| `resources/views/pages/dashboard-user.blade.php` | `resources/views/pages/peserta/dashboard-user.blade.php` |
+| `app/Modules/Organizers/Controllers/OrganizerDashboardController.php` | Dashboard & turnamen saya |
+| `app/Modules/Organizers/Controllers/OrganizerTournamentController.php` | Form buat, simpan, status pembayaran platform, mulai turnamen |
+| `app/Modules/Organizers/Controllers/OrganizerBracketController.php` | Tampil & generate bracket |
+| `app/Modules/Organizers/Controllers/OrganizerMatchController.php` | Simpan room & lapor pemenang |
+| `app/Modules/Organizers/Controllers/OrganizerPackageController.php` | Halaman paket & pilih paket |
+| `app/Modules/Organizers/Requests/StoreTournamentRequest.php` | Validasi data turnamen |
+| `app/Modules/Organizers/Requests/SubmitTournamentPaymentRequest.php` | Validasi tambahan metode pembayaran platform |
+| `app/Modules/Organizers/Requests/UpdateMatchRoomRequest.php` | Validasi room ID/password |
+| `app/Modules/Organizers/Requests/ReportWinnerRequest.php` | Validasi winner_id |
+| `app/Modules/Organizers/Services/OrganizerDashboardService.php` | Data dashboard penyelenggara |
 
-View organizer, admin, dan komponen tidak dipindahkan; tetap di lokasi lama agar desain tidak berubah.
+## F. File Baru Modul Participants
 
-## G. File Diubah (bukan dipindahkan)
+| File | Fungsi |
+|---|---|
+| `app/Modules/Participants/Controllers/ParticipantDashboardController.php` | Hub dashboard & dashboard peserta & alias ke profil |
+| `app/Modules/Participants/Controllers/ParticipantProfileController.php` | Profil & pengaturan |
+| `app/Modules/Participants/Controllers/ParticipantTournamentController.php` | Turnamen saya & jadwal |
+| `app/Modules/Participants/Controllers/ParticipantRegistrationController.php` | Form & simpan pendaftaran |
+| `app/Modules/Participants/Controllers/ParticipantPaymentController.php` | Halaman & proses pembayaran |
+| `app/Modules/Participants/Controllers/ParticipantNotificationController.php` | Tandai notifikasi terbaca |
+| `app/Modules/Participants/Services/ParticipantDashboardService.php` | Seluruh penyusunan data dashboard peserta |
+| `app/Modules/Participants/Services/ParticipantProfileService.php` | Data profil & pengaturan |
 
-- `bootstrap/app.php`
-- `routes/web.php`, `routes/api.php`
-- `app/Console/Commands/CleanUnicodeData.php`
-- `database/factories/UserFactory.php`
-- `database/seeders/DatabaseSeeder.php`, `database/seeders/PesertaDashboardSeeder.php`
-- `app/Modules/Participants/Controllers/PageController.php`
-- `app/Modules/Organizers/Controllers/OrganizerController.php`
-- `app/Modules/Authentication/Controllers/AuthController.php` (baru, isi dari PageController)
-- `app/Modules/Admin/Controllers/AdminController.php` (baru, isi dari PageController)
-- `app/Modules/Tournaments/Controllers/TournamentApiController.php` (baru)
-- `app/Modules/Tournaments/Resources/TournamentResource.php` (baru)
-- Semua model module (namespace + relasi)
-- `resources/views/pages/public/detail-turnamen.blade.php`
-- `resources/views/pages/organizer/buat-turnamen.blade.php`
-- `resources/views/pages/admin/turnamen-detail.blade.php`
-- `tests/Feature/ArenaHubRefactorSmokeTest.php` (baru)
+## G. File Baru/Diubah Domain
+
+| File | Perubahan |
+|---|---|
+| `app/Modules/Games/Services/GameCatalog.php` | Baru: katalog game & poster fallback terpusat |
+| `app/Modules/Tournaments/Services/TournamentCatalogService.php` | Baru: katalog turnamen publik, filter, detail, rincian hadiah |
+| `app/Modules/Tournaments/Services/StaticTournamentCatalogService.php` | Baru: data statis turnamen premium & demo dari closure route lama |
+| `app/Modules/Tournaments/Services/TournamentService.php` | Baru: buat turnamen dari penyelenggara + mulai turnamen |
+| `app/Modules/Matches/Services/BracketService.php` | Tambah `generateForTournament()` |
+| `app/Modules/Matches/Services/MatchService.php` | Pakai `NotificationService` |
+| `app/Modules/Payments/Services/PaymentService.php` | Pakai `NotificationService` |
+| `app/Modules/Notifications/Services/NotificationService.php` | Baru: query/buat notifikasi terpusat |
+
+## H. Route yang Diubah Kepemilikan Controller
+
+| URL | Name | Controller lama | Controller baru |
+|---|---|---|---|
+| `/` | `home` | `PageController@home` | `PublicHomeController@home` |
+| `/daftar-turnamen`, `/turnamen` | `daftar-turnamen`, `turnamen` | `PageController@daftarTurnamen` | `PublicTournamentController@index` |
+| `/cari-turnamen` | `cari-turnamen` | `PageController@cariTurnamen` | `PublicTournamentController@search` |
+| `/turnamen/{slug}` | `detail-turnamen.premium` | closure | `PublicTournamentController@premiumShow` |
+| `/turnamen/{id}` | `detail-turnamen` | `PageController@detailTurnamen` | `PublicTournamentController@show` |
+| `/tentang` | `tentang` | `PageController@tentang` | `PublicPageController@about` |
+| `/tournaments/{slug}` | `pages.public.tournaments.show` | closure | `PublicTournamentController@spotlightShow` |
+| `/paket-penyelenggara*` | sama | `PageController@paketPenyelenggara`, `pilihPaket` | `OrganizerPackageController@index`, `select` |
+| `/dashboard/peserta` | `peserta.dashboard` | closure redirect | `ParticipantDashboardController@dashboardEntry` |
+| `/dashboard/peserta/notifikasi/read` | `peserta.notifications.read` | `PageController@markPesertaNotificationsRead` | `ParticipantNotificationController@markRead` |
+| `/turnamen/{id}/daftar` | `pendaftaran*` | `PageController@pendaftaran`, `simpanPendaftaran` | `ParticipantRegistrationController@create`, `store` |
+| `/turnamen/{id}/bayar` | `pembayaran*` | `PageController@pembayaran`, `prosesPembayaran` | `ParticipantPaymentController@show`, `process` |
+| `/dashboard/admin*` | `admin.*` | `AdminController@*` | Controller admin hasil pemecahan |
+| `/dashboard/penyelenggara`, `/organizer/*` | `penyelenggara.*`, `organizer.*` | `OrganizerController@*` | Controller organizer hasil pemecahan |
+| `/signin`, `/signup`, `/logout`, `/masuk-superadmin`, `/login` | sama | `AuthController` / `PageController` awal | `AuthController`, `SignUpController`, `DemoSuperAdminController` |
+| `/api/tournaments*` | sama | `TournamentApiController` | Tidak berubah |
+
+## I. File Dihapus karena Temporary/Tidak Digunakan
+
+| File | Alasan |
+|---|---|
+| `_tmp_list.php` | Script temporary, masih memakai namespace lama `App\Models\Tournament`, tidak direferensikan. |
+| `_tmp_roles.php` | Script cek role sementara, tidak dipakai aplikasi. |
+| `_tmp_search.php` | Script pencarian database sementara. |
+| `_tmp_tinker.php` | Script cek role via tinker sementara. |
+| `dbcheck.php` | Script debug user sementara di root project. |
+| `role` | File sisa output error perintah artisan, bukan kode aplikasi. |
+| Folder kosong di `app/Models`, `app/Support`, `app/Http/Middleware`, dan folder kosong modul yang tidak terpakai | Tidak berisi file dan tidak diperlukan autoload/framework. |
+
+## J. File yang Tidak Dipindahkan
+
+- Semua model domain tetap di modulnya masing-masing (tidak digandakan per role).
+- Semua view tetap di path lama (`resources/views/pages/{public,auth,peserta,organizer,admin}`) agar tampilan dan referensi Blade tidak berubah.
+- `EnsureRole` tetap di `app/Shared/Middleware`.
+- `TournamentPackage` tetap di `app/Modules/Tournaments/Services`.
+- Migration, seeder, factory, `.env`, dan data database tidak dihapus.
+
+## K. File Diubah Lain
+
+- `routes/web.php`: aggregator route modul (`PublicPages` menggantikan `Tournaments` web).
+- `app/Modules/*/Routes/web.php`: route disesuaikan ke controller baru; nama/URL/method lama dipertahankan.
+- `app/Modules/Matches/Routes/web.php`: memakai `OrganizerMatchController`.
+- `tests/Feature/RefactorTahap2SmokeTest.php`: pengujian regresi baru.
+- `README.md`: struktur project diperbarui.

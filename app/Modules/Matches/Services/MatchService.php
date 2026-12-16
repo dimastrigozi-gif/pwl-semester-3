@@ -3,18 +3,34 @@
 namespace App\Modules\Matches\Services;
 
 use App\Modules\Matches\Models\TournamentMatch;
-use App\Modules\Notifications\Models\AppNotification;
+use App\Modules\Notifications\Services\NotificationService;
 use App\Modules\Payments\Models\EscrowTransaction;
 use App\Modules\Registrations\Models\Registration;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * Logika bisnis pertandingan: penyimpanan room dan laporan pemenang.
+ * Laporan pemenang memperbarui bracket, membuat transaksi hadiah final,
+ * dan mengirim notifikasi ke peserta turnamen.
+ */
 class MatchService
 {
+    public function __construct(
+        private NotificationService $notifications,
+    ) {}
+
+    /**
+     * Menyimpan Room ID dan password pertandingan.
+     */
     public function saveRoom(TournamentMatch $match, array $data): void
     {
         $match->update($data);
     }
 
+    /**
+     * Melaporkan pemenang pertandingan.
+     * Mengembalikan pesan error jika laporan tidak valid, atau null bila berhasil.
+     */
     public function reportWinner(TournamentMatch $match, int $winnerId): ?string
     {
         if ($match->winner_id) {
@@ -75,7 +91,7 @@ class MatchService
                 ->unique();
 
             foreach ($userIds as $userId) {
-                AppNotification::create([
+                $this->notifications->create([
                     'user_id' => $userId,
                     'title' => 'Hasil pertandingan tersedia',
                     'message' => 'Hasil match '.$match->bracket.' ronde '.$match->round.' pada '.$match->tournament->title.' sudah diperbarui.',

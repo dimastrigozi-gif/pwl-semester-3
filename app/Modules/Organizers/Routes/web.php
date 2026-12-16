@@ -1,23 +1,30 @@
 <?php
 
-use App\Modules\Organizers\Controllers\OrganizerController;
-use App\Modules\Participants\Controllers\PageController;
+use App\Modules\Organizers\Controllers\OrganizerBracketController;
+use App\Modules\Organizers\Controllers\OrganizerDashboardController;
+use App\Modules\Organizers\Controllers\OrganizerPackageController;
+use App\Modules\Organizers\Controllers\OrganizerTournamentController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/paket-penyelenggara', [PageController::class, 'paketPenyelenggara'])->name('paket-penyelenggara');
-Route::get('/paket-penyelenggara/pilih/{paket}', [PageController::class, 'pilihPaket'])->name('paket-penyelenggara.pilih');
+// Halaman paket penyelenggara (publik)
+Route::get('/paket-penyelenggara', [OrganizerPackageController::class, 'index'])->name('paket-penyelenggara');
+Route::get('/paket-penyelenggara/pilih/{paket}', [OrganizerPackageController::class, 'select'])->name('paket-penyelenggara.pilih');
 
-// dashboard penyelenggara (alias hub: /dashboard/penyelenggara)
-Route::get('/dashboard/penyelenggara', [OrganizerController::class, 'dashboard'])->middleware('role:organizer')->name('penyelenggara.dashboard');
+// Alias dashboard penyelenggara: /dashboard/penyelenggara
+Route::get('/dashboard/penyelenggara', [OrganizerDashboardController::class, 'dashboard'])
+    ->middleware('role:organizer')
+    ->name('penyelenggara.dashboard');
 
-// organizer
+// Area penyelenggara
 Route::prefix('organizer')->name('organizer.')->middleware('role:organizer')->group(function () {
-    Route::get('/dashboard', [OrganizerController::class, 'dashboard'])->name('dashboard');
-    Route::get('/turnamen-saya', [OrganizerController::class, 'turnamenSaya'])->name('turnamen-saya');
-    Route::get('/turnamen/{id}/bracket', [OrganizerController::class, 'bracket'])->name('bracket');
-    Route::post('/turnamen/{id}/bracket', [OrganizerController::class, 'generateBracket'])->name('bracket.generate');
-    Route::post('/turnamen/{id}/mulai', [OrganizerController::class, 'mulaiTurnamen'])->name('mulai-turnamen');
-    Route::get('/buat-turnamen', [OrganizerController::class, 'buatTurnamenForm'])->name('buat-turnamen');
-    Route::post('/buat-turnamen', [OrganizerController::class, 'simpanTurnamen'])->name('simpan-turnamen');
-    Route::post('/status-pembayaran', [OrganizerController::class, 'statusPembayaran'])->name('status-pembayaran');
+    Route::get('/dashboard', [OrganizerDashboardController::class, 'dashboard'])->name('dashboard');
+    Route::get('/turnamen-saya', [OrganizerDashboardController::class, 'turnamenSaya'])->name('turnamen-saya');
+
+    Route::get('/turnamen/{id}/bracket', [OrganizerBracketController::class, 'show'])->name('bracket');
+    Route::post('/turnamen/{id}/bracket', [OrganizerBracketController::class, 'generate'])->name('bracket.generate');
+    Route::post('/turnamen/{id}/mulai', [OrganizerTournamentController::class, 'start'])->name('mulai-turnamen');
+
+    Route::get('/buat-turnamen', [OrganizerTournamentController::class, 'create'])->name('buat-turnamen');
+    Route::post('/buat-turnamen', [OrganizerTournamentController::class, 'store'])->name('simpan-turnamen');
+    Route::post('/status-pembayaran', [OrganizerTournamentController::class, 'statusPembayaran'])->name('status-pembayaran');
 });

@@ -4,9 +4,59 @@ namespace App\Modules\Matches\Services;
 
 use App\Modules\Matches\Models\TournamentMatch;
 use App\Modules\Tournaments\Models\Tournament;
+use Illuminate\Support\Facades\DB;
 
+/**
+ * Layanan pembuatan bracket double elimination turnamen.
+ * Menyusun pertandingan upper bracket, lower bracket, dan grand final.
+ */
 class BracketService
 {
+    /**
+     * Memvalidasi syarat turnamen lalu mengacak dan menyimpan bracket.
+     * Mengembalikan array ['error' => ?string, 'message' => string].
+     */
+    public function generateForTournament(Tournament $tournament): array
+    {
+        if ($tournament->status !== 'mencari_peserta') {
+            return ['error' => 'Bracket hanya bisa diacak saat status Mencari Peserta.', 'message' => ''];
+        }
+
+        $paidCount = $tournament->paidRegistrations()->count();
+
+        if ($paidCount < $tournament->quota) {
+            return ['error' => 'Kuota peserta belum penuh.', 'message' => ''];
+        }
+
+        if ($tournament->matches()->exists()) {
+            return ['error' => null, 'message' => 'Bracket sudah pernah diacak dan disimpan.'];
+        }
+
+        if (! in_array($tournament->quota, [8, 16], true)) {
+            return ['error' => 'Bracket hanya mendukung 8 atau 16 tim.', 'message' => ''];
+        }
+
+        $teamIds = $tournament->teams->pluck('id')->shuffle()->values()->all();
+        $teamIds = array_slice($teamIds, 0, $tournament->quota);
+
+        if (count($teamIds) < $tournament->quota) {
+            return ['error' => 'Jumlah tim belum sesuai kuota bracket.', 'message' => ''];
+        }
+
+        DB::transaction(function () use ($tournament, $teamIds) {
+            $this->buildDoubleElimination($tournament, $teamIds);
+
+            $tournament->update([
+                'bracket_generated_at' => now(),
+            ]);
+        });
+
+        return ['error' => null, 'message' => 'Bracket berhasil diacak dan disimpan.'];
+    }
+
+    /**
+     * Membangun seluruh pertandingan bracket double elimination untuk daftar tim.
+     */
     public function buildDoubleElimination(Tournament $tournament, array $teamIds): void
     {
         $n = count($teamIds);

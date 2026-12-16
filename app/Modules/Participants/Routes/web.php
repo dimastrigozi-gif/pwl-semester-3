@@ -1,18 +1,32 @@
 <?php
 
-use App\Modules\Participants\Controllers\PageController;
+use App\Modules\Participants\Controllers\ParticipantDashboardController;
+use App\Modules\Participants\Controllers\ParticipantNotificationController;
+use App\Modules\Participants\Controllers\ParticipantProfileController;
+use App\Modules\Participants\Controllers\ParticipantTournamentController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/turnamen-saya', [PageController::class, 'turnamenSaya'])->name('turnamen-saya');
-Route::get('/jadwal', [PageController::class, 'jadwal'])->name('jadwal');
+// Halaman peserta (tanpa middleware role khusus agar perilaku lama tetap)
+Route::get('/turnamen-saya', [ParticipantTournamentController::class, 'turnamenSaya'])->name('turnamen-saya');
+Route::get('/jadwal', [ParticipantTournamentController::class, 'jadwal'])->name('jadwal');
 
-Route::get('/profil', [PageController::class, 'profil'])->name('profil');
-Route::get('/pengaturan', [PageController::class, 'pengaturanBantuan'])->middleware('role:peserta,organizer')->name('peserta.pengaturan');
+// Profil dan pengaturan akun
+Route::get('/profil', [ParticipantProfileController::class, 'profil'])->name('profil');
+Route::get('/pengaturan', [ParticipantProfileController::class, 'pengaturanBantuan'])
+    ->middleware('role:peserta,organizer')
+    ->name('peserta.pengaturan');
 
-// dashboard user: pusat kendali peserta & penyelenggara
-Route::get('/dashboard', [PageController::class, 'dashboardUser'])->middleware('auth')->name('dashboard');
+// Hub dashboard pengguna login
+Route::get('/dashboard', [ParticipantDashboardController::class, 'dashboardUser'])
+    ->middleware('auth')
+    ->name('dashboard');
 
-Route::get('/dashboard/peserta', function () {
-    return redirect()->route('profil');
-})->middleware('role:peserta,organizer')->name('peserta.dashboard');
-Route::post('/dashboard/peserta/notifikasi/read', [PageController::class, 'markPesertaNotificationsRead'])->middleware('role:peserta,organizer')->name('peserta.notifications.read');
+// Alias dashboard peserta diarahkan ke profil
+Route::get('/dashboard/peserta', [ParticipantDashboardController::class, 'dashboardEntry'])
+    ->middleware('role:peserta,organizer')
+    ->name('peserta.dashboard');
+
+// Tandai notifikasi peserta sudah dibaca
+Route::post('/dashboard/peserta/notifikasi/read', [ParticipantNotificationController::class, 'markRead'])
+    ->middleware('role:peserta,organizer')
+    ->name('peserta.notifications.read');

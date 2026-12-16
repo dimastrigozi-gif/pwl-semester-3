@@ -1,7 +1,9 @@
 <?php
 
-use App\Modules\Participants\Controllers\PageController;
+use App\Modules\Participants\Controllers\ParticipantRegistrationController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/turnamen/{id}/daftar', [PageController::class, 'pendaftaran'])->name('pendaftaran');
-Route::post('/turnamen/{id}/daftar', [PageController::class, 'simpanPendaftaran'])->middleware('role:peserta,organizer')->name('pendaftaran.store');
+Route::get('/turnamen/{id}/daftar', [ParticipantRegistrationController::class, 'create'])->name('pendaftaran');
+Route::post('/turnamen/{id}/daftar', [ParticipantRegistrationController::class, 'store'])
+    ->middleware('role:peserta,organizer')
+    ->name('pendaftaran.store');
