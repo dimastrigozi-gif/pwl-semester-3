@@ -1,232 +1,177 @@
 # Arsitektur ArenaHub
 
-Refactoring modular Laravel untuk Sistem Informasi dan Tata Kelola Turnamen Esport Berbasis Web. Checkpoint sebelum refactoring disimpan sebagai Git tag `pre-modular-refactor`.
+Dokumen ini menjelaskan arsitektur hasil refactoring tahap 2: pemisahan role Admin, Penyelenggara, dan Peserta, modularisasi domain bisnis, serta pemisahan controller/service/request.
 
-## 1. Struktur Folder Terbaru
+Checkpoint sebelum refactoring tahap 2: branch `refactor-tahap-2`, commit `checkpoint sebelum refactoring tahap 2`. Checkpoint refactoring tahap 1 tetap tersedia lewat tag `pre-modular-refactor`.
+
+## 1. Struktur Folder
 
 ```text
 app/
+├── Console/Commands/CleanUnicodeData.php
+├── Http/Controllers/Controller.php
 ├── Modules/
-│   ├── Authentication/
-│   │   ├── Controllers/AuthController.php
-│   │   └── Models/User.php
-│   ├── Participants/
-│   │   ├── Controllers/PageController.php
-│   │   ├── Requests/StoreRegistrationRequest.php
-│   │   ├── Services/RegistrationService.php
+│   ├── ActivityLogs/Models/ActivityLog.php
+│   ├── Admin/                       # Modul role Admin
+│   │   ├── Controllers/
+│   │   │   ├── AdminDashboardController.php
+│   │   │   ├── AdminTournamentController.php
+│   │   │   ├── AdminUserController.php
+│   │   │   ├── AdminPayoutController.php
+│   │   │   ├── AdminReportController.php
+│   │   │   ├── AdminActivityController.php
+│   │   │   └── AdminSettingsController.php
+│   │   ├── Services/
+│   │   │   ├── AdminDashboardService.php
+│   │   │   ├── AdminTournamentService.php
+│   │   │   ├── AdminUserService.php
+│   │   │   ├── AdminPayoutService.php
+│   │   │   └── AdminReportService.php
 │   │   └── Routes/web.php
-│   ├── Organizers/
-│   │   ├── Controllers/OrganizerController.php
+│   ├── Authentication/              # Login, register, logout, user
+│   │   ├── Controllers/{AuthController,SignUpController,DemoSuperAdminController}.php
+│   │   ├── Models/User.php
+│   │   ├── Requests/{SignInRequest,SignUpRequest}.php
+│   │   ├── Services/AuthService.php
 │   │   └── Routes/web.php
-│   ├── Admin/
-│   │   ├── Controllers/AdminController.php
+│   ├── Games/Services/GameCatalog.php
+│   ├── Matches/                     # Domain pertandingan & bracket
+│   │   ├── Models/TournamentMatch.php
+│   │   ├── Services/{BracketService,MatchService}.php
 │   │   └── Routes/web.php
-│   ├── Tournaments/
-│   │   ├── Controllers/TournamentApiController.php
-│   │   ├── Models/Tournament.php
-│   │   ├── Resources/TournamentResource.php
-│   │   ├── Services/TournamentPackage.php
-│   │   └── Routes/{web,api}.php
-│   ├── Teams/
-│   │   └── Models/Team.php
-│   ├── Registrations/
+│   ├── Notifications/
+│   │   ├── Models/AppNotification.php
+│   │   └── Services/NotificationService.php
+│   ├── Organizers/                  # Modul role Penyelenggara
+│   │   ├── Controllers/
+│   │   │   ├── OrganizerDashboardController.php
+│   │   │   ├── OrganizerTournamentController.php
+│   │   │   ├── OrganizerBracketController.php
+│   │   │   ├── OrganizerMatchController.php
+│   │   │   └── OrganizerPackageController.php
+│   │   ├── Requests/
+│   │   │   ├── StoreTournamentRequest.php
+│   │   │   ├── SubmitTournamentPaymentRequest.php
+│   │   │   ├── UpdateMatchRoomRequest.php
+│   │   │   └── ReportWinnerRequest.php
+│   │   └── Routes/web.php
+│   ├── Participants/                # Modul role Peserta
+│   │   ├── Controllers/
+│   │   │   ├── ParticipantDashboardController.php
+│   │   │   ├── ParticipantProfileController.php
+│   │   │   ├── ParticipantTournamentController.php
+│   │   │   ├── ParticipantRegistrationController.php
+│   │   │   ├── ParticipantPaymentController.php
+│   │   │   └── ParticipantNotificationController.php
+│   │   ├── Services/
+│   │   │   ├── ParticipantDashboardService.php
+│   │   │   └── ParticipantProfileService.php
+│   │   └── Routes/web.php
+│   ├── Payments/                    # Domain pembayaran & escrow
+│   │   ├── Models/{Wallet,EscrowTransaction}.php
+│   │   ├── Requests/ProcessPaymentRequest.php
+│   │   ├── Services/PaymentService.php
+│   │   └── Routes/web.php
+│   ├── PublicPages/                 # Halaman publik (bukan area role)
+│   │   ├── Controllers/
+│   │   │   ├── PublicHomeController.php
+│   │   │   ├── PublicTournamentController.php
+│   │   │   └── PublicPageController.php
+│   │   └── Routes/web.php
+│   ├── Registrations/               # Domain pendaftaran turnamen
 │   │   ├── Models/Registration.php
 │   │   ├── Requests/StoreRegistrationRequest.php
 │   │   ├── Services/RegistrationService.php
 │   │   └── Routes/web.php
-│   ├── Payments/
-│   │   ├── Models/{EscrowTransaction,Wallet}.php
-│   │   ├── Requests/ProcessPaymentRequest.php
-│   │   ├── Services/PaymentService.php
-│   │   └── Routes/web.php
-│   ├── Matches/
-│   │   ├── Models/TournamentMatch.php
-│   │   ├── Services/{BracketService,MatchService}.php
-│   │   └── Routes/web.php
-│   ├── Notifications/Models/AppNotification.php
-│   └── ActivityLogs/Models/ActivityLog.php
+│   ├── Teams/Models/Team.php
+│   └── Tournaments/                 # Domain turnamen & API
+│       ├── Controllers/TournamentApiController.php
+│       ├── Models/Tournament.php
+│       ├── Resources/TournamentResource.php
+│       ├── Services/
+│       │   ├── TournamentCatalogService.php
+│       │   ├── StaticTournamentCatalogService.php
+│       │   ├── TournamentPackage.php
+│       │   └── TournamentService.php
+│       └── Routes/api.php
 └── Shared/
-    ├── Middleware/EnsureRole.php
-    └── Helpers/UnicodeSanitizer.php
+    ├── Helpers/UnicodeSanitizer.php
+    └── Middleware/EnsureRole.php
 
 resources/views/
-├── layouts/
-├── components/
+├── layouts/{app,admin,admin-panel}.blade.php
+├── components/                      # Komponen Blade publik/dashboard
 └── pages/
-    ├── public/
-    ├── auth/
-    ├── peserta/
-    ├── organizer/
-    └── admin/
+    ├── public/                      # Landing, daftar/cari/detail turnamen, tentang, paket, 404
+    │   └── tournaments/{index,show}.blade.php
+    ├── auth/{signin,signup}.blade.php
+    ├── peserta/                     # Dashboard, profil, pengaturan, pendaftaran, pembayaran, jadwal
+    ├── organizer/                   # Dashboard, buat turnamen, status pembayaran, bracket, turnamen saya
+    └── admin/                       # Dashboard, turnamen, user, aktivitas, laporan, pengaturan
 
 routes/
-├── web.php            # hanya gabung route module + fallback
-└── api.php            # hanya gabung route API module
-
-app/Modules/*/Routes/  # route tiap module
+├── web.php                          # Aggregator route modul + fallback 404
+└── api.php                          # Aggregator route API modul
 ```
 
-## 2. Penjelasan Setiap Module
+## 2. Tanggung Jawab Modul
 
-- `Authentication`: login, signup, logout, auto-login Super Admin, model User.
-- `Participants`: halaman publik/participant, dashboard, profil, pengaturan, pendaftaran, pembayaran, jadwal, riwayat.
-- `Organizers`: dashboard penyelenggara, pembuatan turnamen, bracket, room, laporan hasil.
-- `Admin`: dashboard admin, manajemen user/turnamen, verifikasi, laporan, pengaturan.
-- `Tournaments`: data turnamen, daftar/detail turnamen, API turnamen, paket turnamen.
-- `Teams`: data tim.
-- `Registrations`: pendaftaran turnamen peserta.
-- `Payments`: escrow, pembayaran, wallet.
-- `Matches`: bracket, room, laporan pemenang, TournamentMatch.
-- `Notifications`: notifikasi pengguna.
-- `ActivityLogs`: log aktivitas.
-- `Shared`: middleware dan helper lintas module.
+| Modul | Tanggung jawab |
+|---|---|
+| `Admin` | Dashboard admin, verifikasi turnamen, manajemen user, pencairan hadiah, laporan, aktivitas, pengaturan. |
+| `Organizers` | Dashboard penyelenggara, pembuatan turnamen, pengajuan pembayaran platform, bracket, room, laporan pemenang, halaman paket. |
+| `Participants` | Dashboard peserta, profil, pengaturan, daftar turnamen saya, jadwal, form pendaftaran & pembayaran dari sisi peserta, notifikasi. |
+| `PublicPages` | Landing page, daftar/cari/detail turnamen publik, halaman tentang. |
+| `Authentication` | Login, register, logout, auto-login demo Super Admin, model User. |
+| `Tournaments` | Model Tournament, API turnamen, katalog turnamen publik, data statis premium/demo, paket hadiah, logika buat/mulai turnamen. |
+| `Registrations` | Model Registration, validasi & service pendaftaran turnamen. |
+| `Payments` | Model Wallet & EscrowTransaction, request & service pembayaran/escrow. |
+| `Matches` | Model TournamentMatch, BracketService, MatchService, route aksi organizer terhadap match. |
+| `Teams` | Model Team. |
+| `Notifications` | Model AppNotification dan NotificationService. |
+| `ActivityLogs` | Model ActivityLog. |
+| `Games` | Katalog game terpusat (`GameCatalog`). |
+| `Shared` | Middleware lintas role (`EnsureRole`) dan helper lintas modul (`UnicodeSanitizer`). |
 
-## 3. Pembagian Tanggung Jawab Role
+## 3. Pemisahan Role
 
-| Role | Module utama | Halaman/rute |
-|---|---|---|
-| Peserta (budi.santoso@email.com) | Participants + Registrations + Payments | `/dashboard/peserta`, `/profil`, `/pengaturan`, pendaftaran & pembayaran turnamen |
-| Penyelenggara (organizer@arenahub.id) | Organizers + Matches | `/dashboard/penyelenggara`, `/organizer/*` |
-| Super Admin (admin@arenahub.id) | Admin | `/dashboard/admin`, `/masuk-superadmin` |
+| Role | Modul controller | Middleware | Halaman utama |
+|---|---|---|---|
+| Super Admin | `Admin` | `role:super_admin,SUPER_ADMIN,admin` | `/dashboard/admin*` |
+| Penyelenggara | `Organizers` | `role:organizer` | `/dashboard/penyelenggara`, `/organizer/*` |
+| Peserta | `Participants` | `role:peserta,organizer` untuk aksi peserta | `/dashboard`, `/profil`, `/pengaturan`, `/turnamen-saya`, `/jadwal`, `/turnamen/{id}/daftar`, `/turnamen/{id}/bayar`, `/dashboard/peserta` |
+| Publik | `PublicPages`, `OrganizerPackageController` | tanpa role | `/`, `/daftar-turnamen`, `/turnamen`, `/cari-turnamen`, `/tentang`, `/paket-penyelenggara`, `/turnamen/{id}`, `/turnamen/{slug}`, `/tournaments/{slug}` |
 
-Role dicek oleh `App\Shared\Middleware\EnsureRole` melalui alias `role` di `bootstrap/app.php`.
+Catatan:
+- `EnsureRole` tetap di `app/Shared/Middleware/EnsureRole.php` karena dipakai lintas role dan didaftarkan sebagai alias `role` di `bootstrap/app.php`.
+- Tidak ada middleware role khusus per modul yang dibuat karena `EnsureRole` sudah menangani semua pengecekan role tanpa mengubah perilaku lama.
+- Akun demo tidak diubah: `admin@arenahub.id` (Super Admin), `organizer@arenahub.id` (Penyelenggara), `budi.santoso@email.com` (Peserta dengan role ganda demo).
 
-## 4. Alur Routing → Controller → Service → Model → Database → View
-
-Contoh pendaftaran turnamen:
+## 4. Pola Alur
 
 ```text
-POST /turnamen/{id}/daftar
-  -> app/Modules/Registrations/Routes/web.php
-  -> Participant\PageController@simpanPendaftaran
-  -> StoreRegistrationRequest (validasi)
-  -> RegistrationService::create
-  -> Registration model
-  -> tabel registrations
-  -> redirect detail turnamen
+Route modul -> Controller role -> FormRequest (validasi)
+            -> Service domain -> Model -> Database
+            -> Blade view / redirect
 ```
 
-Contoh pembayaran:
+Contoh:
+- Role `Participants` memanggil `RegistrationService` (domain `Registrations`) dan `PaymentService` (domain `Payments`).
+- Role `Organizers` memanggil `TournamentService` (domain `Tournaments`), `BracketService`, dan `MatchService` (domain `Matches`).
+- Role `Admin` memanggil service khusus admin yang memakai model/domain terkait.
+- Halaman publik memanggil `TournamentCatalogService` dan `StaticTournamentCatalogService` tanpa mencampur logika role.
 
-```text
-POST /turnamen/{id}/bayar
-  -> app/Modules/Payments/Routes/web.php
-  -> Participant\PageController@prosesPembayaran
-  -> ProcessPaymentRequest
-  -> PaymentService::markPaid
-  -> tabel registrations + escrow_transactions + app_notifications
-  -> redirect detail turnamen
-```
+## 5. Route dan API
 
-Contoh pembuatan turnamen:
+- `routes/web.php` hanya memanggil file route tiap modul berurutan: `PublicPages`, `Authentication`, `Participants`, `Registrations`, `Payments`, `Admin`, `Organizers`, `Matches`, lalu fallback 404.
+- `routes/api.php` memanggil `app/Modules/Tournaments/Routes/api.php`.
+- Nama route, URL, dan method HTTP lama dipertahankan. Tidak ada route duplikat.
+- Endpoint API tetap:
+  - `GET /api/tournaments` -> `TournamentApiController@index`
+  - `GET /api/tournaments/{id}` -> `TournamentApiController@show`
 
-```text
-POST /organizer/buat-turnamen
-  -> app/Modules/Organizers/Routes/web.php
-  -> OrganizerController@simpanTurnamen
-  -> TournamentPackage::breakdown
-  -> Tournament model
-  -> tabel tournaments
-  -> view pages/organizer/buat-turnamen & status-pembayaran
-```
+## 6. Frontend
 
-Contoh API:
-
-```text
-GET /api/tournaments
-  -> app/Modules/Tournaments/Routes/api.php
-  -> TournamentApiController@index
-  -> TournamentResource
-  -> tabel tournaments
-  -> JSON
-```
-
-## 5. Daftar Endpoint API
-
-| Method | Endpoint | Controller |
-|---|---|---|
-| GET | `/api/tournaments` | `TournamentApiController@index` |
-| GET | `/api/tournaments/{id}` | `TournamentApiController@show` |
-
-Respons tetap JSON dan kompatibel dengan endpoint lama.
-
-## 6. Hubungan Module dengan ERD
-
-```text
-User (Authentication)
-  ├─ hasMany Registration (Registrations)
-  ├─ hasMany AppNotification (Notifications)
-  ├─ hasMany ActivityLog (ActivityLogs)
-  └─ hasOne Wallet (Payments)
-
-Tournament (Tournaments)
-  ├─ hasMany Team (Teams)
-  ├─ hasMany Registration (Registrations)
-  ├─ hasMany TournamentMatch (Matches)
-  └─ hasMany EscrowTransaction (Payments)
-
-Registration (Registrations)
-  ├─ belongsTo Tournament
-  ├─ belongsTo User
-  └─ belongsTo Team
-
-Team (Teams)
-  ├─ belongsTo Tournament
-  └─ hasOne Registration
-
-TournamentMatch (Matches)
-  ├─ belongsTo Tournament
-  ├─ belongsTo Team (team1, team2, winner, loser)
-  └─ relasi next_winner_match / next_loser_match
-
-EscrowTransaction (Payments)
-  ├─ belongsTo Tournament
-  └─ belongsTo Registration
-```
-
-## 7. File yang Dipindahkan
-
-Lihat `docs/FILE_MAPPING.md`.
-
-## 8. File yang Diubah
-
-- `bootstrap/app.php`: alias middleware `role` ke `App\Shared\Middleware\EnsureRole`.
-- `routes/web.php`, `routes/api.php`: hanya file gabung route module.
-- `app/Console/Commands/CleanUnicodeData.php`: import helper baru.
-- `database/seeders/*`, `database/factories/UserFactory.php`: import namespace model baru.
-- Semua `PageController`, `OrganizerController`, `AdminController`, `AuthController`: import namespace model/service baru.
-- View detail turnamen, buat turnamen, turnamen-detail admin: import `TournamentPackage` baru.
-- `tests/Feature/ArenaHubRefactorSmokeTest.php`: smoke test refactor.
-
-## 9. Fitur yang Belum Diimplementasikan
-
-- Module `Games` belum memiliki file (tidak ada tabel/model game saat ini).
-- Belum ada Policy authorization per model; saat ini memakai middleware role.
-- Belum ada Form Request untuk pembuatan turnamen organizer (validasi masih di controller).
-- `Notifications` dan `ActivityLogs` belum punya service terpisah.
-- Beberapa folder Resource/Policy module masih disiapkan tetapi belum berisi file.
-
-## 10. Hasil Pengujian
-
-Dijalankan pada 17 Desember 2026:
-
-```bash
-composer dump-autoload --no-interaction
-php artisan route:list --except-vendor
-php artisan about
-php artisan test
-```
-
-Hasil:
-
-- `composer dump-autoload`: OK.
-- `php artisan route:list`: 51 route terdaftar tanpa error.
-- `php artisan about`: OK, environment local, DB mysql.
-- `php artisan test`: 10 passed, 39 assertions.
-  - Halaman publik/auth render.
-  - Login peserta, organizer, auto-login super admin.
-  - Akses dashboard masing-masing role.
-  - Participant tidak bisa akses `/dashboard/admin` (403).
-  - Pembuatan turnamen oleh organizer tersimpan di DB.
-  - Pendaftaran + pembayaran peserta tersimpan ke `registrations` dan `escrow_transactions`.
-  - API `/api/tournaments` dan `/api/tournaments/{id}` mengembalikan JSON.
+- Struktur view sudah terpisah per role (`pages/admin`, `pages/organizer`, `pages/peserta`, `pages/public`, `pages/auth`).
+- Tidak ada file Blade yang dipindahkan pada tahap 2 sehingga seluruh `@extends`, `@include`, komponen `<x-...>`, dan `view()` tetap kompatibel.
+- Desain UI/UX tidak diubah. Tailwind tetap dimuat lewat CDN di layout.

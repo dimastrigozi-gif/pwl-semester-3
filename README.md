@@ -7,7 +7,7 @@ Website turnamen esport sederhana untuk tugas mata kuliah Pemrograman Web Lanjut
 - Laravel 13 + PHP 8.3
 - Blade
 - Tailwind CSS CDN
-- MySQL
+- MySQL (test memakai SQLite in-memory)
 
 ## Cara Menjalankan
 
@@ -16,32 +16,59 @@ composer install
 copy .env.example .env
 php artisan key:generate
 php artisan migrate
+php artisan db:seed
 php artisan serve
 ```
 
 Buka `http://127.0.0.1:8000`.
 
-## Halaman
+## Akun Demo
 
-- `/` - home
-- `/cari-turnamen` - cari turnamen
+- Super Admin: `admin@arenahub.id` / `password` (atau buka `/masuk-superadmin`)
+- Penyelenggara: `organizer@arenahub.id` / `password`
+- Peserta: `budi.santoso@email.com` / `password`
+
+## Halaman Utama
+
+- `/` - landing page
+- `/daftar-turnamen`, `/turnamen`, `/cari-turnamen` - katalog turnamen
 - `/turnamen/{id}` - detail turnamen
 - `/turnamen/{id}/daftar` - pendaftaran
 - `/turnamen/{id}/bayar` - pembayaran
-- `/jadwal` - jadwal
-- `/tentang` - tentang
-- `/signin` dan `/signup` - auth sederhana
-- `/organizer/dashboard` - dashboard organizer
+- `/turnamen-saya`, `/jadwal`, `/profil`, `/pengaturan`, `/dashboard` - area peserta
+- `/signin`, `/signup`, `/logout` - autentikasi
+- `/dashboard/penyelenggara`, `/organizer/*` - area penyelenggara
+- `/dashboard/admin*` - area admin
+- `/api/tournaments`, `/api/tournaments/{id}` - API JSON
 
-## Struktur
+## Struktur Modular
 
-- `app/Http/Controllers/PageController.php` - halaman publik
-- `app/Http/Controllers/OrganizerController.php` - halaman organizer
-- `app/Models/Tournament.php` - model turnamen
-- `resources/views/layouts/app.blade.php` - layout utama
-- `resources/views/pages` - halaman Blade
-- `routes/web.php` - routing halaman
+- `app/Modules/PublicPages` - halaman publik dan katalog turnamen
+- `app/Modules/Authentication` - login, register, logout, user
+- `app/Modules/Participants` - controller, service, dan route peserta
+- `app/Modules/Organizers` - controller, request, service, dan route penyelenggara
+- `app/Modules/Admin` - controller, service, dan route admin
+- `app/Modules/Tournaments` - model, service katalog/paket, API, resource
+- `app/Modules/Registrations` - pendaftaran turnamen
+- `app/Modules/Payments` - pembayaran, wallet, escrow
+- `app/Modules/Matches` - bracket dan pertandingan
+- `app/Modules/Notifications`, `ActivityLogs`, `Teams`, `Games` - domain pendukung
+- `app/Shared` - middleware dan helper lintas modul
+- `resources/views/pages` - view terpisah per role (`admin`, `organizer`, `peserta`, `public`, `auth`)
+- `routes/web.php` dan `routes/api.php` - aggregator route modul
 
-## Catatan
+## Dokumentasi
 
-Project ini masih setengah jadi. Login memakai session sederhana, data turnamen di halaman publik masih dummy, dan pendaftaran/pembayaran belum tersambung ke database.
+- `docs/ARCHITECTURE.md`
+- `docs/FILE_MAPPING.md`
+- `docs/TEAM_RESPONSIBILITIES.md`
+- `docs/FEATURE_CODE_MAP.md`
+- `docs/DEMO_CODE_REFERENCE.md`
+- `docs/REFACTORING_REPORT.md`
+
+## Pengujian
+
+```bash
+php artisan test
+php artisan route:list --except-vendor
+```
