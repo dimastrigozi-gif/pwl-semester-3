@@ -3,7 +3,7 @@ require __DIR__.'/vendor/autoload.php';
 $app = require_once __DIR__.'/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
-$user = App\Models\User::where('email', 'admin@arenahub.id')->first();
+$user = App\Modules\Authentication\Models\User::where('email', 'admin@arenahub.id')->first();
 
 echo "role: " . $user->role . PHP_EOL;
 echo "roles: ";

@@ -275,18 +275,18 @@
                                 <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.8"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3"/><path d="M12 13v4M9 20h6M10 20v-3h4v3"/></svg>
                                 Turnamen Terbaru
                             </h3>
-                            <a href="#" class="text-sm text-[#cc3333] font-semibold hover:underline">Lihat detail turnamen &rarr;</a>
+                            <a href="{{ route('admin.tournaments') }}" class="text-sm text-[#cc3333] font-semibold hover:underline">Lihat detail turnamen &rarr;</a>
                         </div>
 
                         <div class="flex flex-col gap-3 flex-1 min-h-0 overflow-y-auto pr-2 pb-2 mt-3">
                             @php
                                 $dummyTurnamen = [
-                                    ['title' => 'MLBB Legends Cup — Premium 16 Team', 'game' => 'Mobile Legends', 'slot' => '15/16 tim', 'tanggal' => 'Sabtu, 20 Desember 2026', 'pool' => 'Rp 5.000.000', 'status' => 'MENCARI PESERTA'],
-                                    ['title' => 'MLBB Legends Cup — Premium 8 Team', 'game' => 'Mobile Legends', 'slot' => '8/8 tim', 'tanggal' => 'Minggu, 21 Desember 2026', 'pool' => 'Rp 3.000.000', 'status' => 'BERJALAN'],
-                                    ['title' => 'TURNAMEN UKM RPB CUP EFOOTBALL', 'game' => 'eFootball', 'slot' => '15/16 tim', 'tanggal' => 'Sabtu, 27 Desember 2026', 'pool' => 'Rp 1.500.000', 'status' => 'MENCARI PESERTA'],
-                                    ['title' => 'TURNAMEN MLBB POLIWANGI CUP', 'game' => 'Mobile Legends', 'slot' => '4/8 tim', 'tanggal' => 'Minggu, 28 Desember 2026', 'pool' => 'Rp 1.100.000', 'status' => 'MENCARI PESERTA'],
-                                    ['title' => 'Turnamen Reguler 16 Tim', 'game' => 'Mobile Legends', 'slot' => '16/16 tim', 'tanggal' => 'Sabtu, 3 Januari 2027', 'pool' => 'Rp 330.000', 'status' => 'BERJALAN'],
-                                    ['title' => 'Turnamen Reguler 8 Tim', 'game' => 'Mobile Legends', 'slot' => '8/8 tim', 'tanggal' => 'Minggu, 4 Januari 2027', 'pool' => 'Rp 250.000', 'status' => 'SELESAI'],
+                                    ['id' => 7, 'title' => 'MLBB Legends Cup — Premium 16 Team', 'game' => 'Mobile Legends', 'slot' => '15/16 tim', 'tanggal' => 'Sabtu, 20 Desember 2026', 'pool' => 'Rp 5.000.000', 'status' => 'MENCARI PESERTA'],
+                                    ['id' => 8, 'title' => 'MLBB Legends Cup — Premium 8 Team', 'game' => 'Mobile Legends', 'slot' => '8/8 tim', 'tanggal' => 'Minggu, 21 Desember 2026', 'pool' => 'Rp 3.000.000', 'status' => 'BERJALAN'],
+                                    ['id' => 3, 'title' => 'TURNAMEN UKM RPB CUP EFOOTBALL', 'game' => 'eFootball', 'slot' => '15/16 tim', 'tanggal' => 'Sabtu, 27 Desember 2026', 'pool' => 'Rp 1.500.000', 'status' => 'MENCARI PESERTA'],
+                                    ['id' => 1, 'title' => 'TURNAMEN MLBB POLIWANGI CUP', 'game' => 'Mobile Legends', 'slot' => '4/8 tim', 'tanggal' => 'Minggu, 28 Desember 2026', 'pool' => 'Rp 1.100.000', 'status' => 'MENCARI PESERTA'],
+                                    ['id' => 2, 'title' => 'Turnamen Reguler 16 Tim', 'game' => 'Mobile Legends', 'slot' => '16/16 tim', 'tanggal' => 'Sabtu, 3 Januari 2027', 'pool' => 'Rp 330.000', 'status' => 'BERJALAN'],
+                                    ['id' => 4, 'title' => 'Turnamen Reguler 8 Tim', 'game' => 'Mobile Legends', 'slot' => '8/8 tim', 'tanggal' => 'Minggu, 4 Januari 2027', 'pool' => 'Rp 250.000', 'status' => 'SELESAI'],
                                 ];
                             @endphp
                             @foreach ($dummyTurnamen as $item)
@@ -300,7 +300,7 @@
                                 <div class="bg-white border border-slate-200 {{ $borderClass }} border-l-4 rounded-xl p-3 shadow-sm relative overflow-hidden flex-shrink-0">
                                     <div class="flex justify-between items-start">
                                         <h4 class="text-sm font-bold text-slate-900">{{ $item['title'] }}</h4>
-                                        <span class="text-slate-400 flex-shrink-0">↗</span>
+                                        <a href="{{ route('admin.turnamen-detail', ['id' => $item['id']]) }}" class="text-slate-400 flex-shrink-0" aria-label="Lihat detail turnamen">↗</a>
                                     </div>
                                     <p class="text-xs text-slate-500 mt-1">{{ $item['game'] }} · {{ $item['slot'] }} · {{ $item['tanggal'] }}</p>
                                     @if ($item['status'] === 'BERJALAN')
@@ -322,7 +322,7 @@
                                 <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                                 Aktivitas Terbaru
                             </h3>
-                            <a href="#" class="text-sm text-[#cc3333] font-semibold hover:underline">Lihat Semua &rarr;</a>
+                            <a href="{{ route('admin.activity') }}" class="text-sm text-[#cc3333] font-semibold hover:underline">Lihat Semua &rarr;</a>
                         </div>
 
                         <div class="flex flex-col gap-4">
