@@ -303,7 +303,7 @@
             };
 
             // Konfigurasi harga otomatis berdasarkan paket & jumlah slot tim.
-            var PRIZE_CONFIG = @json(\App\Support\TournamentPackage::frontendConfig());
+            var PRIZE_CONFIG = @json(\App\Modules\Tournaments\Services\TournamentPackage::frontendConfig());
 
             var params = new URLSearchParams(window.location.search);
             var paketParam = (params.get('paket') || '').toUpperCase();

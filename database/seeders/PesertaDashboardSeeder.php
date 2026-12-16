@@ -2,15 +2,15 @@
 
 namespace Database\Seeders;
 
-use App\Models\ActivityLog;
-use App\Models\AppNotification;
-use App\Models\EscrowTransaction;
-use App\Models\Registration;
-use App\Models\Team;
-use App\Models\Tournament;
-use App\Models\TournamentMatch;
-use App\Models\User;
-use App\Models\Wallet;
+use App\Modules\ActivityLogs\Models\ActivityLog;
+use App\Modules\Notifications\Models\AppNotification;
+use App\Modules\Payments\Models\EscrowTransaction;
+use App\Modules\Registrations\Models\Registration;
+use App\Modules\Teams\Models\Team;
+use App\Modules\Tournaments\Models\Tournament;
+use App\Modules\Matches\Models\TournamentMatch;
+use App\Modules\Authentication\Models\User;
+use App\Modules\Payments\Models\Wallet;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;

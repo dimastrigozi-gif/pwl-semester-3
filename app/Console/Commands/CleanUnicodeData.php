@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Support\UnicodeSanitizer;
+use App\Shared\Helpers\UnicodeSanitizer;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;

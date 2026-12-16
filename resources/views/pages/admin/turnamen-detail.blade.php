@@ -84,7 +84,7 @@
         ];
 
         $data = $catalog[$id] ?? $catalog[1];
-        $breakdown = \App\Support\TournamentPackage::breakdown($data['paket'], (int) $data['teams']);
+        $breakdown = \App\Modules\Tournaments\Services\TournamentPackage::breakdown($data['paket'], (int) $data['teams']);
         $data['biaya_paket'] = $breakdown['biaya_paket'];
         $data['pendaftaran'] = $breakdown['biaya_pendaftaran'];
         $data['pool'] = $breakdown['pool_prize'];

@@ -2,15 +2,15 @@
 
 namespace Database\Seeders;
 
-use App\Models\EscrowTransaction;
-use App\Models\Registration;
-use App\Models\Team;
-use App\Models\User;
-use App\Support\TournamentPackage;
+use App\Modules\Payments\Models\EscrowTransaction;
+use App\Modules\Registrations\Models\Registration;
+use App\Modules\Teams\Models\Team;
+use App\Modules\Authentication\Models\User;
+use App\Modules\Tournaments\Services\TournamentPackage;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Hash;
-use App\Models\Tournament;
+use App\Modules\Tournaments\Models\Tournament;
 
 class DatabaseSeeder extends Seeder
 {
