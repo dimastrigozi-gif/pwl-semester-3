@@ -126,7 +126,7 @@ Checkpoint awal tahap 2: commit `checkpoint sebelum refactoring tahap 2` di bran
 ## J. File yang Tidak Dipindahkan
 
 - Semua model domain tetap di modulnya masing-masing (tidak digandakan per role).
-- Semua view tetap di path lama (`resources/views/pages/{public,auth,peserta,organizer,admin}`) agar tampilan dan referensi Blade tidak berubah.
+- View telah direstrukturisasi pada tahap 3 ke `resources/views/{superadmin,organizer,participant,public,auth}` dan komponen ke subfolder `components/*`; pemetaan lengkap ada di `docs/VIEW_STRUCTURE_DOCUMENTATION.md`.
 - `EnsureRole` tetap di `app/Shared/Middleware`.
 - `TournamentPackage` tetap di `app/Modules/Tournaments/Services`.
 - Migration, seeder, factory, `.env`, dan data database tidak dihapus.

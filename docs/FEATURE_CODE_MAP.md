@@ -10,7 +10,7 @@ GET /
 -> PublicHomeController@home
 -> TournamentCatalogService::homePayload()
 -> Tournament (query) + TournamentPackage
--> view pages/public/home.blade.php
+-> view public/home/index.blade.php
 ```
 
 ## 2. Daftar dan Pencarian Turnamen
@@ -20,12 +20,12 @@ GET /daftar-turnamen atau /turnamen?game=mlbb
 -> PublicTournamentController@index
 -> TournamentCatalogService::indexPayload($game)
 -> Tournament + relasi + withCount paid registrations
--> view pages/public/tournaments/index.blade.php
+-> view public/tournaments/index.blade.php
 
 GET /cari-turnamen?q=&game=&tanggal=
 -> PublicTournamentController@search
 -> TournamentCatalogService::searchPayload()
--> view pages/public/cari-turnamen.blade.php
+-> view public/tournaments/search.blade.php
 ```
 
 ## 3. Detail Turnamen (Database, Premium, Demo)
@@ -35,17 +35,17 @@ GET /turnamen/{id}
 -> PublicTournamentController@show
 -> TournamentCatalogService::findPublicTournament() + participants()
 -> Registration (status paid)
--> view pages/public/detail-turnamen.blade.php
+-> view public/tournaments/show.blade.php
 
 GET /turnamen/{slug}
 -> PublicTournamentController@premiumShow
 -> StaticTournamentCatalogService::findPremium()
--> view pages/public/detail-turnamen.blade.php
+-> view public/tournaments/show.blade.php
 
 GET /tournaments/{slug}
 -> PublicTournamentController@spotlightShow
 -> StaticTournamentCatalogService::findSpotlight()
--> view pages/public/tournaments/show.blade.php
+-> view public/tournaments/spotlight.blade.php
 ```
 
 ## 4. Login, Register, Logout
@@ -83,7 +83,7 @@ GET /masuk-superadmin
 ```text
 GET /dashboard
 -> ParticipantDashboardController@dashboardUser
--> view pages/peserta/dashboard-hub.blade.php
+-> view participant/dashboard/hub.blade.php
 
 GET /dashboard/peserta
 -> ParticipantDashboardController@dashboardEntry
@@ -92,15 +92,15 @@ GET /dashboard/peserta
 GET /profil
 -> ParticipantProfileController@profil
 -> ParticipantProfileService::profileData()
--> view pages/peserta/profil.blade.php
+-> view participant/profile/index.blade.php
 
 GET /pengaturan
 -> ParticipantProfileController@pengaturanBantuan
 -> ParticipantProfileService::settingsData()
--> view pages/peserta/pengaturan.blade.php
+-> view participant/settings/index.blade.php
 ```
 
-Dashboard data peserta (dipakai view `pages/peserta/dashboard.blade.php`):
+Dashboard data peserta (dipakai view `participant/dashboard/index.blade.php`):
 ```text
 ParticipantDashboardService::dashboardData(User)
 -> Registration + tournament + team
@@ -108,7 +108,7 @@ ParticipantDashboardService::dashboardData(User)
 -> TournamentMatch + team1/team2/winner/loser
 -> NotificationService::forUser()
 -> ActivityLog
--> view pages/peserta/dashboard.blade.php
+-> view participant/dashboard/index.blade.php
 ```
 
 Notifikasi:
@@ -127,7 +127,7 @@ GET /turnamen/{id}/daftar
 -> app/Modules/Registrations/Routes/web.php
 -> ParticipantRegistrationController@create
 -> TournamentCatalogService::findPublicTournament()
--> view pages/peserta/pendaftaran.blade.php
+-> view participant/registrations/create.blade.php
 
 POST /turnamen/{id}/daftar
 -> ParticipantRegistrationController@store
@@ -144,7 +144,7 @@ GET /turnamen/{id}/bayar?reg={id}
 -> app/Modules/Payments/Routes/web.php
 -> ParticipantPaymentController@show
 -> Registration::where(tournament_id, id)->find(reg)
--> view pages/peserta/pembayaran.blade.php
+-> view participant/payments/create.blade.php
 
 POST /turnamen/{id}/bayar
 -> ParticipantPaymentController@process
@@ -164,17 +164,17 @@ GET /dashboard/penyelenggara atau /organizer/dashboard
 -> OrganizerDashboardController@dashboard
 -> OrganizerDashboardService::dashboardData()
 -> Tournament + paid count + Registration pending + EscrowTransaction platform_fee
--> view pages/organizer/dashboard.blade.php
+-> view organizer/dashboard/index.blade.php
 
 GET /organizer/turnamen-saya
 -> OrganizerDashboardController@turnamenSaya
 -> OrganizerDashboardService::tournaments()
--> view pages/organizer/turnamen-saya.blade.php
+-> view organizer/tournaments/index.blade.php
 
 GET /organizer/buat-turnamen
 -> OrganizerTournamentController@create
 -> GameCatalog::all()
--> view pages/organizer/buat-turnamen.blade.php
+-> view organizer/tournaments/create.blade.php
 
 POST /organizer/buat-turnamen
 -> OrganizerTournamentController@store
@@ -188,7 +188,7 @@ POST /organizer/status-pembayaran
 -> SubmitTournamentPaymentRequest
 -> TournamentService::createFromOrganizer(withPlatformEscrow: true)
 -> Tournament::create + EscrowTransaction(type platform_fee, pending)
--> view pages/organizer/status-pembayaran.blade.php
+-> view organizer/tournaments/payment-status.blade.php
 ```
 
 ## 9. Bracket, Room, dan Laporan Pemenang (Penyelenggara + Domain Matches)
@@ -197,7 +197,7 @@ POST /organizer/status-pembayaran
 GET /organizer/turnamen/{id}/bracket
 -> OrganizerBracketController@show
 -> Tournament with teams + matches
--> view pages/organizer/bracket.blade.php
+-> view organizer/brackets/show.blade.php
 
 POST /organizer/turnamen/{id}/bracket
 -> OrganizerBracketController@generate
@@ -237,12 +237,12 @@ GET /dashboard/admin
 -> AdminDashboardController@index
 -> AdminDashboardService::dashboardData()
 -> Tournament + EscrowTransaction + User
--> view pages/admin/dashboard.blade.php
+-> view superadmin/dashboard/index.blade.php
 
 GET /dashboard/admin/turnamen
 GET /dashboard/admin/turnamen/{id}
 -> AdminTournamentController@index / @show
--> view pages/admin/tournaments.blade.php / turnamen-detail.blade.php
+-> view superadmin/tournaments/index.blade.php / superadmin/tournaments/show.blade.php
 
 POST /dashboard/admin/turnamen/{id}/verifikasi
 -> AdminTournamentController@verify
@@ -257,13 +257,13 @@ GET /dashboard/admin/user
 -> AdminUserController@index
 -> AdminUserService::users()
 -> User
--> view pages/admin/users.blade.php
+-> view superadmin/users/index.blade.php
 
 GET /dashboard/admin/laporan
 -> AdminReportController@index
 -> AdminReportService::reportData()
 -> User + Tournament + Registration + EscrowTransaction
--> view pages/admin/laporan.blade.php
+-> view superadmin/reports/index.blade.php
 
 POST /dashboard/admin/pencairan/{id}/cairkan
 -> AdminPayoutController@release
@@ -272,8 +272,8 @@ POST /dashboard/admin/pencairan/{id}/cairkan
 -> NotificationService::create() ke organizer
 -> redirect admin.dashboard
 
-GET /dashboard/admin/aktivitas -> AdminActivityController@index -> pages/admin/activity.blade.php
-GET /dashboard/admin/pengaturan -> AdminSettingsController@index -> pages/admin/pengaturan.blade.php
+GET /dashboard/admin/aktivitas -> AdminActivityController@index -> superadmin/activities/index.blade.php
+GET /dashboard/admin/pengaturan -> AdminSettingsController@index -> superadmin/settings/index.blade.php
 ```
 
 ## 11. API Turnamen

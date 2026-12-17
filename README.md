@@ -54,7 +54,7 @@ Buka `http://127.0.0.1:8000`.
 - `app/Modules/Matches` - bracket dan pertandingan
 - `app/Modules/Notifications`, `ActivityLogs`, `Teams`, `Games` - domain pendukung
 - `app/Shared` - middleware dan helper lintas modul
-- `resources/views/pages` - view terpisah per role (`admin`, `organizer`, `peserta`, `public`, `auth`)
+- `resources/views` - view terpisah per role (`superadmin`, `organizer`, `participant`, `public`, `auth`) dengan komponen di `components/*`
 - `routes/web.php` dan `routes/api.php` - aggregator route modul
 
 ## Dokumentasi
@@ -65,6 +65,7 @@ Buka `http://127.0.0.1:8000`.
 - `docs/FEATURE_CODE_MAP.md`
 - `docs/DEMO_CODE_REFERENCE.md`
 - `docs/REFACTORING_REPORT.md`
+- `docs/VIEW_STRUCTURE_DOCUMENTATION.md`
 
 ## Pengujian
 

@@ -19,6 +19,6 @@ class AdminReportController extends Controller
      */
     public function index()
     {
-        return view('pages.admin.laporan', $this->reportService->reportData());
+        return view('superadmin.reports.index', $this->reportService->reportData());
     }
 }

@@ -19,7 +19,7 @@ class AdminDashboardController extends Controller
      */
     public function index()
     {
-        return view('pages.admin.dashboard', [
+        return view('superadmin.dashboard.index', [
             'data' => $this->dashboardService->dashboardData(),
         ]);
     }

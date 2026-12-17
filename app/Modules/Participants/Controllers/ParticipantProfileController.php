@@ -19,7 +19,7 @@ class ParticipantProfileController extends Controller
      */
     public function profil()
     {
-        return view('pages.peserta.profil', [
+        return view('participant.profile.index', [
             'user' => $this->profileService->profileData(),
         ]);
     }
@@ -29,7 +29,7 @@ class ParticipantProfileController extends Controller
      */
     public function pengaturanBantuan()
     {
-        return view('pages.peserta.pengaturan', [
+        return view('participant.settings.index', [
             'user' => $this->profileService->settingsData(),
         ]);
     }

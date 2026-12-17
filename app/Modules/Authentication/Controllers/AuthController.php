@@ -25,7 +25,7 @@ class AuthController extends Controller
             return redirect()->route('superadmin.autologin');
         }
 
-        return view('pages.auth.signin');
+        return view('auth.login');
     }
 
     /**
@@ -33,7 +33,7 @@ class AuthController extends Controller
      */
     public function signInForm()
     {
-        return view('pages.auth.signin');
+        return view('auth.login');
     }
 
     /**

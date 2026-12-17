@@ -19,7 +19,7 @@ class OrganizerDashboardController extends Controller
      */
     public function dashboard()
     {
-        return view('pages.organizer.dashboard', $this->dashboardService->dashboardData());
+        return view('organizer.dashboard.index', $this->dashboardService->dashboardData());
     }
 
     /**
@@ -27,7 +27,7 @@ class OrganizerDashboardController extends Controller
      */
     public function turnamenSaya()
     {
-        return view('pages.organizer.turnamen-saya', [
+        return view('organizer.tournaments.index', [
             'turnamen' => $this->dashboardService->tournaments(),
         ]);
     }

@@ -25,7 +25,7 @@ class ParticipantTournamentController extends Controller
             ['title' => 'eFootball Pro League', 'game' => 'eFootball', 'date' => '28 November 2026', 'status' => 'Menunggu Verifikasi', 'placement' => '-'],
         ];
 
-        return view('pages.peserta.turnamen-saya', [
+        return view('participant.tournaments.index', [
             'turnamen' => $turnamen,
         ]);
     }
@@ -49,7 +49,7 @@ class ParticipantTournamentController extends Controller
             ->values()
             ->all();
 
-        return view('pages.peserta.jadwal', [
+        return view('participant.tournaments.schedule', [
             'jadwal' => $jadwal,
         ]);
     }

@@ -19,7 +19,7 @@ class AdminTournamentController extends Controller
      */
     public function index()
     {
-        return view('pages.admin.tournaments');
+        return view('superadmin.tournaments.index');
     }
 
     /**
@@ -27,7 +27,7 @@ class AdminTournamentController extends Controller
      */
     public function show($id)
     {
-        return view('pages.admin.turnamen-detail', [
+        return view('superadmin.tournaments.show', [
             'id' => (int) $id,
         ]);
     }

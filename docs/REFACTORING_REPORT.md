@@ -114,4 +114,4 @@ Catatan pengujian:
 - Tidak ada browser automation sehingga pengujian visual interaksi JavaScript (modal, dropdown, dsb.) belum diuji otomatis; disarankan cek manual di Chrome.
 - `AdminReportService` masih mempertahankan fallback angka demo lama dan query `DB::table('matches')` yang dibungkus try/catch seperti perilaku sebelumnya. Perbaikan nama tabel (`tournament_matches`) dapat dilakukan terpisah bila angka laporan riil diinginkan; tidak diubah agar tidak mengubah perilaku fitur di luar lingkup refactoring.
 - Akun demo `budi.santoso@email.com` tetap memiliki role ganda `peserta` + `organizer` sesuai seeder lama; tidak diubah karena instruksi mempertahankan data demo.
-- View sengaja tidak dipindahkan pada tahap 2 karena sudah terpisah per role dan untuk mencegah risiko regresi tampilan. Jika ingin subfolder lebih dalam di dalam `pages/peserta`, dapat dilakukan bertahap dengan update seluruh referensi `view()`.
+- View tidak dipindahkan pada tahap 2; pemindahan dan penamaan ulang view dilakukan terpisah pada tahap 3 dan didokumentasikan di `docs/VIEW_STRUCTURE_DOCUMENTATION.md`.

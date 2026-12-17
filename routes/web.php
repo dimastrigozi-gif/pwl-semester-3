@@ -13,5 +13,5 @@ require __DIR__.'/../app/Modules/Matches/Routes/web.php';
 
 // Halaman 404 untuk alamat yang tidak tersedia
 Route::fallback(function () {
-    return response()->view('pages.public.404', [], 404);
+    return response()->view('public.errors.404', [], 404);
 });

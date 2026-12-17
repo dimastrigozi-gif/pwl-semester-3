@@ -73,7 +73,7 @@
 </head>
 <body class="min-h-screen bg-[#F7F5F0] font-body text-arena-ink antialiased overflow-x-hidden">
     <div class="flex min-h-screen flex-col">
-        <x-navbar />
+        <x-navigation.navbar />
 
         <main class="flex-1">
             @if(session('status'))
@@ -94,7 +94,7 @@
             @yield('content')
         </main>
 
-        <x-footer />
+        <x-navigation.footer />
     </div>
 
     <script>

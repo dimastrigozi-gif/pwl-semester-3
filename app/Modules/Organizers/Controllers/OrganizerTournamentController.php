@@ -23,7 +23,7 @@ class OrganizerTournamentController extends Controller
      */
     public function create()
     {
-        return view('pages.organizer.buat-turnamen', [
+        return view('organizer.tournaments.create', [
             'games' => GameCatalog::all(),
         ]);
     }
@@ -63,7 +63,7 @@ class OrganizerTournamentController extends Controller
             'premium' => 'Premium',
         ][$data['paket'] ?? 'reguler'];
 
-        return view('pages.organizer.status-pembayaran', [
+        return view('organizer.tournaments.payment-status', [
             'title' => $tournament->title,
             'gameName' => GameCatalog::label($data['game']),
             'paketLabel' => $paketLabel,

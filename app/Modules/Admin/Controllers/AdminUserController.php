@@ -19,7 +19,7 @@ class AdminUserController extends Controller
      */
     public function index()
     {
-        return view('pages.admin.users', [
+        return view('superadmin.users.index', [
             'users' => $this->userService->users(),
         ]);
     }

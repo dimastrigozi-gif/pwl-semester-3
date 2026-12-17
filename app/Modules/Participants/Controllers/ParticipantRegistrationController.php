@@ -30,7 +30,7 @@ class ParticipantRegistrationController extends Controller
             abort(404);
         }
 
-        return view('pages.peserta.pendaftaran', [
+        return view('participant.registrations.create', [
             't' => $tournament,
         ]);
     }

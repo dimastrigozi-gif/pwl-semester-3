@@ -20,6 +20,6 @@ class PublicHomeController extends Controller
      */
     public function home()
     {
-        return view('pages.public.home', $this->catalog->homePayload());
+        return view('public.home.index', $this->catalog->homePayload());
     }
 }

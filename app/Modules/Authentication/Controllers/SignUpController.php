@@ -20,7 +20,7 @@ class SignUpController extends Controller
      */
     public function signUpForm()
     {
-        return view('pages.auth.signup');
+        return view('auth.register');
     }
 
     /**
