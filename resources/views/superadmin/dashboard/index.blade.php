@@ -133,7 +133,7 @@
 
                 {{-- Stat cards --}}
                 <div class="grid grid-cols-4 gap-4 mb-4">
-                    {{-- Total Turnamen --}}
+                    {{-- Total Turnamen --}} ///..
                     <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
                         <div class="flex items-center justify-between">
                             <div class="w-8 h-8 rounded-xl bg-[#cc3333]/10 text-[#cc3333] flex items-center justify-center">
