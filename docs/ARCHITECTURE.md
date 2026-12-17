@@ -99,15 +99,37 @@ app/
     └── Middleware/EnsureRole.php
 
 resources/views/
-├── layouts/{app,admin,admin-panel}.blade.php
-├── components/                      # Komponen Blade publik/dashboard
-└── pages/
-    ├── public/                      # Landing, daftar/cari/detail turnamen, tentang, paket, 404
-    │   └── tournaments/{index,show}.blade.php
-    ├── auth/{signin,signup}.blade.php
-    ├── peserta/                     # Dashboard, profil, pengaturan, pendaftaran, pembayaran, jadwal
-    ├── organizer/                   # Dashboard, buat turnamen, status pembayaran, bracket, turnamen saya
-    └── admin/                       # Dashboard, turnamen, user, aktivitas, laporan, pengaturan
+├── layouts/{app,admin,admin-legacy}.blade.php
+├── components/
+│   ├── navigation/{navbar,footer,dashboard-nav}.blade.php
+│   ├── cards/{poster-card,grid-card,tournament-card,stat-cards,escrow-card}.blade.php
+│   ├── sections/{hero,feature-grid,cta}.blade.php
+│   └── ui/status-badge.blade.php
+├── superadmin/
+│   ├── dashboard/index.blade.php
+│   ├── tournaments/{index,show}.blade.php
+│   ├── users/index.blade.php
+│   ├── activities/index.blade.php
+│   ├── reports/index.blade.php
+│   └── settings/index.blade.php
+├── organizer/
+│   ├── dashboard/index.blade.php
+│   ├── tournaments/{index,create,payment-status}.blade.php
+│   └── brackets/show.blade.php
+├── participant/
+│   ├── dashboard/{index,hub,user-legacy}.blade.php
+│   ├── profile/index.blade.php
+│   ├── settings/index.blade.php
+│   ├── tournaments/{index,schedule}.blade.php
+│   ├── registrations/create.blade.php
+│   └── payments/create.blade.php
+├── public/
+│   ├── home/index.blade.php
+│   ├── tournaments/{index,search,show,spotlight}.blade.php
+│   ├── about/index.blade.php
+│   ├── organizer-packages/index.blade.php
+│   └── errors/404.blade.php
+└── auth/{login,register}.blade.php
 
 routes/
 ├── web.php                          # Aggregator route modul + fallback 404
@@ -172,6 +194,8 @@ Contoh:
 
 ## 6. Frontend
 
-- Struktur view sudah terpisah per role (`pages/admin`, `pages/organizer`, `pages/peserta`, `pages/public`, `pages/auth`).
-- Tidak ada file Blade yang dipindahkan pada tahap 2 sehingga seluruh `@extends`, `@include`, komponen `<x-...>`, dan `view()` tetap kompatibel.
+- Restrukturisasi view tahap 3 memindahkan view ke folder berdasarkan role dan proses bisnis: `superadmin`, `organizer`, `participant`, `public`, `auth`.
+- Komponen dikelompokkan ke `components/navigation`, `components/cards`, `components/sections`, dan `components/ui`.
+- Layout aktif: `layouts/app.blade.php` untuk publik/auth/peserta/penyelenggara dan `layouts/admin.blade.php` untuk panel Super Admin. `layouts/admin-legacy.blade.php` adalah file lama yang tidak dipakai dan dipertahankan.
+- Seluruh `view()`, `@extends`, dan tag `<x-...>` sudah diperbarui ke path baru. Detail lengkap ada di `docs/VIEW_STRUCTURE_DOCUMENTATION.md`.
 - Desain UI/UX tidak diubah. Tailwind tetap dimuat lewat CDN di layout.

@@ -15,7 +15,7 @@ class PublicPageController extends Controller
      */
     public function about()
     {
-        return view('pages.public.tentang', [
+        return view('public.about.index', [
             'games' => GameCatalog::all(),
         ]);
     }

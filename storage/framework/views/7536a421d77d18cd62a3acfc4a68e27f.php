@@ -73,10 +73,10 @@
 </head>
 <body class="min-h-screen bg-[#F7F5F0] font-body text-arena-ink antialiased overflow-x-hidden">
     <div class="flex min-h-screen flex-col">
-        <?php if (isset($component)) { $__componentOriginala591787d01fe92c5706972626cdf7231 = $component; } ?>
-<?php if (isset($attributes)) { $__attributesOriginala591787d01fe92c5706972626cdf7231 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.navbar','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
-<?php $component->withName('navbar'); ?>
+        <?php if (isset($component)) { $__componentOriginal8f2ea879bb839bb3b4f2f7b50b356091 = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal8f2ea879bb839bb3b4f2f7b50b356091 = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.navigation.navbar','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('navigation.navbar'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
@@ -85,13 +85,13 @@
 <?php $component->withAttributes([]); ?>
 <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
-<?php if (isset($__attributesOriginala591787d01fe92c5706972626cdf7231)): ?>
-<?php $attributes = $__attributesOriginala591787d01fe92c5706972626cdf7231; ?>
-<?php unset($__attributesOriginala591787d01fe92c5706972626cdf7231); ?>
+<?php if (isset($__attributesOriginal8f2ea879bb839bb3b4f2f7b50b356091)): ?>
+<?php $attributes = $__attributesOriginal8f2ea879bb839bb3b4f2f7b50b356091; ?>
+<?php unset($__attributesOriginal8f2ea879bb839bb3b4f2f7b50b356091); ?>
 <?php endif; ?>
-<?php if (isset($__componentOriginala591787d01fe92c5706972626cdf7231)): ?>
-<?php $component = $__componentOriginala591787d01fe92c5706972626cdf7231; ?>
-<?php unset($__componentOriginala591787d01fe92c5706972626cdf7231); ?>
+<?php if (isset($__componentOriginal8f2ea879bb839bb3b4f2f7b50b356091)): ?>
+<?php $component = $__componentOriginal8f2ea879bb839bb3b4f2f7b50b356091; ?>
+<?php unset($__componentOriginal8f2ea879bb839bb3b4f2f7b50b356091); ?>
 <?php endif; ?>
 
         <main class="flex-1">
@@ -113,10 +113,10 @@
             <?php echo $__env->yieldContent('content'); ?>
         </main>
 
-        <?php if (isset($component)) { $__componentOriginal8a8716efb3c62a45938aca52e78e0322 = $component; } ?>
-<?php if (isset($attributes)) { $__attributesOriginal8a8716efb3c62a45938aca52e78e0322 = $attributes; } ?>
-<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.footer','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
-<?php $component->withName('footer'); ?>
+        <?php if (isset($component)) { $__componentOriginal901074e185567f5f1d92866b8152d9bb = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginal901074e185567f5f1d92866b8152d9bb = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.navigation.footer','data' => []] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('navigation.footer'); ?>
 <?php if ($component->shouldRender()): ?>
 <?php $__env->startComponent($component->resolveView(), $component->data()); ?>
 <?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
@@ -125,13 +125,13 @@
 <?php $component->withAttributes([]); ?>
 <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
-<?php if (isset($__attributesOriginal8a8716efb3c62a45938aca52e78e0322)): ?>
-<?php $attributes = $__attributesOriginal8a8716efb3c62a45938aca52e78e0322; ?>
-<?php unset($__attributesOriginal8a8716efb3c62a45938aca52e78e0322); ?>
+<?php if (isset($__attributesOriginal901074e185567f5f1d92866b8152d9bb)): ?>
+<?php $attributes = $__attributesOriginal901074e185567f5f1d92866b8152d9bb; ?>
+<?php unset($__attributesOriginal901074e185567f5f1d92866b8152d9bb); ?>
 <?php endif; ?>
-<?php if (isset($__componentOriginal8a8716efb3c62a45938aca52e78e0322)): ?>
-<?php $component = $__componentOriginal8a8716efb3c62a45938aca52e78e0322; ?>
-<?php unset($__componentOriginal8a8716efb3c62a45938aca52e78e0322); ?>
+<?php if (isset($__componentOriginal901074e185567f5f1d92866b8152d9bb)): ?>
+<?php $component = $__componentOriginal901074e185567f5f1d92866b8152d9bb; ?>
+<?php unset($__componentOriginal901074e185567f5f1d92866b8152d9bb); ?>
 <?php endif; ?>
     </div>
 

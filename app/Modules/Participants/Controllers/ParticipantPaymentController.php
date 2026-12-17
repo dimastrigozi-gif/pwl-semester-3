@@ -39,7 +39,7 @@ class ParticipantPaymentController extends Controller
                 ->first();
         }
 
-        return view('pages.peserta.pembayaran', [
+        return view('participant.payments.create', [
             't' => $tournament,
             'registration' => $registration,
         ]);

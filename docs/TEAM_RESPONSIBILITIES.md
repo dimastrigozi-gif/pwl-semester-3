@@ -23,7 +23,7 @@ Pembagian ini membagi **kepemilikan perawatan fitur dan file presentasi**. Model
 - `app/Modules/Participants/Services/ParticipantProfileService.php`
 - `app/Modules/Participants/Routes/web.php`
 - `app/Modules/Notifications/Services/NotificationService.php`
-- View: `resources/views/pages/auth/*`, `resources/views/pages/peserta/{dashboard*,profil,pengaturan,turnamen-saya,jadwal}.blade.php`
+- View: `resources/views/auth/*`, `resources/views/participant/{dashboard/*,profile/*,settings/*,tournaments/{index,schedule}.blade.php}`
 
 ## Anggota 2 — Penyelenggara dan Turnamen
 
@@ -46,7 +46,7 @@ Pembagian ini membagi **kepemilikan perawatan fitur dan file presentasi**. Model
 - `app/Modules/Tournaments/Resources/TournamentResource.php`
 - `app/Modules/PublicPages/Controllers/*`, `app/Modules/PublicPages/Routes/web.php`
 - `app/Modules/Games/Services/GameCatalog.php`
-- View: `resources/views/pages/organizer/{dashboard,buat-turnamen,status-pembayaran,turnamen-saya}.blade.php`, `resources/views/pages/public/*`
+- View: `resources/views/organizer/{dashboard/index,tournaments/*}.blade.php`, `resources/views/public/*`
 
 ## Anggota 3 — Registrasi, Tim, dan Pembayaran
 
@@ -66,7 +66,7 @@ Pembagian ini membagi **kepemilikan perawatan fitur dan file presentasi**. Model
 - `app/Modules/Payments/Services/PaymentService.php`
 - `app/Modules/Payments/Routes/web.php`
 - `app/Modules/ActivityLogs/Models/ActivityLog.php`
-- View: `resources/views/pages/peserta/{pendaftaran,pembayaran}.blade.php`
+- View: `resources/views/participant/registrations/create.blade.php`, `resources/views/participant/payments/create.blade.php`
 
 ## Anggota 4 — Matches, Admin, dan API
 
@@ -88,7 +88,7 @@ Pembagian ini membagi **kepemilikan perawatan fitur dan file presentasi**. Model
 - `app/Modules/Tournaments/Routes/api.php`
 - `app/Modules/Tournaments/Resources/TournamentResource.php`
 - `routes/api.php`
-- View: `resources/views/pages/organizer/bracket.blade.php`, `resources/views/pages/admin/*`
+- View: `resources/views/organizer/brackets/show.blade.php`, `resources/views/superadmin/*`
 
 ## Aturan Kolaborasi
 

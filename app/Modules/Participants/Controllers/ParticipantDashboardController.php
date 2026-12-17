@@ -20,7 +20,7 @@ class ParticipantDashboardController extends Controller
      */
     public function dashboardUser()
     {
-        return view('pages.peserta.dashboard-hub');
+        return view('participant.dashboard.hub');
     }
 
     /**
@@ -30,7 +30,7 @@ class ParticipantDashboardController extends Controller
     {
         $data = $this->dashboardService->dashboardData($request->user());
 
-        return view('pages.peserta.dashboard', [
+        return view('participant.dashboard.index', [
             'data' => $data,
         ]);
     }

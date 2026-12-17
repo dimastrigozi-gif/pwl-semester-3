@@ -26,7 +26,7 @@ Buka:
 5. `app/Modules/Authentication/Controllers/SignUpController.php`
 6. `app/Modules/Authentication/Controllers/DemoSuperAdminController.php`
 7. `app/Modules/Authentication/Models/User.php`
-8. `resources/views/pages/auth/signin.blade.php`
+8. `resources/views/auth/login.blade.php`
 
 Alur demo:
 - Buka `/signin`, login `budi.santoso@email.com` / `password` -> diarahkan ke `/dashboard/peserta` (redirect profil).
@@ -42,8 +42,8 @@ Buka:
 4. `app/Modules/Tournaments/Services/TournamentCatalogService.php`
 5. `app/Modules/Tournaments/Services/StaticTournamentCatalogService.php`
 6. `app/Modules/Games/Services/GameCatalog.php`
-7. `resources/views/pages/public/home.blade.php`
-8. `resources/views/pages/public/detail-turnamen.blade.php`
+7. `resources/views/public/home/index.blade.php`
+8. `resources/views/public/tournaments/show.blade.php`
 
 Poin presentasi:
 - Closure besar yang dulu ada di route dipindah ke `StaticTournamentCatalogService`.
@@ -82,7 +82,7 @@ Buka:
 6. `app/Modules/Organizers/Requests/SubmitTournamentPaymentRequest.php`
 7. `app/Modules/Tournaments/Services/TournamentService.php`
 8. `app/Modules/Tournaments/Services/TournamentPackage.php`
-9. `resources/views/pages/organizer/buat-turnamen.blade.php`
+9. `resources/views/organizer/tournaments/create.blade.php`
 
 Poin presentasi:
 - Validasi pindah ke Form Request.
@@ -100,7 +100,7 @@ Buka:
 6. `app/Modules/Organizers/Requests/ReportWinnerRequest.php`
 7. `app/Modules/Matches/Services/MatchService.php`
 8. `app/Modules/Matches/Models/TournamentMatch.php`
-9. `resources/views/pages/organizer/bracket.blade.php`
+9. `resources/views/organizer/brackets/show.blade.php`
 
 Poin presentasi:
 - Generate bracket memakai transaksi database dan mengisi referensi match berikutnya.
@@ -118,7 +118,7 @@ Buka:
 7. `app/Modules/Admin/Services/AdminPayoutService.php`
 8. `app/Modules/Admin/Controllers/AdminUserController.php` + `AdminUserService.php`
 9. `app/Modules/Admin/Controllers/AdminReportController.php` + `AdminReportService.php`
-10. `resources/views/pages/admin/dashboard.blade.php`
+10. `resources/views/superadmin/dashboard/index.blade.php`
 
 Poin presentasi:
 - Satu `AdminController` dipecah per fitur: dashboard, turnamen, user, payout, laporan, aktivitas, pengaturan.

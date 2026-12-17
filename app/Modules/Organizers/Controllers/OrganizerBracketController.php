@@ -22,7 +22,7 @@ class OrganizerBracketController extends Controller
     {
         $tournament = Tournament::with(['teams', 'matches'])->findOrFail($id);
 
-        return view('pages.organizer.bracket', [
+        return view('organizer.brackets.show', [
             'tournament' => $tournament,
             'teams' => $tournament->teams->keyBy('id'),
             'matches' => $tournament->matches->sortBy([['bracket', 'asc'], ['round', 'asc'], ['match_number', 'asc']])->values(),

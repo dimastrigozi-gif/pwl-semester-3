@@ -25,7 +25,7 @@ class PublicTournamentController extends Controller
     {
         $game = $request->query('game', 'all');
 
-        return view('pages.public.tournaments.index', $this->catalog->indexPayload($game));
+        return view('public.tournaments.index', $this->catalog->indexPayload($game));
     }
 
     /**
@@ -37,7 +37,7 @@ class PublicTournamentController extends Controller
         $game = $request->query('game', '');
         $tanggal = $request->query('tanggal', '');
 
-        return view('pages.public.cari-turnamen', $this->catalog->searchPayload($keyword, $game, $tanggal));
+        return view('public.tournaments.search', $this->catalog->searchPayload($keyword, $game, $tanggal));
     }
 
     /**
@@ -57,7 +57,7 @@ class PublicTournamentController extends Controller
                 ->exists()
             : false;
 
-        return view('pages.public.detail-turnamen', [
+        return view('public.tournaments.show', [
             't' => $tournament,
             'participants' => $this->catalog->participants((int) $id),
             'isRegistered' => $isRegistered,
@@ -73,7 +73,7 @@ class PublicTournamentController extends Controller
 
         abort_unless($tournament !== null, 404);
 
-        return view('pages.public.detail-turnamen', [
+        return view('public.tournaments.show', [
             't' => $tournament,
             'participants' => $tournament['participants_list'] ?? [],
         ]);
@@ -88,6 +88,6 @@ class PublicTournamentController extends Controller
 
         abort_unless($tournament !== null, 404);
 
-        return view('pages.public.tournaments.show', ['t' => $tournament]);
+        return view('public.tournaments.spotlight', ['t' => $tournament]);
     }
 }

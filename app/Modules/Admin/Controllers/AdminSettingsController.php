@@ -14,6 +14,6 @@ class AdminSettingsController extends Controller
      */
     public function index()
     {
-        return view('pages.admin.pengaturan');
+        return view('superadmin.settings.index');
     }
 }

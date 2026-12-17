@@ -31,7 +31,7 @@ Setelah login asli berjalan, halaman organizer sebaiknya dilindungi middleware `
 
 ### Langkah 3 - Membuat CRUD untuk Fitur "Buat Turnamen"
 
-1. Create: form di `resources/views/pages/organizer/buat-turnamen.blade.php` disambungkan ke method `simpanTurnamen()`.
+1. Create: form di `resources/views/organizer/tournaments/create.blade.php` disambungkan ke method `simpanTurnamen()`.
 2. Read: tampilkan daftar turnamen organizer memakai `Tournament::latest()->get()` atau query lain yang sesuai.
 3. Update: tambahkan halaman edit, route `PUT` atau `PATCH`, dan method `update()` di controller.
 4. Delete: tambahkan tombol hapus, route `DELETE`, dan method `destroy()`.

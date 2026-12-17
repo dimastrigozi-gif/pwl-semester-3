@@ -14,6 +14,6 @@ class AdminActivityController extends Controller
      */
     public function index()
     {
-        return view('pages.admin.activity');
+        return view('superadmin.activities.index');
     }
 }

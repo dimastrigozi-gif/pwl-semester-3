@@ -15,7 +15,7 @@ class OrganizerPackageController extends Controller
      */
     public function index()
     {
-        return view('pages.public.paket-penyelenggara');
+        return view('public.organizer-packages.index');
     }
 
     /**

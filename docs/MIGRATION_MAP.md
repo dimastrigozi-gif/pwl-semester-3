@@ -108,12 +108,12 @@ Reconstructed global helpers:
 | `_site/tournament/$id` | `/turnamen/{id}` | `pages.detail-turnamen` | convert |
 | `_site/tentang` | `/tentang` | `pages.tentang` | convert |
 | `_site/paket-penyelenggara` | `/paket-penyelenggara` | `pages.paket-penyelenggara` | convert |
-| `_site/peserta/dashboard` | `/dashboard/peserta` | `pages.peserta.dashboard` | convert |
-| `_site/organizer/dashboard` | `/organizer/dashboard` | `pages.organizer.dashboard` | convert |
-| `_site/organizer/buat-turnamen` | `/organizer/buat-turnamen` | `pages.organizer.buat-turnamen` | convert |
-| `_site/organizer/status-pembayaran` | `/organizer/status-pembayaran` (POST only) | `pages.organizer.status-pembayaran` | keep + restyle |
-| `_site/organizer/bracket/$id` | `/organizer/turnamen/{id}/bracket` | `pages.organizer.bracket` | keep + restyle |
-| `_site/admin/dashboard` | `/dashboard/admin` | `pages.admin.dashboard` | convert |
+| `_site/peserta/dashboard` | `/dashboard/peserta` | `participant/dashboard/index` | convert |
+| `_site/organizer/dashboard` | `/organizer/dashboard` | `organizer/dashboard/index` | convert |
+| `_site/organizer/buat-turnamen` | `/organizer/buat-turnamen` | `organizer/tournaments/create` | convert |
+| `_site/organizer/status-pembayaran` | `/organizer/status-pembayaran` (POST only) | `organizer/tournaments/payment-status` | keep + restyle |
+| `_site/organizer/bracket/$id` | `/organizer/turnamen/{id}/bracket` | `organizer/brackets/show` | keep + restyle |
+| `_site/admin/dashboard` | `/dashboard/admin` | `superadmin/dashboard/index` | convert |
 | `/login` | `/signin` | `pages.signin` | restyle |
 | `/register` | `/signup` | `pages.signup` | restyle |
 | `/forgot-password`, `/reset-password`, `/mfa` | — | — | out of scope (no Laravel backend) |
