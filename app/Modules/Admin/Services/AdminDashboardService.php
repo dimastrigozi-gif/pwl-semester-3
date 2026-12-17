@@ -6,14 +6,10 @@ use App\Modules\Authentication\Models\User;
 use App\Modules\Payments\Models\EscrowTransaction;
 use App\Modules\Tournaments\Models\Tournament;
 
-/**
- * Menyusun data ringkasan dashboard admin: escrow, pencairan, komisi, dan turnamen.
- */
+
 class AdminDashboardService
 {
-    /**
-     * Mengambil seluruh data yang dibutuhkan halaman dashboard admin.
-     */
+   //...// 
     public function dashboardData(): array
     {
         $turnamen = Tournament::query()

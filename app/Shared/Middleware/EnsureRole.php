@@ -16,7 +16,7 @@ class EnsureRole
             return redirect()->route('signin');
         }
 
-        // user bisa punya banyak role sekaligus (array / comma-separated)
+      
         if (! $user->hasAnyRole($roles)) {
             abort(403, 'Akses ditolak.');
         }

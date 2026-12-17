@@ -9,7 +9,7 @@ use App\Modules\Admin\Controllers\AdminTournamentController;
 use App\Modules\Admin\Controllers\AdminUserController;
 use Illuminate\Support\Facades\Route;
 
-// Area admin: seluruh route dilindungi role super_admin/admin
+//..//
 Route::middleware('role:super_admin,SUPER_ADMIN,admin')->group(function () {
     Route::get('/dashboard/admin', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
 
