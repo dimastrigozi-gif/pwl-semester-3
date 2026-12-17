@@ -53,6 +53,7 @@ class AdminDashboardService
                     'package' => $tournament->package ?? 'reguler',
                     'platform_fee' => $tournament->platform_fee ?? 50000,
                     'pool_prize' => (int) ($tournament->pool_prize ?? 0),
+                    'start_date' => $tournament->start_date ? $tournament->start_date->format('d M Y') : '-',
                     'created_at' => $tournament->created_at ? $tournament->created_at->format('d M Y H:i') : '-',
                     'created_at_raw' => $tournament->created_at ? $tournament->created_at->toDateString() : null,
                     'verified_by' => $tournament->verified_by,
@@ -77,6 +78,7 @@ class AdminDashboardService
                     'pemenang' => $transaction->description ?? 'Juara Turnamen',
                     'jumlah' => $transaction->amount,
                     'status' => $status,
+                    'status_raw' => $transaction->status,
                     'tanggal' => $transaction->created_at->format('d M Y'),
                 ];
             })->all();
@@ -106,12 +108,38 @@ class AdminDashboardService
             ];
         })->all();
 
+        // jumlah turnamen per status (untuk diagram donut)
+        $statusCounts = array_merge(
+            ['menunggu_verifikasi' => 0, 'mencari_peserta' => 0, 'berjalan' => 0, 'selesai' => 0],
+            collect($turnamen)->countBy('status')->all()
+        );
+
+        // jumlah turnamen yang dibuat per hari selama 7 hari terakhir (untuk grafik garis)
+        $namaHari = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+        $dibuatPerHari = Tournament::query()
+            ->where('created_at', '>=', now()->subDays(6)->startOfDay())
+            ->get()
+            ->countBy(fn ($tournament) => $tournament->created_at->toDateString());
+
+        $grafik = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $hari = now()->subDays($i);
+            $grafik[] = [
+                'label' => $namaHari[$hari->dayOfWeek],
+                'tanggal' => $hari->toDateString(),
+                'jumlah' => (int) ($dibuatPerHari[$hari->toDateString()] ?? 0),
+            ];
+        }
+
         return [
             'saldo_escrow' => $saldoEscrow,
             'antrean_pencairan' => $antrean,
             'pencairan_bulan_ini' => $pencairanBulanIni,
             'komisi_platform' => $komisi,
             'turnamen_aktif' => Tournament::where('status', 'berjalan')->count(),
+            'total_turnamen' => count($turnamen),
+            'status_counts' => $statusCounts,
+            'grafik' => $grafik,
             'total_pengguna' => User::count(),
             'pencairan' => $pencairan,
             'aktivitas' => $aktivitas,

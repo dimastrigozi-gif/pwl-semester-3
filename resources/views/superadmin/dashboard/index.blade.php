@@ -1,4 +1,3 @@
-//.
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -91,7 +90,9 @@
                 <div class="flex items-center gap-4">
                     <div class="relative">
                         <svg viewBox="0 0 24 24" fill="none" class="h-6 w-6 text-gray-500" stroke="currentColor" stroke-width="1.7"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
-                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full">1</span>
+                        @if ($data['antrean_pencairan'] > 0)
+                            <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full">{{ $data['antrean_pencairan'] }}</span>
+                        @endif
                     </div>
                     <div class="relative">
                         <button type="button" data-admin-profile-toggle class="flex items-center gap-3 border-l border-slate-200 pl-6 transition-colors hover:text-gray-900">
@@ -119,6 +120,18 @@
             </header>
 
             <main class="px-4 pt-4 pb-0">
+                {{-- Data dari AdminDashboardController (variabel $data) + helper tampilan --}}
+                @php
+                    $rupiah = fn ($angka) => 'Rp '.number_format((int) $angka, 0, ',', '.');
+                @endphp
+
+                {{-- Pesan sukses / gagal dari controller (verifikasi turnamen & pencairan) --}}
+                @if (session('success'))
+                    <div class="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-700">{{ session('success') }}</div>
+                @endif
+                @if (session('error'))
+                    <div class="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{{ session('error') }}</div>
+                @endif
                 {{-- Header --}}
                 <div class="flex justify-between items-end mb-4">
                     <div>
@@ -131,9 +144,8 @@
                     </button>
                 </div>
 
-                {{-- Stat cards --}}
+                {{-- Stat cards: semua angka dari $data --}}
                 <div class="grid grid-cols-4 gap-4 mb-4">
-                    {{-- Total Turnamen --}} ///..
                     <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
                         <div class="flex items-center justify-between">
                             <div class="w-8 h-8 rounded-xl bg-[#cc3333]/10 text-[#cc3333] flex items-center justify-center">
@@ -141,11 +153,9 @@
                             </div>
                         </div>
                         <p class="text-xs font-medium text-gray-500 mt-3">Total Turnamen</p>
-                        <p class="text-xl font-bold text-gray-900 mt-1">6</p>
-                        <p class="text-[10px] font-medium text-green-600 mt-1.5">↑ +1 dari periode lalu</p>
+                        <p class="text-xl font-bold text-gray-900 mt-1">{{ $data['total_turnamen'] }}</p>
+                        <p class="text-[10px] font-medium text-gray-500 mt-1.5">{{ $data['turnamen_aktif'] }} turnamen sedang berjalan</p>
                     </div>
-
-                    {{-- Total Peserta --}}
                     <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
                         <div class="flex items-center justify-between">
                             <div class="w-8 h-8 rounded-xl bg-[#cc3333]/10 text-[#cc3333] flex items-center justify-center">
@@ -153,42 +163,52 @@
                             </div>
                         </div>
                         <p class="text-xs font-medium text-gray-500 mt-3">Total Escrow</p>
-                        <p class="text-xl font-bold text-gray-900 mt-1">Rp 22.280.000</p>
-                        <p class="text-[10px] font-medium text-green-600 mt-1.5">↑ +12%</p>
+                        <p class="text-lg font-bold text-gray-900 mt-1">{{ $rupiah($data['saldo_escrow']) }}</p>
+                        <p class="text-[10px] font-medium text-gray-500 mt-1.5">{{ $data['antrean_pencairan'] }} pencairan hadiah menunggu</p>
                     </div>
-
-                    {{-- Total Tim --}}
                     <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
                         <div class="flex items-center justify-between">
                             <div class="w-8 h-8 rounded-xl bg-[#cc3333]/10 text-[#cc3333] flex items-center justify-center">
-                                <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+                                <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5" stroke="currentColor" stroke-width="1.7"><path d="M16 19a4 4 0 0 0-8 0"/><circle cx="12" cy="9" r="3"/><path d="M5.5 19a3 3 0 0 1 2.8-2.9M18.5 19a3 3 0 0 0-2.8-2.9"/></svg>
                             </div>
                         </div>
-                        <p class="text-xs font-medium text-gray-500 mt-3">Total Tim</p>
-                        <p class="text-xl font-bold text-gray-900 mt-1">50</p>
-                        <p class="text-[10px] font-medium text-green-600 mt-1.5">↑ +8%</p>
+                        <p class="text-xs font-medium text-gray-500 mt-3">Total Pengguna</p>
+                        <p class="text-xl font-bold text-gray-900 mt-1">{{ $data['total_pengguna'] }}</p>
+                        <p class="text-[10px] font-medium text-gray-500 mt-1.5">Akun terdaftar di ArenaHub</p>
                     </div>
-
-                    {{-- Total Pendapatan --}}
                     <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
                         <div class="flex items-center justify-between">
                             <div class="w-8 h-8 rounded-xl bg-[#cc3333]/10 text-[#cc3333] flex items-center justify-center">
                                 <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5" stroke="currentColor" stroke-width="1.7"><path d="M3 7h18v12H3z"/><path d="M3 7l2-3h14l2 3M12 7v12"/></svg>
                             </div>
                         </div>
-                        <p class="text-xs font-medium text-gray-500 mt-3">Total Pendapatan</p>
-                        <p class="text-lg font-bold text-gray-900 mt-1">Rp 5.760.000</p>
-                        <p class="text-[10px] font-medium text-green-600 mt-1.5">↑ +18%</p>
+                        <p class="text-xs font-medium text-gray-500 mt-3">Total Pendapatan (Komisi)</p>
+                        <p class="text-lg font-bold text-gray-900 mt-1">{{ $rupiah($data['komisi_platform']) }}</p>
+                        <p class="text-[10px] font-medium text-gray-500 mt-1.5">Pencairan bulan ini: {{ $rupiah($data['pencairan_bulan_ini']) }}</p>
                     </div>
                 </div>
 
                 {{-- Chart + Quick actions + Status --}}
                 <div class="grid grid-cols-12 gap-4 mb-4">
-                    {{-- Line chart --}}
+                    {{-- Line chart: turnamen dibuat per hari (7 hari terakhir) dari $data['grafik'] --}}
+                    @php
+                        $grafik = $data['grafik'];
+                        $maxJumlah = max(1, max(array_column($grafik, 'jumlah')));
+                        $banyakTitik = count($grafik);
+                        $titik = [];
+                        foreach ($grafik as $i => $hari) {
+                            $x = $banyakTitik > 1 ? round($i * 500 / ($banyakTitik - 1), 1) : 0;
+                            $y = round(180 - ($hari['jumlah'] / $maxJumlah) * 150, 1);
+                            $titik[] = $x.','.$y;
+                        }
+                        $garis = 'M'.implode(' L', $titik);
+                        $area = $garis.' L500,200 L0,200 Z';
+                    @endphp
                     <div class="col-span-6 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
                         <h3 class="font-bold text-gray-800 mb-2 flex items-center gap-2">
                             <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.8"><path d="M4 20V6M4 20h16"/><path d="M8 16v-3M12 16V9M16 16v-6"/></svg>
                             Perkembangan Turnamen
+                            <span class="text-[10px] font-medium text-gray-400">(dibuat per hari)</span>
                         </h3>
                         <div class="w-full h-32 relative">
                             <svg viewBox="0 0 500 200" class="w-full h-full" preserveAspectRatio="none">
@@ -198,14 +218,17 @@
                                         <stop offset="100%" stop-color="#cc3333" stop-opacity="0"/>
                                     </linearGradient>
                                 </defs>
-                                <path d="M0,150 C50,150 100,100 150,100 C200,100 250,120 300,120 C350,120 400,50 500,50 L500,200 L0,200 Z" fill="url(#gradient)"/>
-                                <path d="M0,150 C50,150 100,100 150,100 C200,100 250,120 300,120 C350,120 400,50 500,50" fill="none" stroke="#cc3333" stroke-width="3"/>
+                                <path d="{{ $area }}" fill="url(#gradient)"/>
+                                <path d="{{ $garis }}" fill="none" stroke="#cc3333" stroke-width="3" vector-effect="non-scaling-stroke"/>
                             </svg>
                         </div>
                         <div class="flex justify-between text-xs text-gray-400 mt-2 px-2">
-                            <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+                            @foreach ($grafik as $hari)
+                                <span class="text-center" title="{{ $hari['tanggal'] }}">{{ $hari['label'] }}<br><b class="text-gray-600">{{ $hari['jumlah'] }}</b></span>
+                            @endforeach
                         </div>
                     </div>
+
 
                     {{-- Quick actions --}}
                     <div class="col-span-3 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 h-full flex flex-col">
@@ -233,43 +256,56 @@
                         </div>
                     </div>
 
-                    {{-- Status donut --}}
+                    {{-- Status donut: dihitung dari $data['status_counts'] --}}
+                    @php
+                        $statusMeta = [
+                            'berjalan' => ['label' => 'Berjalan', 'warna' => '#cc3333', 'dot' => 'bg-[#cc3333]'],
+                            'mencari_peserta' => ['label' => 'Mencari Peserta', 'warna' => '#3b82f6', 'dot' => 'bg-blue-500'],
+                            'menunggu_verifikasi' => ['label' => 'Menunggu Verifikasi', 'warna' => '#f59e0b', 'dot' => 'bg-amber-500'],
+                            'selesai' => ['label' => 'Selesai', 'warna' => '#cbd5e1', 'dot' => 'bg-slate-300'],
+                        ];
+                        $totalStatus = array_sum($data['status_counts']);
+                        $offsetDonut = 0;
+                    @endphp
                     <div class="col-span-3 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 h-full flex flex-col">
                         <h3 class="font-bold text-gray-800 mb-2">Status Turnamen</h3>
                         <div class="flex flex-col items-center justify-center gap-3 flex-1">
                             <div class="relative w-20 h-20 flex-shrink-0">
                                 <svg viewBox="0 0 36 36" class="w-full h-full">
                                     <circle cx="18" cy="18" r="15.9" fill="none" stroke="#f3f4f6" stroke-width="4"></circle>
-                                    <circle cx="18" cy="18" r="15.9" fill="none" stroke="#cc3333" stroke-width="4" stroke-dasharray="33.3 66.7" stroke-dashoffset="0"></circle>
-                                    <circle cx="18" cy="18" r="15.9" fill="none" stroke="#3b82f6" stroke-width="4" stroke-dasharray="50 50" stroke-dashoffset="-33.3"></circle>
-                                    <circle cx="18" cy="18" r="15.9" fill="none" stroke="#cbd5e1" stroke-width="4" stroke-dasharray="16.7 83.3" stroke-dashoffset="-83.3"></circle>
+                                    <g transform="rotate(-90 18 18)">
+                                        @foreach ($statusMeta as $kunci => $meta)
+                                            @php
+                                                $jumlahStatus = $data['status_counts'][$kunci] ?? 0;
+                                                $persen = $totalStatus > 0 ? round($jumlahStatus / $totalStatus * 100, 2) : 0;
+                                            @endphp
+                                            @if ($jumlahStatus > 0)
+                                                <circle cx="18" cy="18" r="15.9" fill="none" stroke="{{ $meta['warna'] }}" stroke-width="4" stroke-dasharray="{{ $persen }} {{ 100 - $persen }}" stroke-dashoffset="{{ -$offsetDonut }}"></circle>
+                                            @endif
+                                            @php $offsetDonut += $persen; @endphp
+                                        @endforeach
+                                    </g>
                                 </svg>
                                 <div class="absolute inset-0 flex items-center justify-center flex-col">
-                                    <span class="text-lg font-bold text-gray-900">6</span>
+                                    <span class="text-lg font-bold text-gray-900">{{ $totalStatus }}</span>
                                     <span class="text-xs text-gray-500">Total</span>
                                 </div>
                             </div>
                             <div class="flex flex-col gap-2 text-[11px] text-gray-600 w-full">
-                                <div class="flex justify-between items-center">
-                                    <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-[#cc3333]"></div>Berlangsung</div>
-                                    <span class="font-bold">2</span>
-                                </div>
-                                <div class="flex justify-between items-center">
-                                    <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-blue-500"></div>Akan Datang</div>
-                                    <span class="font-bold">3</span>
-                                </div>
-                                <div class="flex justify-between items-center">
-                                    <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full bg-slate-300"></div>Selesai</div>
-                                    <span class="font-bold">1</span>
-                                </div>
+                                @foreach ($statusMeta as $kunci => $meta)
+                                    <div class="flex justify-between items-center">
+                                        <div class="flex items-center gap-2"><div class="w-3 h-3 rounded-full {{ $meta['dot'] }}"></div>{{ $meta['label'] }}</div>
+                                        <span class="font-bold">{{ $data['status_counts'][$kunci] ?? 0 }}</span>
+                                    </div>
+                                @endforeach
                             </div>
                         </div>
                     </div>
                 </div>
 
                 {{-- Table + Activities --}}
-                <div class="grid grid-cols-12 gap-4 items-stretch">
-                    {{-- Table --}}
+                <div class="grid grid-cols-12 gap-4 items-stretch mb-4">
+                    {{-- Turnamen terbaru: $data['turnamen'] (6 teratas, sudah diurutkan terbaru) --}}
                     <div class="col-span-8 bg-white px-4 pt-4 pb-2 rounded-2xl shadow-sm border border-slate-200 flex flex-col h-[380px]">
                         <div class="flex justify-between items-center mb-3 shrink-0">
                             <h3 class="font-bold text-gray-800 flex items-center gap-2">
@@ -280,43 +316,40 @@
                         </div>
 
                         <div class="flex flex-col gap-3 flex-1 min-h-0 overflow-y-auto pr-2 pb-2 mt-3">
-                            @php
-                                $dummyTurnamen = [
-                                    ['id' => 7, 'title' => 'MLBB Legends Cup — Premium 16 Team', 'game' => 'Mobile Legends', 'slot' => '15/16 tim', 'tanggal' => 'Sabtu, 20 Desember 2026', 'pool' => 'Rp 5.000.000', 'status' => 'MENCARI PESERTA'],
-                                    ['id' => 8, 'title' => 'MLBB Legends Cup — Premium 8 Team', 'game' => 'Mobile Legends', 'slot' => '8/8 tim', 'tanggal' => 'Minggu, 21 Desember 2026', 'pool' => 'Rp 3.000.000', 'status' => 'BERJALAN'],
-                                    ['id' => 3, 'title' => 'TURNAMEN UKM RPB CUP EFOOTBALL', 'game' => 'eFootball', 'slot' => '15/16 tim', 'tanggal' => 'Sabtu, 27 Desember 2026', 'pool' => 'Rp 1.500.000', 'status' => 'MENCARI PESERTA'],
-                                    ['id' => 1, 'title' => 'TURNAMEN MLBB POLIWANGI CUP', 'game' => 'Mobile Legends', 'slot' => '4/8 tim', 'tanggal' => 'Minggu, 28 Desember 2026', 'pool' => 'Rp 1.100.000', 'status' => 'MENCARI PESERTA'],
-                                    ['id' => 2, 'title' => 'Turnamen Reguler 16 Tim', 'game' => 'Mobile Legends', 'slot' => '16/16 tim', 'tanggal' => 'Sabtu, 3 Januari 2027', 'pool' => 'Rp 330.000', 'status' => 'BERJALAN'],
-                                    ['id' => 4, 'title' => 'Turnamen Reguler 8 Tim', 'game' => 'Mobile Legends', 'slot' => '8/8 tim', 'tanggal' => 'Minggu, 4 Januari 2027', 'pool' => 'Rp 250.000', 'status' => 'SELESAI'],
-                                ];
-                            @endphp
-                            @foreach ($dummyTurnamen as $item)
+                            @forelse (array_slice($data['turnamen'], 0, 6) as $item)
                                 @php
                                     $borderClass = match ($item['status']) {
-                                        'BERJALAN' => 'border-l-red-500',
-                                        'MENCARI PESERTA' => 'border-l-green-500',
+                                        'berjalan' => 'border-l-red-500',
+                                        'mencari_peserta' => 'border-l-green-500',
+                                        'menunggu_verifikasi' => 'border-l-amber-500',
                                         default => 'border-l-slate-300',
                                     };
                                 @endphp
                                 <div class="bg-white border border-slate-200 {{ $borderClass }} border-l-4 rounded-xl p-3 shadow-sm relative overflow-hidden flex-shrink-0">
-                                    <div class="flex justify-between items-start">
+                                    <div class="flex justify-between items-start gap-2">
                                         <h4 class="text-sm font-bold text-slate-900">{{ $item['title'] }}</h4>
                                         <a href="{{ route('admin.turnamen-detail', ['id' => $item['id']]) }}" class="text-slate-400 flex-shrink-0" aria-label="Lihat detail turnamen">↗</a>
                                     </div>
-                                    <p class="text-xs text-slate-500 mt-1">{{ $item['game'] }} · {{ $item['slot'] }} · {{ $item['tanggal'] }}</p>
-                                    @if ($item['status'] === 'BERJALAN')
-                                        <p class="text-[11px] text-red-500 mt-1">Sedang berjalan di: Round 2 (Semifinal)</p>
-                                    @endif
+                                    <p class="text-xs text-slate-500 mt-1">{{ $item['game'] }} · {{ $item['participants'] }}/{{ $item['quota'] }} tim · Mulai {{ $item['start_date'] }} · Paket {{ ucfirst($item['package']) }}</p>
+                                    <p class="text-[11px] font-semibold text-slate-600 mt-1">{{ $item['status_label'] }}</p>
                                     <div class="flex justify-between items-end mt-2 pt-2 border-t border-slate-100">
                                         <span class="text-[9px] text-slate-400 font-semibold uppercase">Pool Prize</span>
-                                        <span class="text-sm font-extrabold text-slate-900">{{ $item['pool'] }}</span>
+                                        <span class="text-sm font-extrabold text-slate-900">{{ $rupiah($item['pool_prize']) }}</span>
                                     </div>
+                                    @if ($item['status'] === 'menunggu_verifikasi')
+                                        <form method="POST" action="{{ route('admin.verifikasi-turnamen', ['id' => $item['id']]) }}" class="mt-2">
+                                            @csrf
+                                            <button type="submit" class="text-[11px] font-semibold text-white bg-[#cc3333] hover:bg-[#b32b2b] px-3 py-1.5 rounded-lg">Verifikasi Pembayaran</button>
+                                        </form>
+                                    @endif
                                 </div>
-                            @endforeach
+                            @empty
+                                <p class="text-sm text-gray-400 text-center py-10">Belum ada turnamen.</p>
+                            @endforelse
                         </div>
                     </div>
 
-                    {{-- Activities --}}
+                    {{-- Aktivitas terbaru: $data['aktivitas'] (5 transaksi escrow terakhir) --}}
                     <div class="col-span-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col h-[380px]">
                         <div class="flex justify-between items-center mb-3 shrink-0">
                             <h3 class="font-bold text-gray-800 flex items-center gap-2">
@@ -326,33 +359,67 @@
                             <a href="{{ route('admin.activity') }}" class="text-sm text-[#cc3333] font-semibold hover:underline">Lihat Semua &rarr;</a>
                         </div>
 
-                        <div class="flex flex-col gap-4">
-                            @php
-                                $dummyActivities = [
-                                    ['title' => 'Pendaftaran dibuka: Sisa 1 Slot MLBB Legends Cup — Premium 16 Team.', 'time' => '2 menit yang lalu', 'icon' => 'user', 'wrap' => 'bg-[#cc3333]/10 text-[#cc3333]'],
-                                    ['title' => 'MLBB Legends Cup — Premium 8 Team memasuki Round 2 (Semifinal).', 'time' => '1 jam yang lalu', 'icon' => 'trophy', 'wrap' => 'bg-blue-50 text-blue-600'],
-                                    ['title' => 'Turnamen Reguler 8 Tim telah selesai. Dana hadiah telah dicairkan.', 'time' => '3 jam yang lalu', 'icon' => 'document', 'wrap' => 'bg-orange-50 text-orange-600'],
-                                    ['title' => 'TURNAMEN UKM RPB CUP EFOOTBALL & MLBB POLIWANGI CUP resmi dibuka.', 'time' => '5 jam yang lalu', 'icon' => 'user', 'wrap' => 'bg-[#cc3333]/10 text-[#cc3333]'],
-                                ];
-                            @endphp
-                            @foreach ($dummyActivities as $activity)
+                        <div class="flex flex-col gap-4 overflow-y-auto">
+                            @forelse ($data['aktivitas'] as $activity)
+                                @php $masuk = $activity['tipe'] === 'masuk'; @endphp
                                 <div class="flex gap-3 items-start">
-                                    <div class="w-8 h-8 rounded-xl {{ $activity['wrap'] }} flex items-center justify-center flex-shrink-0">
-                                        @if ($activity['icon'] === 'user')
-                                            <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.8"><path d="M16 19a4 4 0 0 0-8 0"/><circle cx="12" cy="9" r="3"/><path d="M19 8v6M22 11h-6"/></svg>
-                                        @elseif ($activity['icon'] === 'trophy')
-                                            <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.8"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3"/><path d="M12 13v4M9 20h6M10 20v-3h4v3"/></svg>
-                                        @else
-                                            <svg viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
-                                        @endif
+                                    <div class="w-8 h-8 rounded-xl {{ $masuk ? 'bg-green-50 text-green-600' : 'bg-[#cc3333]/10 text-[#cc3333]' }} flex items-center justify-center flex-shrink-0 text-sm font-bold">
+                                        {{ $masuk ? '↓' : '↑' }}
                                     </div>
                                     <div class="min-w-0">
-                                        <p class="text-sm font-medium text-gray-800 leading-snug">{{ $activity['title'] }}</p>
-                                        <p class="text-xs text-gray-400 mt-1">{{ $activity['time'] }}</p>
+                                        <p class="text-sm font-medium text-gray-800 leading-snug">{{ $activity['teks'] }}</p>
+                                        <p class="text-xs mt-1 {{ $masuk ? 'text-green-600' : 'text-[#cc3333]' }} font-semibold">{{ $masuk ? '+' : '-' }}{{ $rupiah(abs($activity['nominal'])) }}</p>
+                                        <p class="text-xs text-gray-400">{{ $activity['waktu'] }}</p>
                                     </div>
                                 </div>
-                            @endforeach
+                            @empty
+                                <p class="text-sm text-gray-400 text-center py-10">Belum ada aktivitas.</p>
+                            @endforelse
                         </div>
+                    </div>
+                </div>
+
+                {{-- Pencairan hadiah: $data['pencairan'] (10 transaksi hadiah terbaru) --}}
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-4">
+                    <h3 class="font-bold text-gray-800 mb-3">Pencairan Hadiah</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="text-gray-400 uppercase text-[10px]">
+                                <tr>
+                                    <th class="py-2 pr-3">Turnamen</th>
+                                    <th class="py-2 pr-3">Pemenang</th>
+                                    <th class="py-2 pr-3">Jumlah</th>
+                                    <th class="py-2 pr-3">Tanggal</th>
+                                    <th class="py-2 pr-3">Status</th>
+                                    <th class="py-2">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($data['pencairan'] as $payout)
+                                    <tr class="border-t border-slate-100">
+                                        <td class="py-2 pr-3 font-semibold text-gray-800">{{ $payout['turnamen'] }}</td>
+                                        <td class="py-2 pr-3 text-gray-600">{{ $payout['pemenang'] }}</td>
+                                        <td class="py-2 pr-3 font-bold text-gray-900">{{ $rupiah($payout['jumlah']) }}</td>
+                                        <td class="py-2 pr-3 text-gray-500">{{ $payout['tanggal'] }}</td>
+                                        <td class="py-2 pr-3">
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold {{ $payout['status_raw'] === 'released' ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700' }}">{{ $payout['status'] }}</span>
+                                        </td>
+                                        <td class="py-2">
+                                            @if ($payout['status_raw'] !== 'released')
+                                                <form method="POST" action="{{ route('admin.cairkan-pencairan', ['id' => $payout['id']]) }}">
+                                                    @csrf
+                                                    <button type="submit" class="text-[11px] font-semibold text-white bg-[#cc3333] hover:bg-[#b32b2b] px-3 py-1 rounded-lg">Cairkan</button>
+                                                </form>
+                                            @else
+                                                <span class="text-gray-300">—</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="6" class="py-6 text-center text-gray-400">Belum ada pencairan hadiah.</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </main>
