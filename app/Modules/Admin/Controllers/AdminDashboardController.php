@@ -19,3 +19,7 @@ class AdminDashboardController extends Controller
         ]);
     }
 }
+//"Pada method index() di AdminDashboardController, Controller memanggil Service melalui method dashboardData()
+//  untuk mengambil dan mengolah data yang dibutuhkan Dashboard. 
+// Kemudian, Controller menampilkan halaman superadmin.dashboard.index 
+// dengan membawa hasil data dari Service melalui variable $data."

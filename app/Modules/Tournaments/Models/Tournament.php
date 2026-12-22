@@ -62,7 +62,7 @@ class Tournament extends Model
         'commission' => 'integer',
     ];
 
-    public function teams()
+    public function teams() //satu data pada tabel team dimiliki oleh banyak data di tabel lain
     {
         return $this->hasMany(Team::class);
     }

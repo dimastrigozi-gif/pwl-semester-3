@@ -12,12 +12,17 @@ class AdminDashboardService
    //...// 
     public function dashboardData(): array
     {
-        $turnamen = Tournament::query()
+        $turnamen = Tournament::query()//didalam turnamen ini akan menyimpan hasil query dari model turnamen      
             ->withCount(['registrations as paid_registrations_count' => fn ($q) => $q->where('status', 'paid')])
-            ->latest()
-            ->get()
-            ->map(function ($tournament) {
-                $status = $tournament->status;
+            //(registrations) rl5 y9 (4)mlk1 Md1 Tournament 
+                        // (as paid_registrations_count') 
+                        // Memberikan nama hasil hitungannya menjadi paid_registrations_count.
+                        // fn ($q) => $q->where('status', 'paid') hanya hitung pendaftaran yang memiliki status paid
+            //withCount() meminta Laravel menghitung jumlah data dari relasi tersebut.
+            ->latest() //urut data terbaru 
+            ->get() // digunakan untuk mengolah setiap data dalam Collection.
+            ->map(function ($tournament) { //5 turnamen diproses satu satu 
+                $status = $tournament->status; //mengambil nilai kolom status dari satu turnamen.
 
                 if ($status === 'pending') {
                     $status = 'menunggu_verifikasi';
@@ -26,10 +31,10 @@ class AdminDashboardService
                 }
 
                 if (! in_array($status, ['menunggu_verifikasi', 'mencari_peserta', 'berjalan', 'selesai'], true)) {
-                    $status = 'mencari_peserta';
+                    $status = 'mencari_peserta'; // "Jika status tidak ditemukan di dalam daftar status yang diperbolehkan, gunakan status default."
                 }
 
-                $label = [
+                $label = [ // Ini adalah array asosiatif. Array asosiatif mempunyai pasangan key dan value.
                     'menunggu_verifikasi' => 'Menunggu Verifikasi',
                     'mencari_peserta' => 'Mencari Peserta',
                     'berjalan' => 'Berjalan',
@@ -42,7 +47,7 @@ class AdminDashboardService
                     'efootball' => 'eFootball',
                 ][$tournament->game] ?? strtoupper($tournament->game);
 
-                return [
+                return [ // Ini membentuk data baru yang sudah disiapkan untuk kebutuhan Dashboard
                     'id' => $tournament->id,
                     'title' => $tournament->title,
                     'game' => $game,
@@ -60,7 +65,7 @@ class AdminDashboardService
                     'verified_at' => $tournament->verified_at ? $tournament->verified_at->format('d M Y H:i') : null,
                 ];
             })->all();
-
+              // didalam variabel pencarian ini akan menyimpan hasil query dari model escrow transaction 
         $pencairan = EscrowTransaction::where('type', 'prize')
             ->latest()
             ->limit(10)
@@ -99,16 +104,17 @@ class AdminDashboardService
 
         $aktivitas = EscrowTransaction::latest()->limit(5)->get()->map(function (EscrowTransaction $transaction) {
             $isIncome = $transaction->type !== 'prize';
+            //untuk data aktivitas 
 
             return [
                 'teks' => $transaction->description ?: ucfirst($transaction->type),
                 'nominal' => $isIncome ? $transaction->amount : -$transaction->amount,
-                'waktu' => $transaction->created_at->diffForHumans(),
+                'waktu' => $transaction->created_at->diffForHumans(), //Mengambil waktu pembuatan transaksi dan mengubahnya menjadi tulisan yang mudah dibaca manusia 
                 'tipe' => $isIncome ? 'masuk' : 'keluar',
             ];
         })->all();
 
-        // jumlah turnamen per status (untuk diagram donut)
+        // jumlah turnamen per status 
         $statusCounts = array_merge(
             ['menunggu_verifikasi' => 0, 'mencari_peserta' => 0, 'berjalan' => 0, 'selesai' => 0],
             collect($turnamen)->countBy('status')->all()
@@ -140,7 +146,7 @@ class AdminDashboardService
             'total_turnamen' => count($turnamen),
             'status_counts' => $statusCounts,
             'grafik' => $grafik,
-            'total_pengguna' => User::count(),
+            'total_pengguna' => User::count(), // model user ini digunakan untuk menghitung jumlah data 
             'pencairan' => $pencairan,
             'aktivitas' => $aktivitas,
             'turnamen' => $turnamen,
