@@ -51,7 +51,13 @@ class AuthController extends Controller
             return back()->withErrors(['email' => 'Email atau password salah.'])->withInput();
         }
 
-        if ($user->role === 'organizer' || $user->role === 'penyelenggara') {
+        $primaryRole = $user->role ?: ($user->allRoles()[0] ?? 'peserta');
+
+        if ($primaryRole === 'super_admin') {
+            return redirect()->route('admin.dashboard');
+        }
+
+        if (in_array($primaryRole, ['organizer', 'penyelenggara'], true)) {
             return redirect()->route('penyelenggara.dashboard');
         }
 

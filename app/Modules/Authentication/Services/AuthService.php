@@ -68,19 +68,18 @@ class AuthService
 
     /**
      * Mencoba login berdasarkan email/username dan password.
-     * Mengembalikan null jika akun tidak valid atau tidak termasuk akun demo yang diizinkan.
+     * Mengembalikan null jika akun tidak ditemukan atau password salah.
      */
     public function attemptSignIn(Request $request, string $identifier, string $password): ?User
     {
         $login = strtolower(trim($identifier));
-        $allowedEmails = ['budi.santoso@email.com', 'organizer@arenahub.id'];
 
         $user = User::query()
             ->whereRaw('LOWER(email) = ?', [$login])
             ->orWhereRaw('LOWER(username) = ?', [$login])
             ->first();
 
-        if (! $user || ! Hash::check($password, $user->password) || ! in_array(strtolower($user->email), $allowedEmails, true)) {
+        if (! $user || ! Hash::check($password, $user->password)) {
             return null;
         }
 
